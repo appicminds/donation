@@ -25,6 +25,9 @@ FROM node:22-bookworm-slim AS run
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app ./
+# Uploaded photos live here when BLOB_READ_WRITE_TOKEN is not set. Mount a
+# persistent volume at /app/media, or uploads vanish on every redeploy.
+RUN mkdir -p /app/media && chown node:node /app/media
 USER node
 EXPOSE 3000
 # Database migrations run automatically when the app starts (prodMigrations).

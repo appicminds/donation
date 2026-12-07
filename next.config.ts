@@ -16,7 +16,8 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://js.stripe.com https://*.js.stripe.com https://challenges.cloudflare.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.stripe.com https://*.public.blob.vercel-storage.com",
+  // Photos are always served by this site (/api/media/file/…), from disk or the private Blob store.
+  "img-src 'self' data: blob: https://*.stripe.com",
   "font-src 'self' data:",
   "connect-src 'self' https://api.stripe.com https://*.stripe.com https://challenges.cloudflare.com",
   "frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com",
