@@ -21,7 +21,7 @@ export type StartHonorInput = {
 
 export type StartHonorResult =
   | { ok: true; clientSecret: string; receiptRef: string; token: string; amountMinor: number; currency: "USD" | "GBP" }
-  | { ok: false; message: string; errors?: Record<string, string> };
+  | { ok: false; message: string; errors?: Record<string, string>; duplicate?: true };
 
 const UNAVAILABLE = "Online contributions are not open yet. Thank you for your patience and kindness.";
 const DUPLICATE =
@@ -79,14 +79,14 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
   if (prior[0]) {
     const p = prior[0];
     if (p.amountMinor !== amount.amountMinor || p.currency !== amount.currency || !p.stripePaymentIntentId) {
-      return { ok: false, message: DUPLICATE };
+      return { ok: false, message: DUPLICATE, duplicate: true };
     }
     const pi = await stripe().paymentIntents.retrieve(p.stripePaymentIntentId);
     if (
       !pi.client_secret ||
       !["requires_payment_method", "requires_confirmation", "requires_action"].includes(pi.status)
     ) {
-      return { ok: false, message: DUPLICATE };
+      return { ok: false, message: DUPLICATE, duplicate: true };
     }
     return {
       ok: true,
