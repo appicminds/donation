@@ -26,7 +26,10 @@ export async function payloadClient() {
 /** Call only inside a "use cache" function: sets exactly one cache lifetime per run. */
 async function withFallback<T>(fallback: T, read: () => Promise<T>): Promise<T> {
   if (!hasDatabase()) {
-    cacheLife("days");
+    // A Docker build has no database: pages are prerendered from the built-in copy
+    // (payments closed). Refresh within minutes once the running server can read the
+    // CMS, instead of serving that copy for a day after every deploy.
+    cacheLife("minutes");
     return fallback;
   }
   try {
