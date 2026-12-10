@@ -10,6 +10,7 @@ import { AuditLogs } from "./payload/collections/AuditLogs";
 import { ContactMessages } from "./payload/collections/ContactMessages";
 import { DonorLoginTokens } from "./payload/collections/DonorLoginTokens";
 import { Donors } from "./payload/collections/Donors";
+import { MailAttachments, MailEvents, MailMessages, MailThreads } from "./payload/collections/Mail";
 import { Media } from "./payload/collections/Media";
 import { Memories } from "./payload/collections/Memories";
 import { PaymentEvents, Payments, Refunds } from "./payload/collections/Payments";
@@ -28,7 +29,10 @@ export default buildConfig({
     meta: { titleSuffix: " · Comfort Kwaw Memorial Fund admin" },
     importMap: { baseDir: path.resolve(dirname) },
     components: {
-      afterNavLinks: ["/payload/components/FinanceNavLink#FinanceNavLink"],
+      afterNavLinks: [
+        "/payload/components/FinanceNavLink#FinanceNavLink",
+        "/payload/components/WebmailNavLink#WebmailNavLink",
+      ],
       views: {
         finance: {
           Component: "/payload/views/FinanceDashboard#FinanceDashboard",
@@ -49,6 +53,10 @@ export default buildConfig({
     Donors,
     Users,
     AuditLogs,
+    MailThreads,
+    MailMessages,
+    MailAttachments,
+    MailEvents,
   ],
   globals: [HomepageContent, LegacyContent, SiteSettings],
   db: postgresAdapter({

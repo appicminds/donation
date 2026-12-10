@@ -77,6 +77,10 @@ export interface Config {
     donors: Donor;
     users: User;
     'audit-logs': AuditLog;
+    'mail-threads': MailThread;
+    'mail-messages': MailMessage;
+    'mail-attachments': MailAttachment;
+    'mail-events': MailEvent;
     'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -95,6 +99,10 @@ export interface Config {
     donors: DonorsSelect<false> | DonorsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
+    'mail-threads': MailThreadsSelect<false> | MailThreadsSelect<true>;
+    'mail-messages': MailMessagesSelect<false> | MailMessagesSelect<true>;
+    'mail-attachments': MailAttachmentsSelect<false> | MailAttachmentsSelect<true>;
+    'mail-events': MailEventsSelect<false> | MailEventsSelect<true>;
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -241,7 +249,19 @@ export interface User {
   /**
    * Grant only the roles this person needs (least privilege).
    */
-  roles: ('super_admin' | 'publisher' | 'editor' | 'legal_approver' | 'moderator' | 'finance' | 'support')[];
+  roles: ('super_admin' | 'publisher' | 'editor' | 'legal_approver' | 'moderator' | 'finance' | 'support' | 'mail')[];
+  /**
+   * Used by /webmail. The person also needs the Mail role.
+   */
+  mailbox?: {
+    /**
+     * For example "ali" gives ali@comfortkwawmemorialfund.org.
+     */
+    localPart?: string | null;
+    displayName?: string | null;
+    signature?: string | null;
+    catchAll?: boolean | null;
+  };
   totpSecret?: string | null;
   hasTotp?: boolean | null;
   updatedAt: string;
@@ -437,6 +457,121 @@ export interface AuditLog {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-threads".
+ */
+export interface MailThread {
+  id: number;
+  owner: number | User;
+  subject?: string | null;
+  normalizedSubject?: string | null;
+  participants?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  snippet?: string | null;
+  lastMessageAt?: string | null;
+  messageCount?: number | null;
+  unreadCount?: number | null;
+  folder: 'inbox' | 'sent' | 'drafts' | 'archive' | 'spam' | 'trash';
+  starred?: boolean | null;
+  hasSent?: boolean | null;
+  hasAttachments?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-messages".
+ */
+export interface MailMessage {
+  id: number;
+  owner: number | User;
+  thread: number | MailThread;
+  direction: 'in' | 'out';
+  read?: boolean | null;
+  fromName?: string | null;
+  fromEmail?: string | null;
+  to?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  cc?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  bcc?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  replyTo?: string | null;
+  subject?: string | null;
+  snippet?: string | null;
+  text?: string | null;
+  html?: string | null;
+  messageIdHeader?: string | null;
+  inReplyTo?: string | null;
+  references?: string | null;
+  resendEmailId?: string | null;
+  status: 'received' | 'draft' | 'queued' | 'sent' | 'delivered' | 'delayed' | 'bounced' | 'complained' | 'failed';
+  statusDetail?: string | null;
+  openedAt?: string | null;
+  sentAt?: string | null;
+  spamVerdict?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-attachments".
+ */
+export interface MailAttachment {
+  id: number;
+  owner: number | User;
+  message?: (number | null) | MailMessage;
+  filename: string;
+  contentType?: string | null;
+  size?: number | null;
+  storageKey: string;
+  contentId?: string | null;
+  inline?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-events".
+ */
+export interface MailEvent {
+  id: number;
+  webhookId: string;
+  type: string;
+  resendEmailId?: string | null;
+  outcome?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "totp-attempts".
  */
 export interface TotpAttempt {
@@ -507,6 +642,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'audit-logs';
         value: number | AuditLog;
+      } | null)
+    | ({
+        relationTo: 'mail-threads';
+        value: number | MailThread;
+      } | null)
+    | ({
+        relationTo: 'mail-messages';
+        value: number | MailMessage;
+      } | null)
+    | ({
+        relationTo: 'mail-attachments';
+        value: number | MailAttachment;
+      } | null)
+    | ({
+        relationTo: 'mail-events';
+        value: number | MailEvent;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -758,6 +909,14 @@ export interface DonorsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   roles?: T;
+  mailbox?:
+    | T
+    | {
+        localPart?: T;
+        displayName?: T;
+        signature?: T;
+        catchAll?: T;
+      };
   totpSecret?: T;
   hasTotp?: T;
   updatedAt?: T;
@@ -790,6 +949,85 @@ export interface AuditLogsSelect<T extends boolean = true> {
   entityId?: T;
   fields?: T;
   summary?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-threads_select".
+ */
+export interface MailThreadsSelect<T extends boolean = true> {
+  owner?: T;
+  subject?: T;
+  normalizedSubject?: T;
+  participants?: T;
+  snippet?: T;
+  lastMessageAt?: T;
+  messageCount?: T;
+  unreadCount?: T;
+  folder?: T;
+  starred?: T;
+  hasSent?: T;
+  hasAttachments?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-messages_select".
+ */
+export interface MailMessagesSelect<T extends boolean = true> {
+  owner?: T;
+  thread?: T;
+  direction?: T;
+  read?: T;
+  fromName?: T;
+  fromEmail?: T;
+  to?: T;
+  cc?: T;
+  bcc?: T;
+  replyTo?: T;
+  subject?: T;
+  snippet?: T;
+  text?: T;
+  html?: T;
+  messageIdHeader?: T;
+  inReplyTo?: T;
+  references?: T;
+  resendEmailId?: T;
+  status?: T;
+  statusDetail?: T;
+  openedAt?: T;
+  sentAt?: T;
+  spamVerdict?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-attachments_select".
+ */
+export interface MailAttachmentsSelect<T extends boolean = true> {
+  owner?: T;
+  message?: T;
+  filename?: T;
+  contentType?: T;
+  size?: T;
+  storageKey?: T;
+  contentId?: T;
+  inline?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-events_select".
+ */
+export interface MailEventsSelect<T extends boolean = true> {
+  webhookId?: T;
+  type?: T;
+  resendEmailId?: T;
+  outcome?: T;
   updatedAt?: T;
   createdAt?: T;
 }

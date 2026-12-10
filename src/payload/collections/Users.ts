@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig } from "payload";
 import { auditCollectionChange, auditCollectionDelete, auditLogin } from "../audit";
+import { isValidLocalPart, mailDomainLabel } from "@/lib/mail/address";
 import { isStaff, isSuperAdmin, ROLE_OPTIONS } from "../roles";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -43,6 +44,39 @@ export const Users: CollectionConfig = {
         update: ({ req }) => isSuperAdmin(req.user),
       },
       admin: { description: "Grant only the roles this person needs (least privilege)." },
+    },
+    {
+      name: "mailbox",
+      type: "group",
+      label: "Webmail mailbox",
+      admin: {
+        description: "Used by /webmail. The person also needs the Mail role.",
+        condition: (data) => Boolean(data?.roles?.some((r: string) => r === "mail" || r === "super_admin")),
+      },
+      fields: [
+        {
+          name: "localPart",
+          type: "text",
+          label: "Email address (before the @)",
+          unique: true,
+          index: true,
+          access: { create: ({ req }) => isSuperAdmin(req.user), update: ({ req }) => isSuperAdmin(req.user) },
+          validate: (value: unknown) =>
+            value == null || value === "" || isValidLocalPart(String(value))
+              ? true
+              : "Use lowercase letters, numbers, dots, dashes or underscores (e.g. ali or ali.raza).",
+          hooks: { beforeValidate: [({ value }) => (typeof value === "string" ? value.trim().toLowerCase() : value)] },
+          admin: { description: `For example "ali" gives ali@${mailDomainLabel()}.` },
+        },
+        { name: "displayName", type: "text", label: "Name shown to recipients" },
+        { name: "signature", type: "textarea", maxLength: 2000, label: "Signature" },
+        {
+          name: "catchAll",
+          type: "checkbox",
+          label: "Also receive mail sent to unknown addresses",
+          access: { create: ({ req }) => isSuperAdmin(req.user), update: ({ req }) => isSuperAdmin(req.user) },
+        },
+      ],
     },
   ],
   hooks: {
