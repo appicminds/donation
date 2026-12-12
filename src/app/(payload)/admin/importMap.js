@@ -1,5 +1,7 @@
 import { ResendInvite as ResendInvite_e78ae3ee76f477c44d15dd0a6a87dd17 } from '../../../payload/components/ResendInvite'
 import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
+import { AdminIcon as AdminIcon_84a3924fa6975f815fe159e126e4ec9c } from '../../../payload/components/AdminIcon'
+import { AdminLogo as AdminLogo_564bf34304abb38917a0b375396d43e6 } from '../../../payload/components/AdminLogo'
 import { FinanceNavLink as FinanceNavLink_55aeb57b44084b5b0de6cfe9821c4eae } from '../../../payload/components/FinanceNavLink'
 import { WebmailNavLink as WebmailNavLink_f058cd2f1932f389215013d7d73e27c1 } from '../../../payload/components/WebmailNavLink'
 import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
@@ -13,6 +15,8 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 export const importMap = {
   "/payload/components/ResendInvite#ResendInvite": ResendInvite_e78ae3ee76f477c44d15dd0a6a87dd17,
   "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,
+  "/payload/components/AdminIcon#AdminIcon": AdminIcon_84a3924fa6975f815fe159e126e4ec9c,
+  "/payload/components/AdminLogo#AdminLogo": AdminLogo_564bf34304abb38917a0b375396d43e6,
   "/payload/components/FinanceNavLink#FinanceNavLink": FinanceNavLink_55aeb57b44084b5b0de6cfe9821c4eae,
   "/payload/components/WebmailNavLink#WebmailNavLink": WebmailNavLink_f058cd2f1932f389215013d7d73e27c1,
   "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,

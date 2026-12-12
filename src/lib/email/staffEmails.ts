@@ -8,15 +8,19 @@ export const resetUrl = (token: string) => `${process.env.NEXT_PUBLIC_SERVER_URL
 export const INVITE_SUBJECT = "You've been added to the Comfort Kwaw Memorial Fund team";
 
 /** The welcome email a new staff member receives at their personal address. */
-export function inviteEmail(opts: { name?: string | null; loginEmail: string; token: string }) {
+export function inviteEmail(opts: { name?: string | null; loginEmail: string; token: string; roles?: string[] }) {
+  const site = process.env.NEXT_PUBLIC_SERVER_URL ?? "";
+  const mailOnly = (opts.roles ?? []).every((r) => r === "mail");
   const hello = opts.name?.trim() ? `Hello ${opts.name.trim().split(/\s+/)[0]},` : "Hello,";
   return layout("Welcome to the team", [
     hello,
     "You have been given an account for the Comfort Kwaw Memorial Fund website.",
-    `Your new email address is ${opts.loginEmail}. You will use it to sign in, and to send and receive mail at /webmail.`,
+    `Your new email address is ${opts.loginEmail}. You will use it to sign in, and to send and receive mail at ${site}/webmail.`,
     "Choose your password with the button below. The link works for 7 days.",
     { label: "Set your password", href: resetUrl(opts.token) },
-    "When you first sign in, you will also set up a 2-step code with an authenticator app (for example Google Authenticator or Microsoft Authenticator).",
+    mailOnly
+      ? "After that, sign in at the Webmail address above. For extra security you can turn on a 2-step code in Webmail settings."
+      : "Before using the admin panel you will also set up a 2-step code with an authenticator app (for example Google Authenticator or Microsoft Authenticator). Webmail only needs your password unless you turn the code on.",
     "If you were not expecting this email, you can ignore it.",
   ]);
 }

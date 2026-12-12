@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
       // Payload's create-user screen always asks for a password. Staff are added through
       // the invite form instead, which emails them a link to choose their own.
       { source: "/admin/collections/users/create", destination: "/admin/staff/new", permanent: false },
+      // The 2-step screens only return to admin paths, so Webmail is reached through this one.
+      { source: "/admin/webmail", destination: "/webmail/inbox", permanent: false },
     ];
   },
   async headers() {

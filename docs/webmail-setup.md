@@ -1,6 +1,6 @@
 # Webmail setup (comfortkwawmemorialfund.org/webmail)
 
-Webmail gives each staff member their own address, such as `ama@comfortkwawmemorialfund.org`. They read, send and reply at `/webmail` with the same login and 2-step code as `/admin`. Resend sends the mail and receives it: Resend accepts incoming mail for the domain and passes each message to the site through a webhook.
+Webmail gives each staff member their own address, such as `ama@comfortkwawmemorialfund.org`. They read, send and reply at `/webmail`, signing in with their domain address and password (a 2-step code is optional for Webmail). Resend sends the mail and receives it: Resend accepts incoming mail for the domain and passes each message to the site through a webhook.
 
 Do the steps in order. Each one is done once.
 
@@ -63,7 +63,14 @@ In `/admin` → **Users** → **Create New**. This opens **Add staff member**:
 3. Tick their **roles**. **Mail (webmail)** is ticked already.
 4. Click **Create and send invite**.
 
-You don't set a password. The person gets an email at their personal address with a **Set your password** button, which works for 7 days. They choose a password, then set up their 2-step code with an authenticator app. From then on they sign in with their domain address, at `/admin` and at `/webmail`.
+You don't set a password. The person gets an email at their personal address with a **Set your password** button, which works for 7 days. After choosing a password, they go straight to Webmail.
+
+**Signing in.** Staff sign in at `https://comfortkwawmemorialfund.org/webmail` with their domain address; typing just `ali` also works. The admin panel is at `/admin`.
+
+**2-step codes.**
+
+- **Webmail:** optional. Each person can turn it on in **Webmail → Settings → Turn on 2-step verification**. Once it's on, they enter a code at every sign-in, and it can't be turned off.
+- **Admin panel:** always required. The first time someone opens `/admin`, they set up a code with an authenticator app.
 
 - **Lost or expired link:** open the person in **Users** and click **Send set-password link**.
 - **Forgot password:** "Forgot password?" on the login page also sends the link to the person's **personal** email, so they can always get back in.
@@ -97,4 +104,4 @@ You don't set a password. The person gets an email at their personal address wit
 | Webhook deliveries show `503`                   | `RESEND_WEBHOOK_SECRET`, `RESEND_API_KEY` or the database is not set.                                        |
 | Webhook deliveries show `500`                   | Processing failed (often a sending-only API key). Check the app logs. Resend retries automatically.          |
 | Banner "Your mailbox address is not set yet"    | Set **Email address (before the @)** on the user (step 6).                                                   |
-| "Verify it's you" page                          | Enter the 2-step code in `/admin` first, then open Webmail again.                                            |
+| "Enter your 2-step code" page                   | This person turned 2-step on. Click **Enter code** and type the code from their authenticator app.           |

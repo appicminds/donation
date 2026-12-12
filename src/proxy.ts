@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { afterResetTarget } from "@/lib/auth/afterReset";
 
 /** 2-step views that send the person back to `?back=` when done. */
 const TOTP_VIEWS = new Set(["/admin/setup-totp", "/admin/verify-totp"]);
@@ -9,11 +10,18 @@ const TOTP_VIEWS = new Set(["/admin/setup-totp", "/admin/verify-totp"]);
  */
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
-  // After choosing a password from an emailed link, the 2-step setup would send the
-  // person back to that used link ("Already logged in"). Send them to the dashboard.
+  // Right after choosing a password from an emailed link. Mail staff go to Webmail,
+  // where 2-step is optional. Others set up 2-step, then land on the dashboard rather
+  // than the used link ("Already logged in").
   if (TOTP_VIEWS.has(pathname) && searchParams.get("back")?.startsWith("/admin/reset/")) {
+    const target = afterResetTarget(request.cookies.get("payload-token")?.value);
     const url = request.nextUrl.clone();
-    url.searchParams.set("back", "/admin");
+    if (target === "/webmail/inbox" && pathname === "/admin/setup-totp") {
+      url.pathname = target;
+      url.search = "";
+    } else {
+      url.searchParams.set("back", "/admin");
+    }
     return NextResponse.redirect(url);
   }
   const response = NextResponse.next();

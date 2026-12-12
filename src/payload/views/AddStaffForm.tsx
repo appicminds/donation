@@ -124,7 +124,8 @@ export function AddStaffForm({ domain, roles }: { domain: string; roles: RoleOpt
         {done.emailSent ? (
           <p style={muted}>
             A set-password link was emailed to <strong>{done.personalEmail}</strong>. It works for 7 days. After
-            choosing a password, they set up their 2-step code and can then sign in with {done.email}.
+            choosing a password, they can sign in to Webmail with {done.email}. A 2-step code is optional for Webmail
+            and required for the admin panel.
           </p>
         ) : (
           <p style={{ color: "var(--theme-error-500)" }}>
