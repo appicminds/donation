@@ -30,6 +30,10 @@ export default buildConfig({
     meta: { titleSuffix: " · Comfort Kwaw Memorial Fund admin" },
     importMap: { baseDir: path.resolve(dirname) },
     components: {
+      graphics: {
+        Logo: "/payload/components/AdminLogo#AdminLogo",
+        Icon: "/payload/components/AdminIcon#AdminIcon",
+      },
       afterNavLinks: [
         "/payload/components/FinanceNavLink#FinanceNavLink",
         "/payload/components/WebmailNavLink#WebmailNavLink",

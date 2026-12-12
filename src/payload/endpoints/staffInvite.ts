@@ -73,7 +73,7 @@ async function readJson(req: PayloadRequest): Promise<Record<string, unknown>> {
 /** Issues a set-password link valid for 7 days and emails it to the personal address. */
 async function sendInvite(
   req: PayloadRequest,
-  user: { id: number | string; email: string; name?: string | null; personalEmail: string },
+  user: { id: number | string; email: string; name?: string | null; personalEmail: string; roles?: string[] | null },
 ): Promise<boolean> {
   const token = await req.payload.forgotPassword({
     collection: "users",
@@ -87,7 +87,7 @@ async function sendInvite(
     await req.payload.sendEmail({
       to: user.personalEmail,
       subject: INVITE_SUBJECT,
-      ...inviteEmail({ name: user.name, loginEmail: user.email, token }),
+      ...inviteEmail({ name: user.name, loginEmail: user.email, token, roles: user.roles ?? [] }),
     });
     return true;
   } catch (error) {
@@ -177,7 +177,7 @@ export const inviteStaff: Endpoint = {
       },
     });
 
-    const emailSent = await sendInvite(req, { id: user.id, email, name, personalEmail });
+    const emailSent = await sendInvite(req, { id: user.id, email, name, personalEmail, roles });
     await audit(
       req,
       "invite",
@@ -201,7 +201,13 @@ export const resendInvite: Endpoint = {
     if (!user) return bad("User not found.", 404);
     const personalEmail = (user as { personalEmail?: string | null }).personalEmail;
     if (!personalEmail) return bad("Add a personal email to this person first, then save.");
-    const emailSent = await sendInvite(req, { id: user.id, email: user.email, name: user.name, personalEmail });
+    const emailSent = await sendInvite(req, {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      personalEmail,
+      roles: user.roles,
+    });
     await audit(req, "invite", user.id, `Resent set-password link for ${user.email}: ${emailSent ? "sent" : "failed"}`);
     if (!emailSent) return bad("The email could not be sent. Check the email settings and try again.", 502);
     return Response.json({ ok: true, personalEmail });
