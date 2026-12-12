@@ -5,6 +5,7 @@ import { resendAdapter } from "@payloadcms/email-resend";
 import { buildConfig } from "payload";
 import { payloadTotp } from "payload-totp";
 import sharp from "sharp";
+import { withStaffReroute } from "./lib/email/staffReroute";
 import { migrations } from "./migrations";
 import { AuditLogs } from "./payload/collections/AuditLogs";
 import { ContactMessages } from "./payload/collections/ContactMessages";
@@ -39,6 +40,11 @@ export default buildConfig({
           path: "/finance",
           meta: { title: "Finance overview" },
         },
+        addStaff: {
+          Component: "/payload/views/AddStaff#AddStaff",
+          path: "/staff/new",
+          meta: { title: "Add staff member" },
+        },
       },
     },
   },
@@ -68,12 +74,15 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   // Transactional email via Resend when configured; otherwise Payload logs emails to the console.
+  // Password emails for staff go to their personal address (see withStaffReroute).
   email: process.env.RESEND_API_KEY
-    ? resendAdapter({
-        apiKey: process.env.RESEND_API_KEY,
-        defaultFromAddress: process.env.EMAIL_FROM_ADDRESS ?? "",
-        defaultFromName: "Comfort Kwaw Memorial Fund",
-      })
+    ? withStaffReroute(
+        resendAdapter({
+          apiKey: process.env.RESEND_API_KEY,
+          defaultFromAddress: process.env.EMAIL_FROM_ADDRESS ?? "",
+          defaultFromName: "Comfort Kwaw Memorial Fund",
+        }),
+      )
     : undefined,
   sharp,
   upload: { limits: { fileSize: 10 * 1024 * 1024 } },

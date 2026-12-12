@@ -240,12 +240,18 @@ export interface Media {
   };
 }
 /**
+ * Use Create New to add a staff member: they get a domain email address and a set-password link.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Set-password and forgot-password links are sent here, not to the domain address, so the person can always get back in.
+   */
+  personalEmail?: string | null;
   /**
    * Grant only the roles this person needs (least privilege).
    */
@@ -255,7 +261,7 @@ export interface User {
    */
   mailbox?: {
     /**
-     * For example "ali" gives ali@comfortkwawmemorialfund.org.
+     * Set automatically when the login email is on comfortkwawmemorialfund.org. For example "ali" gives ali@comfortkwawmemorialfund.org.
      */
     localPart?: string | null;
     displayName?: string | null;
@@ -266,6 +272,9 @@ export interface User {
   hasTotp?: boolean | null;
   updatedAt: string;
   createdAt: string;
+  /**
+   * Staff sign in with their comfortkwawmemorialfund.org address.
+   */
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -908,6 +917,7 @@ export interface DonorsSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  personalEmail?: T;
   roles?: T;
   mailbox?:
     | T

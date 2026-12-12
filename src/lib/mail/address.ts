@@ -174,3 +174,48 @@ export function parseSearch(q: string): SearchQuery {
   }
   return out;
 }
+
+/** Addresses that must never become a staff mailbox. */
+const RESERVED_LOCAL_PARTS = new Set([
+  "abuse",
+  "admin",
+  "administrator",
+  "hostmaster",
+  "mailer-daemon",
+  "no-reply",
+  "noreply",
+  "postmaster",
+  "root",
+  "security",
+  "webmaster",
+]);
+
+export function isReservedLocalPart(local: string, extra: string[] = []): boolean {
+  return RESERVED_LOCAL_PARTS.has(local) || extra.includes(local);
+}
+
+/** "Ãma  Kwaw-Mensah" → ["ama", "kwaw-mensah"]: lowercase, accents removed, only address-safe characters. */
+function nameTokens(name: string): string[] {
+  return name
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => t.replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, ""))
+    .filter(Boolean);
+}
+
+/**
+ * Mailbox addresses to offer for a person's name, best first:
+ * "Ali Raza" → ["ali", "ali.raza", "ali.raza2", "ali.raza3", …].
+ */
+export function localPartCandidates(name: string, extraCount = 8): string[] {
+  const tokens = nameTokens(name);
+  if (!tokens.length) return [];
+  const first = tokens[0].slice(0, 32);
+  const full = tokens.join(".").slice(0, 60);
+  const list = [first];
+  if (full !== first) list.push(full);
+  for (let n = 2; n < 2 + extraCount; n++) list.push(`${full}${n}`);
+  return list.filter((c, i) => isValidLocalPart(c) && list.indexOf(c) === i);
+}

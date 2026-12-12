@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   formatAddress,
+  isReservedLocalPart,
+  localPartCandidates,
   isValidLocalPart,
   localPartOf,
   messageIds,
@@ -69,5 +71,30 @@ describe("search", () => {
     expect(q.unread).toBe(true);
     expect(q.after?.toISOString().slice(0, 10)).toBe("2026-01-01");
     expect(q.text).toEqual(["budget"]);
+  });
+});
+
+describe("localPartCandidates", () => {
+  it("starts with the first name, then first.last, then numbered", () => {
+    expect(localPartCandidates("Ali Raza").slice(0, 4)).toEqual(["ali", "ali.raza", "ali.raza2", "ali.raza3"]);
+  });
+  it("removes accents and characters an address cannot hold", () => {
+    expect(localPartCandidates("  Ãma  Kwaw-Mensah ").slice(0, 2)).toEqual(["ama", "ama.kwaw-mensah"]);
+    expect(localPartCandidates("O'Brien Zoë")[0]).toBe("obrien");
+  });
+  it("works for a single name and returns nothing for empty input", () => {
+    expect(localPartCandidates("Kofi").slice(0, 2)).toEqual(["kofi", "kofi2"]);
+    expect(localPartCandidates("  !!  ")).toEqual([]);
+  });
+  it("only offers valid addresses", () => {
+    for (const c of localPartCandidates("Ali Raza")) expect(isValidLocalPart(c)).toBe(true);
+  });
+});
+
+describe("isReservedLocalPart", () => {
+  it("blocks system addresses and extras", () => {
+    expect(isReservedLocalPart("postmaster")).toBe(true);
+    expect(isReservedLocalPart("hello", ["hello"])).toBe(true);
+    expect(isReservedLocalPart("ali")).toBe(false);
   });
 });

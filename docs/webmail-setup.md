@@ -54,17 +54,21 @@ This keeps attachments safe across redeploys. Keep the existing `/app/media` vol
 
 **Redeploy.** The database tables are created automatically on start.
 
-## 6. Give staff a mailbox
+## 6. Add staff
 
-For each person, in `/admin` → **Users** → open the person:
+In `/admin` → **Users** → **Create New**. This opens **Add staff member**:
 
-1. Tick the **Mail (webmail)** role. Super admins always have it.
-2. Under **Webmail mailbox**, set:
-   - **Email address (before the @):** for example `ama`
-   - **Name shown to recipients:** for example `Ama Kwaw`
-3. Tick **Also receive mail sent to unknown addresses** on one person, for example whoever owns `hello@`. Mail to any address that has no mailbox then reaches them instead of being dropped.
+1. Type the person's **full name**. Their domain address is filled in from the first name, for example `ali@comfortkwawmemorialfund.org`. If that one is taken, the form suggests `ali.raza@…`. You can change it.
+2. Enter their **personal email**, for example their Gmail.
+3. Tick their **roles**. **Mail (webmail)** is ticked already.
+4. Click **Create and send invite**.
 
-The person then clicks **Open Webmail** in the admin sidebar, or goes to `/webmail`.
+You don't set a password. The person gets an email at their personal address with a **Set your password** button, which works for 7 days. They choose a password, then set up their 2-step code with an authenticator app. From then on they sign in with their domain address, at `/admin` and at `/webmail`.
+
+- **Lost or expired link:** open the person in **Users** and click **Send set-password link**.
+- **Forgot password:** "Forgot password?" on the login page also sends the link to the person's **personal** email, so they can always get back in.
+- **Catch-all:** for one person, for example whoever looks after `hello@`, tick **Also receive mail sent to unknown addresses** under **Webmail mailbox**. Mail sent to an address that has no mailbox then reaches them instead of being dropped.
+- **Older accounts:** accounts made before this, for example with a Gmail login, keep working. To give one a mailbox, tick **Mail (webmail)** and set **Email address (before the @)**.
 
 ## 7. Check it works
 

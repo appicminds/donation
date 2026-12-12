@@ -1,6 +1,9 @@
 import { APIError, type CollectionConfig } from "payload";
 import { auditCollectionChange, auditCollectionDelete, auditLogin } from "../audit";
-import { isValidLocalPart, mailDomainLabel } from "@/lib/mail/address";
+import { RESET_SUBJECT } from "@/lib/email/staffReroute";
+import { resetEmailHtml } from "@/lib/email/staffEmails";
+import { isValidLocalPart, localPartOf, mailDomainLabel } from "@/lib/mail/address";
+import { staffInviteEndpoints } from "../endpoints/staffInvite";
 import { isStaff, isSuperAdmin, ROLE_OPTIONS } from "../roles";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -13,14 +16,21 @@ export const Users: CollectionConfig = {
   slug: "users",
   admin: {
     useAsTitle: "email",
-    defaultColumns: ["email", "name", "roles"],
+    defaultColumns: ["email", "name", "personalEmail", "roles"],
     group: "Settings",
+    description: "Use Create New to add a staff member: they get a domain email address and a set-password link.",
   },
+  endpoints: staffInviteEndpoints,
   auth: {
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
     tokenExpiration: 2 * 60 * 60,
     cookies: { sameSite: "Strict", secure: isProd },
+    forgotPassword: {
+      // The fixed subject lets the email adapter send it to the person's personal address.
+      generateEmailSubject: () => RESET_SUBJECT,
+      generateEmailHTML: (args) => resetEmailHtml(args?.token ?? "", (args?.user as { email?: string })?.email),
+    },
   },
   access: {
     admin: ({ req }) => isStaff(req.user),
@@ -30,7 +40,38 @@ export const Users: CollectionConfig = {
     delete: ({ req }) => isSuperAdmin(req.user),
   },
   fields: [
+    {
+      // Payload's built-in login field, overridden only to add access: the login address
+      // is also the person's mailbox, so only super admins may change it.
+      name: "email",
+      type: "email",
+      required: true,
+      unique: true,
+      index: true,
+      label: "Login email",
+      access: { update: ({ req }) => isSuperAdmin(req.user) },
+      admin: { description: `Staff sign in with their ${mailDomainLabel()} address.` },
+    },
     { name: "name", type: "text" },
+    {
+      name: "personalEmail",
+      type: "email",
+      label: "Personal email (for password links)",
+      index: true,
+      access: { create: ({ req }) => isSuperAdmin(req.user), update: ({ req }) => isSuperAdmin(req.user) },
+      admin: {
+        description:
+          "Set-password and forgot-password links are sent here, not to the domain address, so the person can always get back in.",
+      },
+    },
+    {
+      name: "inviteActions",
+      type: "ui",
+      admin: {
+        condition: (data) => Boolean(data?.id),
+        components: { Field: "/payload/components/ResendInvite#ResendInvite" },
+      },
+    },
     {
       name: "roles",
       type: "select",
@@ -66,7 +107,9 @@ export const Users: CollectionConfig = {
               ? true
               : "Use lowercase letters, numbers, dots, dashes or underscores (e.g. ali or ali.raza).",
           hooks: { beforeValidate: [({ value }) => (typeof value === "string" ? value.trim().toLowerCase() : value)] },
-          admin: { description: `For example "ali" gives ali@${mailDomainLabel()}.` },
+          admin: {
+            description: `Set automatically when the login email is on ${mailDomainLabel()}. For example "ali" gives ali@${mailDomainLabel()}.`,
+          },
         },
         { name: "displayName", type: "text", label: "Name shown to recipients" },
         { name: "signature", type: "textarea", maxLength: 2000, label: "Signature" },
@@ -109,6 +152,9 @@ export const Users: CollectionConfig = {
         ) {
           throw new APIError("You cannot remove your own super administrator role.", 400);
         }
+        // A login on our mail domain is also the person's mailbox, so the two never drift apart.
+        const local = typeof data.email === "string" ? localPartOf(data.email) : null;
+        if (local) data.mailbox = { ...(originalDoc?.mailbox ?? {}), ...(data.mailbox ?? {}), localPart: local };
         return data;
       },
     ],
