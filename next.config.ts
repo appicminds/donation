@@ -43,11 +43,47 @@ const securityHeaders = [
   ...(httpsOnly ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
 ];
 
+/**
+ * /webmail: same lock-down, without third parties. Message bodies are shown in
+ * sandboxed srcdoc iframes, which inherit this policy: remote images (often
+ * trackers) can load only after the reader clicks "Display images" (the
+ * iframe's own CSP blocks them until then). No caching, no referrers.
+ */
+const webmailCsp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https: http:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "frame-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const webmailHeaders = [
+  { key: "Content-Security-Policy", value: webmailCsp },
+  ...securityHeaders.filter((h) => h.key !== "Content-Security-Policy" && h.key !== "Referrer-Policy"),
+  { key: "Referrer-Policy", value: "no-referrer" },
+  { key: "Cache-Control", value: "private, no-store" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // Payload's create-user screen always asks for a password. Staff are added through
+      // the invite form instead, which emails them a link to choose their own.
+      { source: "/admin/collections/users/create", destination: "/admin/staff/new", permanent: false },
+    ];
+  },
   async headers() {
     return [
-      { source: "/(.*)", headers: securityHeaders },
+      { source: "/((?!webmail(?:/|$)).*)", headers: securityHeaders },
+      { source: "/webmail", headers: webmailHeaders },
+      { source: "/webmail/:path*", headers: webmailHeaders },
       // Personal pages: never cached by browsers or shared caches.
       {
         source: "/(account|honor/confirmation|honor/receipt)(.*)",

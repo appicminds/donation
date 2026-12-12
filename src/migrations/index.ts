@@ -6,6 +6,8 @@ import * as migration_20261123_112840_reporting_fx from './20261123_112840_repor
 import * as migration_20261123_121653_donor_accounts from './20261123_121653_donor_accounts';
 import * as migration_20261123_181031_media_storage_fields from './20261123_181031_media_storage_fields';
 import * as migration_20261124_175115_donor_codes_passwords from './20261124_175115_donor_codes_passwords';
+import * as migration_20261210_180617_webmail from './20261210_180617_webmail';
+import * as migration_20261212_195204_staff_invites from './20261212_195204_staff_invites';
 
 export const migrations = [
   {
@@ -46,6 +48,16 @@ export const migrations = [
   {
     up: migration_20261124_175115_donor_codes_passwords.up,
     down: migration_20261124_175115_donor_codes_passwords.down,
-    name: '20261124_175115_donor_codes_passwords'
+    name: '20261124_175115_donor_codes_passwords',
+  },
+  {
+    up: migration_20261210_180617_webmail.up,
+    down: migration_20261210_180617_webmail.down,
+    name: '20261210_180617_webmail',
+  },
+  {
+    up: migration_20261212_195204_staff_invites.up,
+    down: migration_20261212_195204_staff_invites.down,
+    name: '20261212_195204_staff_invites'
   },
 ];

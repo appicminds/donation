@@ -10,6 +10,7 @@ export const ROLES = {
   moderator: "Content moderator",
   finance: "Finance administrator",
   support: "Support (contact messages)",
+  mail: "Mail (webmail)",
 } as const;
 
 export type Role = keyof typeof ROLES;
