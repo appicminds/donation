@@ -166,13 +166,7 @@ function Frame({ me, counts, warning, children }: FrameProps) {
                   >
                     Back to admin
                   </Link>
-                  <Link
-                    href="/admin/logout"
-                    prefetch={false}
-                    className="rounded-full px-4 py-2 text-ink/70 hover:bg-black/5"
-                  >
-                    Sign out
-                  </Link>
+                  <SignOutButton />
                 </div>
               </div>
             )}
@@ -353,5 +347,28 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
         </dl>
       </div>
     </div>
+  );
+}
+
+/**
+ * Ends the session through Payload's API and shows the Webmail sign-in page.
+ * (The admin's /admin/logout would first ask people without 2-step to set it up.)
+ */
+function SignOutButton() {
+  const [busy, setBusy] = useState(false);
+  const signOut = async () => {
+    setBusy(true);
+    await fetch("/api/users/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
+    window.location.replace("/webmail/login");
+  };
+  return (
+    <button
+      type="button"
+      onClick={signOut}
+      disabled={busy}
+      className="rounded-full px-4 py-2 text-ink/70 hover:bg-black/5 disabled:opacity-60"
+    >
+      {busy ? "Signing out…" : "Sign out"}
+    </button>
   );
 }
