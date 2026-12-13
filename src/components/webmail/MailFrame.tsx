@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Bloom } from "@/components/layout/Bloom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { ComposeProvider, useCompose } from "./Compose";
@@ -102,11 +103,16 @@ function Frame({ me, counts, warning, children }: FrameProps) {
         >
           <MenuIcon className="size-6 text-ink/70" />
         </button>
-        <Link href="/webmail/inbox" className="mr-4 hidden items-center gap-2 md:flex">
-          <span className="grid size-9 place-items-center rounded-lg bg-plum font-display text-lg font-semibold text-gold">
-            CK
+        <Link
+          href="/webmail/inbox"
+          className="mr-1 flex shrink-0 items-center gap-2.5 md:mr-4"
+          aria-label="Webmail inbox"
+        >
+          <Bloom className="size-8 md:size-9" />
+          <span className="hidden leading-none md:block">
+            <span className="block font-display text-[13px] font-semibold text-plum">Comfort Kwaw</span>
+            <span className="block text-[22px] text-ink/80">Webmail</span>
           </span>
-          <span className="text-[22px] leading-none text-ink/80">Webmail</span>
         </Link>
         <Suspense fallback={<div className="h-12 max-w-3xl flex-1 rounded-full bg-[#e9e3ee]" />}>
           <SearchBox inputRef={search} />
@@ -160,13 +166,7 @@ function Frame({ me, counts, warning, children }: FrameProps) {
                   >
                     Back to admin
                   </Link>
-                  <Link
-                    href="/admin/logout"
-                    prefetch={false}
-                    className="rounded-full px-4 py-2 text-ink/70 hover:bg-black/5"
-                  >
-                    Sign out
-                  </Link>
+                  <SignOutButton />
                 </div>
               </div>
             )}
@@ -347,5 +347,28 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
         </dl>
       </div>
     </div>
+  );
+}
+
+/**
+ * Ends the session through Payload's API and shows the Webmail sign-in page.
+ * (The admin's /admin/logout would first ask people without 2-step to set it up.)
+ */
+function SignOutButton() {
+  const [busy, setBusy] = useState(false);
+  const signOut = async () => {
+    setBusy(true);
+    await fetch("/api/users/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
+    window.location.replace("/webmail/login");
+  };
+  return (
+    <button
+      type="button"
+      onClick={signOut}
+      disabled={busy}
+      className="rounded-full px-4 py-2 text-ink/70 hover:bg-black/5 disabled:opacity-60"
+    >
+      {busy ? "Signing out…" : "Sign out"}
+    </button>
   );
 }
