@@ -371,7 +371,7 @@ function PayStep({
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" arrow disabled={!stripe || !ready || busy}>
-          Honor Comfort Kwaw
+          Honor Her Legacy
         </Button>
         <Button type="button" variant="outline-dark" onClick={onBack} disabled={busy}>
           Back

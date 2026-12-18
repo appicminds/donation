@@ -44,6 +44,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Pages renamed in the navigation revision. Old links keep working.
+  async redirects() {
+    return [
+      { source: "/memories", destination: "/tributes", permanent: true },
+      { source: "/payment-information", destination: "/contribution-policy", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

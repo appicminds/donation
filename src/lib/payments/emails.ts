@@ -17,7 +17,7 @@ const receiptButton = (p: Payment) => {
 };
 const accountButton = (p: Payment) => {
   const links = paymentLinks(p);
-  return links ? [{ label: "Sign in to your donor account", href: links.account }] : [];
+  return links ? [{ label: "Sign in to your contributor account", href: links.account }] : [];
 };
 const statusButton = (p: Payment) => {
   const links = paymentLinks(p);
@@ -38,7 +38,7 @@ export async function sendReceiptEmail(payload: Payload, p: Payment) {
       `Date: ${when(p.succeededAt)}`,
       `Receipt number: ${p.receiptRef}`,
       ...receiptButton(p),
-      "Your donor account is ready. Sign in with this email address to see all your payments and receipts. We will email you a code to confirm it's you, and you can add a password if you like.",
+      "Your contributor account is ready. Sign in with this email address to see all your payments and receipts. We will email you a code to confirm it's you, and you can add a password if you like.",
       ...accountButton(p),
       TAX_FOOTER,
     ]),
