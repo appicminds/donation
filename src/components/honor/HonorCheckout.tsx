@@ -89,7 +89,8 @@ export function HonorCheckout({
             limits={limits}
             initial={selection}
             onContinue={(s) => {
-              if (session && (s.currency !== selection?.currency || s.amount !== selection?.amount)) {
+              // A different amount is a different payment: never reuse the earlier attempt's key.
+              if (s.currency !== selection?.currency || s.amount !== selection?.amount) {
                 setSession(null);
                 attemptKey.current = null;
               }
@@ -117,7 +118,12 @@ export function HonorCheckout({
               showName: d.showName,
               idempotencyKey: (attemptKey.current ??= crypto.randomUUID()),
             });
-            if (!result.ok) return result;
+            if (!result.ok) {
+              // Nothing reached Stripe (validation, rate limit or a start-up error): the next try is a
+              // fresh attempt. Only a real duplicate keeps its key, so a paid attempt is never repeated.
+              if (!result.duplicate) attemptKey.current = null;
+              return result;
+            }
             setSession(result);
             setStep(2);
             return null;

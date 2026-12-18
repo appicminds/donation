@@ -125,7 +125,7 @@ export async function handleStripeEvent(payload: Payload, event: Stripe.Event): 
 
 const piId = (v: string | { id: string } | null | undefined) => (v && typeof v === "object" ? v.id : (v ?? undefined));
 
-function isUniqueViolation(error: unknown): boolean {
+export function isUniqueViolation(error: unknown): boolean {
   const e = error as {
     code?: string;
     cause?: { code?: string };
