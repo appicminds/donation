@@ -74,6 +74,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
     return [
+      // Pages renamed in the navigation revision. Old links keep working.
+      { source: "/memories", destination: "/tributes", permanent: true },
+      { source: "/payment-information", destination: "/contribution-policy", permanent: true },
       // Payload's create-user screen always asks for a password. Staff are added through
       // the invite form instead, which emails them a link to choose their own.
       { source: "/admin/collections/users/create", destination: "/admin/staff/new", permanent: false },

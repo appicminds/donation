@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { mainNav, site } from "@/content/site";
+import { accountLink, mainNav, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { ButtonLink } from "@/components/ui/Button";
 import { BrandMark } from "./BrandMark";
@@ -43,37 +43,14 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-site items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
         <BrandMark />
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-7">
-            {mainNav.map((item) => {
-              const active = isActive(pathname, item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "relative py-2 text-sm font-medium text-white/85 transition-colors hover:text-white",
-                      "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gold after:transition-transform",
-                      active ? "text-white after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-50",
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
         <div className="flex items-center gap-2">
-          {/* PRD addendum A1-17: donor sign-in from every page. */}
+          {/* PRD addendum A1-17: contributor sign-in from every page. */}
           <Link
-            href="/account"
-            aria-current={isActive(pathname, "/account") ? "page" : undefined}
+            href={accountLink.href}
+            aria-current={isActive(pathname, accountLink.href) ? "page" : undefined}
             className="hidden min-h-11 items-center rounded-full px-4 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
           >
-            Donor login
+            {accountLink.label}
           </Link>
           <div className="hidden md:block">
             <ButtonLink href={site.primaryCta.href} variant="outline-light" className="px-4">
@@ -107,6 +84,30 @@ export function SiteHeader() {
         </div>
       </div>
 
+      {/* Eight sections don't fit beside the brand and buttons, so desktop gets its own row. */}
+      <nav aria-label="Main" className="hidden border-t border-white/10 lg:block">
+        <ul className="mx-auto flex max-w-site items-center justify-center gap-x-6 px-4 sm:px-6 lg:px-8 xl:gap-x-9">
+          {mainNav.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative flex min-h-11 items-center text-sm font-medium whitespace-nowrap text-white/85 transition-colors hover:text-white",
+                    "after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-gold after:transition-transform",
+                    active ? "text-white after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-50",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
       <nav id={menuId} aria-label="Main" hidden={!open} className="border-t border-white/10 bg-plum lg:hidden">
         <ul className="mx-auto flex max-w-site flex-col px-4 py-3 sm:px-6">
           {mainNav.map((item) => {
@@ -128,14 +129,14 @@ export function SiteHeader() {
           })}
           <li className="md:hidden">
             <Link
-              href="/account"
-              aria-current={isActive(pathname, "/account") ? "page" : undefined}
+              href={accountLink.href}
+              aria-current={isActive(pathname, accountLink.href) ? "page" : undefined}
               className={cn(
                 "flex min-h-12 items-center border-l-2 pl-4 text-base text-white/90 hover:text-white",
-                isActive(pathname, "/account") ? "border-gold font-semibold text-white" : "border-transparent",
+                isActive(pathname, accountLink.href) ? "border-gold font-semibold text-white" : "border-transparent",
               )}
             >
-              Donor login
+              {accountLink.label}
             </Link>
           </li>
           <li className="pt-3 pb-1 md:hidden">

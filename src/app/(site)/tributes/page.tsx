@@ -9,12 +9,12 @@ import { getApprovedMemories, getHomeCopy, getSiteSettings } from "@/lib/cms";
 
 export const metadata: Metadata = { title: memoriesPage.title, description: memoriesPage.intro };
 
-/** Memories (PRD §11). Shows approved messages only. Submission form arrives in M3. */
-export default async function MemoriesPage() {
+/** Tributes & Memories (PRD §11; client brief §5). Shows approved tributes only. */
+export default async function TributesPage() {
   const [approved, settings, home] = await Promise.all([getApprovedMemories(60), getSiteSettings(), getHomeCopy()]);
   return (
     <>
-      <PageHero eyebrow="Memories" title={memoriesPage.title}>
+      <PageHero eyebrow="Messages of Love" title={memoriesPage.title}>
         <p>{memoriesPage.intro}</p>
       </PageHero>
       <div className="mx-auto max-w-site px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
@@ -49,8 +49,8 @@ export default async function MemoriesPage() {
             <>
               <p className="mt-3 text-ink/80">{memoriesPage.moderation}</p>
               <Notice className="mt-6">{memoriesPage.notYetOpen}</Notice>
-              <ButtonLink href="/legacy" variant="outline-dark" arrow className="mt-8">
-                Read Her Story
+              <ButtonLink href="/her-life" variant="outline-dark" arrow className="mt-8">
+                Discover Her Story
               </ButtonLink>
             </>
           )}

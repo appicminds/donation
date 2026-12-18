@@ -12,7 +12,7 @@ import { donorPayments, emailForReceipt, findDonor } from "@/lib/donors/data";
 import { currentDonor, pendingEmail } from "@/lib/donors/server";
 import { formatMoney } from "@/lib/money";
 
-export const metadata: Metadata = { title: "Donor account", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Contributor account", robots: { index: false, follow: false } };
 
 type Props = {
   searchParams: Promise<{
@@ -36,7 +36,7 @@ const SAVED: Record<string, string> = {
 export default function AccountPage({ searchParams }: Props) {
   return (
     <>
-      <PageHero eyebrow="Donor account" title="Your Honors">
+      <PageHero eyebrow="Contributor account" title="Your Honors">
         <p>See the payments you have made in memory of Comfort Kwaw, and download your receipts.</p>
       </PageHero>
       <div className="mx-auto max-w-3xl px-4 py-14 sm:py-20">
@@ -88,7 +88,7 @@ async function Account({ searchParams }: Props) {
         {q.signedOut && <Notice>You have signed out.</Notice>}
         <section aria-labelledby="signin-title" className="space-y-6">
           <h2 id="signin-title" className="text-3xl text-ink">
-            Sign in to your donor account
+            Sign in to your contributor account
           </h2>
           <p className="text-ink/80">
             Your account was created when you honored Comfort. Sign in with the same email address to see your payments
@@ -98,7 +98,8 @@ async function Account({ searchParams }: Props) {
             <DonorSignInForm email={prefill} />
           ) : (
             <Notice>
-              Donor sign-in will be available soon. Your receipt email contains a link to your receipt in the meantime.
+              Contributor sign-in will be available soon. Your receipt email contains a link to your receipt in the
+              meantime.
             </Notice>
           )}
         </section>
@@ -115,7 +116,7 @@ async function Account({ searchParams }: Props) {
     <div className="space-y-12">
       {q.saved && SAVED[q.saved] && <Notice>{SAVED[q.saved]}</Notice>}
       {q.welcome && !hasPassword && (
-        <Notice title="Welcome to your donor account">
+        <Notice title="Welcome to your contributor account">
           You are signed in. Next time you can sign in with an email code again, or{" "}
           <a href="#set-password-title" className="text-violet underline underline-offset-4">
             add a password

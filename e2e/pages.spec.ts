@@ -5,12 +5,17 @@ const routes = [
   "/",
   "/legacy",
   "/honor",
-  "/memories",
+  "/her-life",
+  "/letters",
+  "/tributes",
   "/gallery",
+  "/memorial-fund",
   "/contact",
   "/privacy",
   "/terms",
-  "/payment-information",
+  "/contribution-policy",
+  "/other-ways-to-give",
+  "/faq",
   "/accessibility",
 ];
 
@@ -54,10 +59,10 @@ test.describe("homepage sections", () => {
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Memory" }) });
     await section.getByText("GBP (£)").click();
     await section.getByText("£250").click();
-    await section.getByRole("link", { name: "Honor Comfort Kwaw" }).click();
+    await section.getByRole("link", { name: "Honor Her Legacy" }).click();
     await expect(page).toHaveURL(/\/honor\?currency=GBP&amount=250$/);
     await expect(page.getByRole("radio", { name: "£250", exact: true })).toBeChecked();
-    await expect(page.getByText("GBP · One-time gift")).toBeVisible();
+    await expect(page.getByText("GBP · One-time contribution")).toBeVisible();
   });
 });
 
@@ -68,7 +73,7 @@ test.describe("Honor page", () => {
     await page.getByText("GBP (£)").click();
     await expect(page.getByRole("radio", { name: "£50", exact: true })).toBeChecked();
     await expect(page.getByLabel("Enter your amount (GBP)")).toBeVisible();
-    await expect(page.getByText("GBP · One-time gift")).toBeVisible();
+    await expect(page.getByText("GBP · One-time contribution")).toBeVisible();
   });
 
   test("rejects invalid custom amounts with an accessible error", async ({ page }) => {

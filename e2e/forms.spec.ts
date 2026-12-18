@@ -52,7 +52,7 @@ async function testImage(): Promise<Buffer> {
 }
 
 test("memory form validates, then stores a pending, private submission", async ({ page }) => {
-  await page.goto("/memories");
+  await page.goto("/tributes");
   const form = page.getByRole("form", { name: "Share Your Memory" });
   await expect(form.getByRole("button", { name: "Submit Memory" })).toBeEnabled();
   await humanPause(page);
@@ -77,14 +77,14 @@ test("memory form validates, then stores a pending, private submission", async (
   expect(rows[0]).toMatchObject({ status: "pending", public_consent: true, show_name: false });
   expect(rows[0].ip_hash).toMatch(/^[0-9a-f]{32}$/);
 
-  await page.goto("/memories");
+  await page.goto("/tributes");
   await expect(page.getByText("She always had time for everyone.")).toHaveCount(0);
 });
 
 test("memory with a photograph needs the rights confirmation, then stores a private, cleaned image", async ({
   page,
 }) => {
-  await page.goto("/memories");
+  await page.goto("/tributes");
   const form = page.getByRole("form", { name: "Share Your Memory" });
   await humanPause(page);
   await form.getByLabel("Your name").fill(`${MARK} Kofi`);

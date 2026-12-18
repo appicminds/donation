@@ -10,7 +10,7 @@ import { portrait, site } from "@/content/site";
 export const metadata: Metadata = { title: legacyDefaults.title, description: legacyDefaults.opening };
 
 /**
- * Her Eternal Legacy (PRD §8.1). Uses only copy from the supplied brief. The
+ * Her Legacy (PRD §8.1; client brief §3). Uses only copy from the supplied brief. The
  * timeline and story chapters wait for verified, family-approved content.
  */
 export default async function LegacyPage() {
@@ -53,7 +53,7 @@ export default async function LegacyPage() {
             <ButtonLink href={site.primaryCta.href} arrow>
               {site.primaryCta.label}
             </ButtonLink>
-            <ButtonLink href="/memories" variant="outline-light">
+            <ButtonLink href="/tributes#share" variant="outline-light">
               Share a Memory
             </ButtonLink>
           </div>

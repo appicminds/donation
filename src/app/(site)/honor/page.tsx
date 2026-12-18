@@ -5,14 +5,14 @@ import { PageHero } from "@/components/ui/PageHero";
 import { home, paymentCopy } from "@/content/copy";
 import { getSiteSettings } from "@/lib/cms";
 
-export const metadata: Metadata = { title: "Honor Comfort Kwaw", description: home.honor.body };
+export const metadata: Metadata = { title: "Honor Her Legacy", description: home.honor.body };
 
-/** Honor Comfort (PRD §8.2, §9.3): amount → details → review and secure payment. */
+/** Honor Her Legacy, the contribution page (PRD §8.2, §9.3): amount → details → review and secure payment. */
 export default async function HonorPage() {
   const settings = await getSiteSettings();
   return (
     <>
-      <PageHero eyebrow="Honor Comfort" title={home.honor.title}>
+      <PageHero eyebrow="Honor Her Legacy" title={home.honor.title}>
         <p>{home.honor.body}</p>
       </PageHero>
       <div className="mx-auto grid max-w-site gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:px-8">
@@ -35,8 +35,8 @@ export default async function HonorPage() {
               <li>
                 Details about the payment recipient, charges and refunds will be shown before you confirm any payment.
                 See{" "}
-                <a className="text-violet underline underline-offset-4" href="/payment-information">
-                  Payment Information
+                <a className="text-violet underline underline-offset-4" href="/contribution-policy">
+                  Contribution Policy
                 </a>
                 .
               </li>

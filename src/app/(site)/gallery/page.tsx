@@ -13,7 +13,7 @@ export default async function GalleryPage() {
   const [galleryPhotos, settings, home] = await Promise.all([getGalleryPhotos(), getSiteSettings(), getHomeCopy()]);
   return (
     <>
-      <PageHero eyebrow="Photo Gallery" title={galleryPage.title}>
+      <PageHero eyebrow="Treasured Memories" title={galleryPage.title}>
         <p>{galleryPage.intro}</p>
       </PageHero>
       <div className="mx-auto max-w-site px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
