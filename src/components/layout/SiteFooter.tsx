@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { legalNav, mainNav, site } from "@/content/site";
+import { footerNav, mainNav, site } from "@/content/site";
 import { getSiteSettings } from "@/lib/cms";
 import { BrandMark } from "./BrandMark";
 
@@ -112,24 +112,22 @@ export async function SiteFooter() {
       </div>
 
       <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 border-t border-white/15 py-7 text-sm text-white/80 md:flex-row md:items-center md:justify-between">
-          <p>
+        <p className="border-t border-white/15 py-8 text-center font-display text-xl leading-relaxed text-white/85 italic sm:text-2xl">
+          {site.footerStatement}
+        </p>
+        <div className="flex flex-col gap-4 border-t border-white/15 py-7 text-sm text-white/80 lg:flex-row lg:items-center lg:justify-between">
+          <p className="shrink-0">
             © <CopyrightYear /> {site.legalEntity ?? site.name}
           </p>
           <nav aria-label="Legal">
-            <ul className="flex flex-wrap gap-x-8 gap-y-2">
-              {legalNav.map((item) => (
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {footerNav.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="hover:text-gold-light">
                     {item.label}
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/contact" className="hover:text-gold-light">
-                  Contact
-                </Link>
-              </li>
             </ul>
           </nav>
         </div>

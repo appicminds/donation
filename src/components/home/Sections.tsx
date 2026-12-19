@@ -217,7 +217,7 @@ export function MemoriesSection({
                   ))}
                 </ul>
                 <Link
-                  href="/memories"
+                  href="/tributes"
                   className="mt-6 inline-flex min-h-11 items-center font-semibold text-violet underline-offset-4 hover:underline"
                 >
                   Read all memories

@@ -92,7 +92,7 @@ export const HomepageContent = contentGlobal("homepage", "Homepage", [
   ]),
 ]);
 
-export const LegacyContent = contentGlobal("legacy-page", "Her Eternal Legacy page", [
+export const LegacyContent = contentGlobal("legacy-page", "Her Legacy page", [
   text("title", legacyPage.title),
   text("opening", legacyPage.opening, { long: true }),
   text("story", legacyPage.story, {

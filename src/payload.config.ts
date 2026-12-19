@@ -5,11 +5,13 @@ import { resendAdapter } from "@payloadcms/email-resend";
 import { buildConfig } from "payload";
 import { payloadTotp } from "payload-totp";
 import sharp from "sharp";
+import { withStaffReroute } from "./lib/email/staffReroute";
 import { migrations } from "./migrations";
 import { AuditLogs } from "./payload/collections/AuditLogs";
 import { ContactMessages } from "./payload/collections/ContactMessages";
 import { DonorLoginTokens } from "./payload/collections/DonorLoginTokens";
 import { Donors } from "./payload/collections/Donors";
+import { MailAttachments, MailEvents, MailMessages, MailThreads } from "./payload/collections/Mail";
 import { Media } from "./payload/collections/Media";
 import { Memories } from "./payload/collections/Memories";
 import { PaymentEvents, Payments, Refunds } from "./payload/collections/Payments";
@@ -28,12 +30,24 @@ export default buildConfig({
     meta: { titleSuffix: " · Comfort Kwaw Memorial Fund admin" },
     importMap: { baseDir: path.resolve(dirname) },
     components: {
-      afterNavLinks: ["/payload/components/FinanceNavLink#FinanceNavLink"],
+      graphics: {
+        Logo: "/payload/components/AdminLogo#AdminLogo",
+        Icon: "/payload/components/AdminIcon#AdminIcon",
+      },
+      afterNavLinks: [
+        "/payload/components/FinanceNavLink#FinanceNavLink",
+        "/payload/components/WebmailNavLink#WebmailNavLink",
+      ],
       views: {
         finance: {
           Component: "/payload/views/FinanceDashboard#FinanceDashboard",
           path: "/finance",
           meta: { title: "Finance overview" },
+        },
+        addStaff: {
+          Component: "/payload/views/AddStaff#AddStaff",
+          path: "/staff/new",
+          meta: { title: "Add staff member" },
         },
       },
     },
@@ -49,6 +63,10 @@ export default buildConfig({
     Donors,
     Users,
     AuditLogs,
+    MailThreads,
+    MailMessages,
+    MailAttachments,
+    MailEvents,
   ],
   globals: [HomepageContent, LegacyContent, SiteSettings],
   db: postgresAdapter({
@@ -60,12 +78,15 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   // Transactional email via Resend when configured; otherwise Payload logs emails to the console.
+  // Password emails for staff go to their personal address (see withStaffReroute).
   email: process.env.RESEND_API_KEY
-    ? resendAdapter({
-        apiKey: process.env.RESEND_API_KEY,
-        defaultFromAddress: process.env.EMAIL_FROM_ADDRESS ?? "",
-        defaultFromName: "Comfort Kwaw Memorial Fund",
-      })
+    ? withStaffReroute(
+        resendAdapter({
+          apiKey: process.env.RESEND_API_KEY,
+          defaultFromAddress: process.env.EMAIL_FROM_ADDRESS ?? "",
+          defaultFromName: "Comfort Kwaw Memorial Fund",
+        }),
+      )
     : undefined,
   sharp,
   upload: { limits: { fileSize: 10 * 1024 * 1024 } },

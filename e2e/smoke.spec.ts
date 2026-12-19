@@ -13,16 +13,54 @@ test.describe("site shell", () => {
     ).toBeVisible();
 
     const main = page.getByRole("region", { name: "Forever Comfort", exact: true });
-    await expect(main.getByRole("link", { name: "Honor Comfort Kwaw" })).toHaveAttribute("href", "/honor");
-    await expect(main.getByRole("link", { name: "Share a Memory" })).toHaveAttribute("href", "/memories");
+    await expect(main.getByRole("link", { name: "Discover Her Story" })).toHaveAttribute("href", "/her-life");
+    await expect(main.getByRole("link", { name: "Share a Memory" })).toHaveAttribute("href", "/tributes#share");
+    await expect(main.getByRole("link", { name: "Honor Her Legacy" })).toHaveAttribute("href", "/honor");
   });
 
-  test("footer has the required legal links and no placeholder email", async ({ page }) => {
+  test("header shows the agreed navigation and primary button", async ({ page, isMobile }) => {
+    await page.goto("/");
+    const banner = page.getByRole("banner");
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    const nav = banner.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+    await expect(nav.getByRole("link")).toHaveText([
+      "Home",
+      "Her Life & Story",
+      "Her Legacy",
+      "Letters to Mummy",
+      "Tributes & Memories",
+      "Memorial Gallery",
+      "The Memorial Fund",
+      "Contact Us",
+      ...(isMobile ? ["Contributor sign-in", "Honor Her Legacy"] : []),
+    ]);
+    if (!isMobile)
+      await expect(banner.getByRole("link", { name: "Honor Her Legacy" })).toHaveAttribute("href", "/honor");
+  });
+
+  test("renamed pages redirect to their new addresses", async ({ page }) => {
+    await page.goto("/memories");
+    await expect(page).toHaveURL(/\/tributes$/);
+    await page.goto("/payment-information");
+    await expect(page).toHaveURL(/\/contribution-policy$/);
+  });
+
+  test("footer has the required links, statement and no placeholder email", async ({ page }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
-    for (const name of ["Privacy Policy", "Terms of Use", "Payment Information", "Accessibility", "Contact"]) {
+    for (const name of [
+      "About the Memorial Fund",
+      "Privacy Policy",
+      "Terms of Use",
+      "Contribution Policy",
+      "Other Ways to Give",
+      "Frequently Asked Questions",
+      "Contact Us",
+      "Accessibility",
+    ]) {
       await expect(footer.getByRole("navigation", { name: "Legal" }).getByRole("link", { name })).toBeVisible();
     }
+    await expect(footer).toContainText("Forever Loved. Forever Honored. Forever Remembered.");
     await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
     await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
@@ -68,7 +106,7 @@ test.describe("mobile menu", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await toggle.click();
     await expect(page.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
-    const menuLink = page.getByRole("banner").getByRole("link", { name: "Her Eternal Legacy" });
+    const menuLink = page.getByRole("banner").getByRole("link", { name: "Her Life & Story" });
     await expect(menuLink).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();

@@ -52,13 +52,16 @@ export function Hero() {
               Her love remains in our hearts. Her kindness lives in our memories. Her legacy continues through
               generations.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+            {/* Client brief §1: Discover Her Story, Share a Memory, Honor Her Legacy. */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <ButtonLink href={site.primaryCta.href} arrow>
                 {site.primaryCta.label}
               </ButtonLink>
-              {/* "Watch Her Story" only once an approved video exists (PRD §7.1). */}
-              <ButtonLink href="/memories" variant="outline-light">
+              <ButtonLink href="/tributes#share" variant="outline-light">
                 Share a Memory
+              </ButtonLink>
+              <ButtonLink href="/her-life" variant="outline-light">
+                Discover Her Story
               </ButtonLink>
             </div>
           </div>

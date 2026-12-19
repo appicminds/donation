@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Enter your code", robots: { index: f
 export default function CodePage() {
   return (
     <>
-      <PageHero eyebrow="Donor account" title="Check your email" />
+      <PageHero eyebrow="Contributor account" title="Check your email" />
       <div className="mx-auto max-w-xl px-4 py-14 sm:py-20">
         <Suspense fallback={<p className="text-ink/70">Loading…</p>}>
           <EnterCode />

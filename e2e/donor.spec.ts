@@ -104,11 +104,11 @@ async function openLink(page: Page, token: string) {
 
 const freshPage = async (browser: Browser) => (await browser.newContext()).newPage();
 
-test("the header offers donor login on every page", async ({ page }) => {
+test("the header offers contributor sign-in on every page", async ({ page }) => {
   await page.goto("/legacy");
-  await page.getByRole("banner").getByRole("link", { name: "Donor login" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Contributor sign-in" }).click();
   await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole("heading", { name: "Sign in to your donor account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to your contributor account" })).toBeVisible();
   // One email field; the password field appears only when asked for, keeping the email.
   await expect(page.getByLabel(/^Email address/)).toHaveCount(1);
   await expect(page.getByLabel(/^Password/)).toHaveCount(0);
@@ -150,7 +150,7 @@ test("the right code signs the donor in once and creates their account", async (
   await setPending(page, DONOR);
   await enterCode(page, code);
   await expect(page).toHaveURL(/\/account\?welcome=1$/, { timeout: 15_000 });
-  await expect(page.getByText("Welcome to your donor account")).toBeVisible();
+  await expect(page.getByText("Welcome to your contributor account")).toBeVisible();
   const list = page.getByRole("list").filter({ hasText: "CK-E2E1-ACCT" });
   await expect(list).toContainText("£50 GBP");
   await expect(list).toContainText("CK-E2E2-ACCT");
@@ -225,7 +225,7 @@ test("a donor can add a password and sign in with it", async ({ browser }) => {
   await fresh.goto("/account");
   await fresh.getByRole("button", { name: "Use my password instead" }).click();
   await formReady(fresh, "Sign in");
-  const form = fresh.getByRole("form", { name: "Sign in to your donor account" });
+  const form = fresh.getByRole("form", { name: "Sign in to your contributor account" });
   await form.getByLabel(/^Email address/).fill(DONOR.toUpperCase());
   await form.getByLabel(/^Password/).fill(PASSWORD);
   await form.getByRole("button", { name: "Sign in" }).click();
@@ -237,7 +237,7 @@ async function tryPassword(page: Page, email: string, password: string) {
   await page.goto("/account");
   await page.getByRole("button", { name: "Use my password instead" }).click();
   await formReady(page, "Sign in");
-  const form = page.getByRole("form", { name: "Sign in to your donor account" });
+  const form = page.getByRole("form", { name: "Sign in to your contributor account" });
   await form.getByLabel(/^Email address/).fill(email);
   await form.getByLabel(/^Password/).fill(password);
   await form.getByRole("button", { name: "Sign in" }).click();
@@ -280,10 +280,10 @@ test("the receipt link pre-fills the sign-in email, and only with the right toke
   await expect(guess.getByLabel(/^Email address/)).toHaveValue("");
 });
 
-test("the confirmation page says the donor account is ready", async ({ page }) => {
+test("the confirmation page says the contributor account is ready", async ({ page }) => {
   await page.goto(`/honor/confirmation?ref=CK-E2E1-ACCT&t=${RECEIPT_TOKEN}`);
-  await expect(page.getByRole("heading", { name: "Your donor account is ready" })).toBeVisible();
-  await page.getByRole("link", { name: "Go to your donor account" }).click();
+  await expect(page.getByRole("heading", { name: "Your contributor account is ready" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to your contributor account" }).click();
   await expect(page.getByLabel(/^Email address/)).toHaveValue(DONOR);
 });
 
@@ -296,7 +296,7 @@ test("a tampered session cookie is treated as signed out", async ({ browser }) =
     document.cookie = `__Host-ck_donor=${v}; Path=/; Secure`;
   }, `${forged}.forged`);
   await page.goto("/account");
-  await expect(page.getByRole("heading", { name: "Sign in to your donor account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to your contributor account" })).toBeVisible();
 });
 
 test("the donor can change name display, which is recorded, and sign out", async ({ browser }) => {
