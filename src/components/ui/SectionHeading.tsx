@@ -26,8 +26,8 @@ export function SectionHeading({
   const onDark = tone === "dark";
   return (
     <div className={cn(align === "center" && "mx-auto text-center", "max-w-2xl", className)}>
-      {eyebrow && <p className={cn("eyebrow mb-3", onDark ? "text-gold" : "text-violet")}>{eyebrow}</p>}
-      <Tag id={id} className={cn("text-4xl sm:text-5xl", onDark ? "text-white" : "text-ink")}>
+      {eyebrow && <p className={cn("eyebrow mb-3", onDark ? "text-gold-light" : "text-gold-deep")}>{eyebrow}</p>}
+      <Tag id={id} className={cn("text-5xl sm:text-6xl", onDark ? "text-white" : "text-ink")}>
         {title}
       </Tag>
       {children && (

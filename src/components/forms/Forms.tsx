@@ -9,11 +9,18 @@ import { SubmissionForm } from "./SubmissionForm";
 const PHOTO_HINT = "JPEG, PNG or WebP, up to 4 MB. Location data and other hidden details are removed automatically.";
 
 /** Memory submission (PRD §11.1). Public display is opt-in and unticked by default. */
-export function MemoryForm({ photosEnabled }: { photosEnabled: boolean }) {
+export function MemoryForm({
+  photosEnabled,
+  labelledBy = "share-title",
+}: {
+  photosEnabled: boolean;
+  /** Id of the heading that names the form. */
+  labelledBy?: string;
+}) {
   return (
     <SubmissionForm
       action={submitMemory}
-      labelledBy="share-title"
+      labelledBy={labelledBy}
       submitLabel="Submit Memory"
       successTitle="Thank you"
       successBody="Thank you for sharing your memory of Comfort Kwaw. Your message has been received and will appear after review, if approved."

@@ -2,17 +2,18 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "gold" | "light" | "outline-light" | "outline-dark" | "ghost-light";
+export type ButtonVariant = "gold" | "light" | "outline-light" | "outline-gold" | "outline-dark" | "ghost-light";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold tracking-wide transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold whitespace-nowrap transition-[color,background-color,border-color,filter,box-shadow] duration-200 disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<ButtonVariant, string> = {
-  // Primary action. Gold sits on the dark plum text for contrast.
-  gold: "bg-gold text-plum shadow-[0_8px_24px_-8px_rgb(216_180_90/0.7)] hover:bg-gold-strong",
+  // Primary action: champagne-gold gradient with dark plum text for contrast.
+  gold: "bg-linear-to-r from-[#c49a4d] to-[#e8c67a] text-plum shadow-[0_10px_28px_-10px_rgb(196_154_77/0.8)] hover:brightness-105 hover:shadow-[0_12px_32px_-10px_rgb(196_154_77/0.95)]",
   light: "bg-white text-plum hover:bg-ivory",
-  "outline-light": "border border-gold/80 text-white hover:bg-white/10",
-  "outline-dark": "border border-violet text-ink hover:bg-violet hover:text-white",
+  "outline-light": "border border-white/80 text-white hover:bg-white/10",
+  "outline-gold": "border border-gold-strong text-gold-light hover:bg-gold-strong/10",
+  "outline-dark": "border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white",
   "ghost-light": "text-white hover:text-gold",
 };
 

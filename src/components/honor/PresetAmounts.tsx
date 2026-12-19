@@ -11,6 +11,7 @@ export function PresetAmounts({
   onChange,
   label,
   hideLabel = false,
+  columns = 6,
   className,
 }: {
   currency: Currency;
@@ -18,13 +19,15 @@ export function PresetAmounts({
   onChange: (amount: number) => void;
   label: string;
   hideLabel?: boolean;
+  /** Pills per row from the medium breakpoint up. */
+  columns?: 3 | 6;
   className?: string;
 }) {
   const name = useId();
   return (
     <fieldset className={className}>
-      <legend className={cn(hideLabel ? "sr-only" : "mb-3 text-sm font-semibold")}>{label}</legend>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6">
+      <legend className={cn(hideLabel ? "sr-only" : "mb-3 text-sm font-semibold text-ink/80")}>{label}</legend>
+      <div className={cn("grid grid-cols-3 gap-2 sm:gap-3", columns === 6 && "md:grid-cols-6")}>
         {PRESET_AMOUNTS[currency].map((amount) => (
           <label key={amount} className="cursor-pointer">
             <input
@@ -37,9 +40,9 @@ export function PresetAmounts({
             />
             <span
               className={cn(
-                "flex min-h-12 items-center justify-center rounded-xl border bg-white px-3 text-base font-semibold text-ink transition-all",
+                "flex min-h-14 items-center justify-center rounded-xl border bg-white px-3 text-lg font-semibold text-ink transition-all",
                 "border-ink/10 shadow-sm hover:border-violet/50",
-                "peer-checked:border-gold peer-checked:bg-gold peer-checked:text-plum peer-checked:shadow-md",
+                "peer-checked:border-violet peer-checked:bg-violet peer-checked:text-white peer-checked:shadow-md",
                 "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold",
               )}
             >

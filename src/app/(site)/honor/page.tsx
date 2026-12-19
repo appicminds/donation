@@ -25,7 +25,7 @@ export default async function HonorPage() {
           />
         </Suspense>
         <aside className="space-y-6 lg:pt-1">
-          <div className="rounded-2xl bg-plum p-6 text-white">
+          <div className="rounded-2xl bg-royal-deep p-6 text-white">
             <p className="font-display text-2xl italic">{paymentCopy.globalWelcome}</p>
           </div>
           <div className="rounded-2xl bg-white p-6 text-sm text-ink/80 shadow-sm ring-1 ring-ink/5">

@@ -1,17 +1,17 @@
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Figtree, Instrument_Serif } from "next/font/google";
 
-export const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+export const serif = Instrument_Serif({
+  variable: "--font-serif",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: "400",
   style: ["normal", "italic"],
   display: "swap",
 });
 
-export const inter = Inter({
-  variable: "--font-inter",
+export const body = Figtree({
+  variable: "--font-body",
   subsets: ["latin"],
   display: "swap",
 });
 
-export const fontVariables = `${cormorant.variable} ${inter.variable}`;
+export const fontVariables = `${serif.variable} ${body.variable}`;
