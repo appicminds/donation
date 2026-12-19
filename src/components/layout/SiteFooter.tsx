@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { footerNav, mainNav, site } from "@/content/site";
+import { site, type NavItem } from "@/content/site";
 import { getSiteSettings } from "@/lib/cms";
 import { BrandMark } from "./BrandMark";
 
@@ -11,119 +12,130 @@ async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-/** Icons for verified social profiles, matched on the profile's label. */
+/** Figma footer icons (node 18:421), matched on the verified profile's label. */
+const SOCIAL_ICONS: { match: (l: string) => boolean; src: string; w: number; h: number }[] = [
+  { match: (l) => l.includes("instagram"), src: "/images/figma/icon-instagram.svg", w: 18, h: 19 },
+  { match: (l) => l === "x" || l.includes("twitter"), src: "/images/figma/icon-x.svg", w: 18, h: 18 },
+  { match: (l) => l.includes("facebook"), src: "/images/figma/icon-facebook.svg", w: 20, h: 20 },
+  { match: (l) => l.includes("linkedin"), src: "/images/figma/icon-linkedin.svg", w: 17, h: 17 },
+];
+
 function SocialIcon({ label }: { label: string }) {
-  const l = label.toLowerCase();
-  const common = { "aria-hidden": true, viewBox: "0 0 24 24", className: "size-5", fill: "currentColor" } as const;
-  if (l.includes("instagram"))
-    return (
-      <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.8">
-        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  if (l === "x" || l.includes("twitter"))
-    return (
-      <svg {...common}>
-        <path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z" />
-      </svg>
-    );
-  if (l.includes("facebook"))
-    return (
-      <svg {...common}>
-        <path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z" />
-      </svg>
-    );
-  if (l.includes("linkedin"))
-    return (
-      <svg {...common}>
-        <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM8.3 18.3H5.7V9.8h2.6v8.5ZM7 8.6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm11.3 9.7h-2.6v-4.1c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2v4.2H10V9.8h2.5v1.2c.4-.7 1.2-1.4 2.5-1.4 2.7 0 3.2 1.8 3.2 4.1v4.6Z" />
-      </svg>
-    );
-  return <span className="text-xs font-semibold">{label.slice(0, 2)}</span>;
+  const icon = SOCIAL_ICONS.find((i) => i.match(label.toLowerCase()));
+  if (!icon) return <span className="text-xs font-semibold">{label.slice(0, 2)}</span>;
+  return <Image src={icon.src} alt="" width={icon.w} height={icon.h} unoptimized />;
 }
 
+/** Figma footer link columns (node 18:434 and 18:444). */
+const QUICK_LINKS: NavItem[][] = [
+  [
+    { label: "Home", href: "/" },
+    { label: "Her Eternal Legacy", href: "/legacy" },
+    { label: "Honor Comfort", href: "/honor" },
+  ],
+  [
+    { label: "Memories", href: "/tributes" },
+    { label: "Gallery", href: "/gallery" },
+    { label: "Contact", href: "/contact" },
+  ],
+];
+
+/** Figma footer legal row (node 18:457). */
+const LEGAL_LINKS: NavItem[] = [
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Use", href: "/terms" },
+  { label: "Payment Information", href: "/contribution-policy" },
+  { label: "Accessibility", href: "/accessibility" },
+  { label: "Donor account", href: "/account" },
+  { label: "Contact", href: "/contact" },
+];
+
+/**
+ * Site footer, the lower part of Figma's footer frame (node 18:411). On the
+ * home page it continues the final call to action's glow and light rays.
+ */
 export async function SiteFooter() {
   const { supportEmail } = await getSiteSettings();
-  const half = Math.ceil(mainNav.length / 2);
-  const columns = [mainNav.slice(0, half), mainNav.slice(half)];
   return (
-    <footer className="bg-royal-deep bg-[radial-gradient(60%_80%_at_50%_0%,rgb(52_55_204/0.9),transparent)] text-white/90 print:hidden">
-      <div className="mx-auto grid max-w-site gap-12 border-t border-white/10 px-4 pt-16 pb-12 sm:px-6 md:grid-cols-[1fr_2fr] lg:px-8">
-        <div>
-          <BrandMark icon={false} />
-          <p className="mt-5 font-display text-xl text-white/80 italic">{site.tagline}</p>
-          {/* Show only a verified support email; never a placeholder (PRD §7.9). */}
-          <p className="mt-6">
-            {supportEmail ? (
-              <a href={`mailto:${supportEmail}`} className="hover:text-gold-light">
-                {supportEmail}
-              </a>
-            ) : (
-              <Link href="/contact" className="hover:text-gold-light">
-                Send the family a message
-              </Link>
+    <footer className="relative bg-glow-footer rays text-mist [--glow-y:-547.6px] [--rays-pos:71.6%_-547.6px] [--rays-size:112.92%_1018px] print:hidden">
+      <div className="relative mx-auto max-w-figma px-4 sm:px-6 lg:px-10">
+        <div className="grid gap-11 border-t border-cream/16 py-14 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-col items-start gap-6">
+            <div className="flex flex-col gap-3.5">
+              <BrandMark variant="footer" />
+              <p className="font-display text-[19px] leading-[1.3] text-[#d9c3e1] italic">
+                Forever Comfort — An Eternal Legacy
+              </p>
+            </div>
+            {/* Show only a verified support email; never a placeholder (PRD §7.9). */}
+            <p className="text-[16px] leading-[1.2]">
+              {supportEmail ? (
+                <a href={`mailto:${supportEmail}`} className="hover:text-white">
+                  {supportEmail}
+                </a>
+              ) : (
+                <Link href="/contact" className="hover:text-white">
+                  Send the family a message
+                </Link>
+              )}
+            </p>
+            {site.social.length > 0 && (
+              <ul className="flex gap-3">
+                {site.social.map((s) => (
+                  <li key={s.href}>
+                    <a
+                      href={s.href}
+                      className="flex size-10 items-center justify-center rounded-full bg-[#b98ad024] transition-colors hover:bg-[#b98ad04d]"
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      <SocialIcon label={s.label} />
+                      <span className="sr-only">{s.label} (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             )}
-          </p>
-          {site.social.length > 0 && (
-            <ul className="mt-6 flex gap-3">
-              {site.social.map((s) => (
-                <li key={s.href}>
-                  <a
-                    href={s.href}
-                    className="flex size-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 hover:text-gold-light"
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <SocialIcon label={s.label} />
-                    <span className="sr-only">{s.label} (opens in a new tab)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+          </div>
 
-        <nav aria-labelledby="footer-quick-links" className="grid gap-10 sm:grid-cols-2">
-          {columns.map((items, i) => (
-            <div key={i}>
+          {QUICK_LINKS.map((items, i) => (
+            <nav
+              key={i}
+              aria-labelledby={i === 0 ? "footer-quick-links" : undefined}
+              aria-label={i === 0 ? undefined : "More quick links"}
+              className="flex flex-col gap-4"
+            >
               {i === 0 ? (
-                <h2 id="footer-quick-links" className="eyebrow mb-6 leading-normal text-gold-light">
+                <h2 id="footer-quick-links" className="eyebrow-figma text-label-honor">
                   Quick links
                 </h2>
               ) : (
-                <p aria-hidden="true" className="eyebrow mb-6 hidden leading-normal text-gold-light sm:block">
+                <p aria-hidden="true" className="eyebrow-figma text-label-honor">
                   Quick links
                 </p>
               )}
-              <ul className="space-y-4">
+              <ul className="flex flex-col gap-2.5">
                 {items.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className="hover:text-gold-light">
+                    <Link href={item.href} className="block py-1 text-[16px] leading-[1.2] hover:text-white">
                       {item.label}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
-        </nav>
-      </div>
+        </div>
 
-      <div className="mx-auto max-w-site px-4 sm:px-6 lg:px-8">
-        <p className="border-t border-white/15 py-8 text-center font-display text-xl leading-relaxed text-white/85 italic sm:text-2xl">
-          {site.footerStatement}
-        </p>
-        <div className="flex flex-col gap-4 border-t border-white/15 py-7 text-sm text-white/80 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4 border-t border-cream/16 pt-[26px] pb-8 text-[14px] leading-[1.2] text-[#c9b6d0] lg:flex-row lg:justify-between">
           <p className="shrink-0">
             © <CopyrightYear /> {site.legalEntity ?? site.name}
           </p>
           <nav aria-label="Legal">
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              {footerNav.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="hover:text-gold-light">
+              {LEGAL_LINKS.map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="hover:text-white">
                     {item.label}
                   </Link>
                 </li>

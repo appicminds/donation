@@ -40,11 +40,19 @@ export function HomeHonorPicker({
   const params = new URLSearchParams({ currency });
   if (amount !== null) params.set("amount", String(amount));
 
+  // Figma node 18:310: 32px between the heading row, amounts, custom amount and summary.
   return (
-    <div>
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h3 className="text-4xl text-ink sm:text-5xl">Make a gift</h3>
-        <CurrencyToggle value={currency} onChange={setCurrency} currencies={currencies} label="Currency" hideLabel />
+        <h3 className="font-display text-[42px] leading-[1.3] text-ink">Make a gift</h3>
+        <CurrencyToggle
+          value={currency}
+          onChange={setCurrency}
+          currencies={currencies}
+          label="Currency"
+          hideLabel
+          tone="home"
+        />
       </div>
 
       <PresetAmounts
@@ -56,18 +64,21 @@ export function HomeHonorPicker({
         }}
         label="Choose an amount"
         columns={3}
-        className="mt-8"
+        tone="home"
       />
 
-      <div className="mt-7">
-        <label htmlFor={inputId} className="mb-3 block text-sm font-semibold text-ink/80">
+      <div className="flex flex-col gap-2.5">
+        <label htmlFor={inputId} className="text-[14px] leading-[1.2] font-semibold tracking-[0.04em] text-mauve">
           Or enter another amount
         </label>
-        <div className="relative">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-5 flex items-center font-semibold text-violet"
-          >
+        <div
+          className={cn(
+            "flex h-[63px] items-center gap-2.5 rounded-[12px] border bg-white px-[18px]",
+            "focus-within:border-violet focus-within:ring-2 focus-within:ring-violet/30",
+            customInvalid ? "border-red-700" : "border-hairline",
+          )}
+        >
+          <span aria-hidden="true" className="text-[20px] leading-[1.2] font-semibold text-violet">
             {SYMBOL[currency]}
           </span>
           <input
@@ -80,15 +91,11 @@ export function HomeHonorPicker({
             onChange={(e) => setCustom(e.target.value)}
             aria-invalid={customInvalid || undefined}
             aria-describedby={customInvalid ? errorId : undefined}
-            className={cn(
-              "block min-h-14 w-full rounded-xl border bg-white pr-4 pl-10 text-base text-ink shadow-sm placeholder:text-ink/45",
-              "focus:border-violet focus:ring-2 focus:ring-violet/30 focus:outline-none",
-              customInvalid ? "border-red-700" : "border-ink/10",
-            )}
+            className="min-w-0 flex-1 bg-transparent px-0.5 text-[19px] font-medium text-ink placeholder:text-[#757575]/50 focus:outline-none"
           />
         </div>
         {customInvalid && (
-          <p id={errorId} className="mt-2 text-sm text-red-800">
+          <p id={errorId} className="text-sm text-red-800">
             Please enter a whole amount between {SYMBOL[currency]}
             {limits.min.toLocaleString("en-US")} and {SYMBOL[currency]}
             {limits.max.toLocaleString("en-US")}.
@@ -96,17 +103,20 @@ export function HomeHonorPicker({
         )}
       </div>
 
-      <div className="mt-8 border-t border-ink/10 pt-7">
-        <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-2 text-ink/80">
+      <div className="flex flex-col gap-3.5 border-t border-[#ede4ee] pt-2">
+        <p
+          aria-live="polite"
+          className="flex min-h-[52px] flex-wrap items-end gap-1 pt-3 pb-1 text-[17px] leading-[1.2] text-body"
+        >
           Your gift in memory of Comfort:
-          <span className="font-display text-4xl text-ink">
+          <span className="font-display text-[30px] leading-none text-ink">
             {amount !== null ? formatMoney({ amountMinor: toMinor(amount), currency }) : "—"}
           </span>
         </p>
-        <ButtonLink href={`/honor?${params}`} arrow className="mt-5 min-h-14 w-full text-base">
+        <ButtonLink href={`/honor?${params}`} arrow size="block">
           {ctaLabel}
         </ButtonLink>
-        {note && <p className="mt-4 text-center text-sm text-ink/70">{note}</p>}
+        {note && <p className="text-center text-[14px] leading-[1.2] text-[#6b5b70]">{note}</p>}
       </div>
     </div>
   );

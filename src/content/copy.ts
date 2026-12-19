@@ -11,13 +11,13 @@ export const home = {
     eyebrow: "Remembering Comfort",
     title: "A Life of Grace, Love and Kindness", // pending: family approval (PRD §7.2)
     body: "Comfort Kwaw will forever be remembered with love and gratitude. Through the memories shared by family, friends, and all those whose lives she touched, her light continues to shine.",
-    cta: { label: "Discover Her Story", href: "/her-life" },
+    cta: { label: "Read Her Story", href: "/her-life" },
   },
   legacy: {
     eyebrow: "Her Eternal Legacy",
     title: "A Legacy That Continues to Inspire", // pending: family approval (PRD §7.3)
     body: "Comfort Kwaw was deeply loved and will always hold a special place in the hearts of her family and those who knew her. We remember her with gratitude, honor her with love, and cherish the moments that made her life so meaningful.",
-    cta: { label: "Explore Her Legacy", href: "/legacy" },
+    cta: { label: "Read Her Story", href: "/her-life" },
   },
   purpose: {
     eyebrow: "The Purpose Behind Her Legacy",
@@ -33,7 +33,7 @@ export const home = {
   honor: {
     title: "Honor Her Memory",
     body: "Honor the memory of Comfort Kwaw with a heartfelt gift. Every expression of love and remembrance is deeply appreciated.",
-    cta: "Honor Her Legacy",
+    cta: "Honor Comfort Kwaw",
   },
   memories: {
     title: "Memories & Messages",
@@ -45,7 +45,7 @@ export const home = {
     title: "Photo Gallery",
     body: "A collection of meaningful moments celebrating the life of Comfort Kwaw.",
     empty: "Photographs and memories will be added with the family’s permission.",
-    cta: { label: "Visit the Memorial Gallery", href: "/gallery" },
+    cta: { label: "View Photo Gallery", href: "/gallery" },
   },
   finalCta: {
     title: "Forever Comfort. Forever Loved.",

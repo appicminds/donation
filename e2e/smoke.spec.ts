@@ -15,7 +15,7 @@ test.describe("site shell", () => {
     const main = page.getByRole("region", { name: "Forever Comfort", exact: true });
     await expect(main.getByRole("link", { name: "Discover Her Story" })).toHaveAttribute("href", "/her-life");
     await expect(main.getByRole("link", { name: "Share a Memory" })).toHaveAttribute("href", "/tributes#share");
-    await expect(main.getByRole("link", { name: "Honor Her Legacy" })).toHaveAttribute("href", "/honor");
+    await expect(main.getByRole("link", { name: "Honor Comfort Kwaw" })).toHaveAttribute("href", "/honor");
   });
 
   test("header shows the agreed navigation and primary button", async ({ page, isMobile }) => {
@@ -45,22 +45,23 @@ test.describe("site shell", () => {
     await expect(page).toHaveURL(/\/contribution-policy$/);
   });
 
-  test("footer has the required links, statement and no placeholder email", async ({ page }) => {
+  test("footer has the Figma links and no placeholder email", async ({ page }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
+    for (const name of ["Home", "Her Eternal Legacy", "Honor Comfort", "Memories", "Gallery", "Contact"]) {
+      await expect(footer.getByRole("link", { name, exact: true }).first()).toBeVisible();
+    }
     for (const name of [
-      "About the Memorial Fund",
       "Privacy Policy",
       "Terms of Use",
-      "Contribution Policy",
-      "Other Ways to Give",
-      "Frequently Asked Questions",
-      "Contact Us",
+      "Payment Information",
       "Accessibility",
+      "Donor account",
+      "Contact",
     ]) {
       await expect(footer.getByRole("navigation", { name: "Legal" }).getByRole("link", { name })).toBeVisible();
     }
-    await expect(footer).toContainText("Forever Loved. Forever Honored. Forever Remembered.");
+    await expect(footer).toContainText("Forever Comfort — An Eternal Legacy");
     await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
     await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
   });

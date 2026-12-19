@@ -54,12 +54,21 @@ test.describe("homepage sections", () => {
     await expect(page.getByText("Messages of love and remembrance will appear here.")).toBeVisible();
   });
 
+  test("Leave a message carries the name and message to the Tributes page", async ({ page }) => {
+    await page.goto("/");
+    const form = page.getByRole("form", { name: "Leave a message" });
+    await form.getByLabel("Your name").fill("Ama");
+    await form.getByLabel("Your memory or message").fill("She always made time for us.");
+    await form.getByRole("button", { name: "Share Your Memory" }).click();
+    await expect(page).toHaveURL(/\/tributes\?name=Ama&message=She\+always\+made\+time\+for\+us\.#share$/);
+  });
+
   test("honor picker carries currency and amount to the Honor page", async ({ page }) => {
     await page.goto("/");
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Memory" }) });
     await section.getByText("GBP (£)").click();
     await section.getByText("£250").click();
-    await section.getByRole("link", { name: "Honor Her Legacy" }).click();
+    await section.getByRole("link", { name: "Honor Comfort Kwaw" }).click();
     await expect(page).toHaveURL(/\/honor\?currency=GBP&amount=250$/);
     await expect(page.getByRole("radio", { name: "£250", exact: true })).toBeChecked();
     await expect(page.getByText("GBP · One-time contribution")).toBeVisible();

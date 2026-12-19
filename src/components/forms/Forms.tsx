@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { memoriesPage } from "@/content/copy";
 import { submitContact, submitMemory, submitPhoto } from "@/lib/submissions/actions";
 import { CONTACT_TOPICS, LIMITS } from "@/lib/submissions/validation";
@@ -7,6 +8,27 @@ import { CheckboxField, FileField, SelectField, TextArea, TextField } from "./fi
 import { SubmissionForm } from "./SubmissionForm";
 
 const PHOTO_HINT = "JPEG, PNG or WebP, up to 4 MB. Location data and other hidden details are removed automatically.";
+
+/**
+ * Fills the memory form with the name and message started on the home page
+ * ("Leave a message" sends them here as ?name=…&message=…). The native value
+ * setter plus an input event keeps React's character count in step.
+ */
+function usePrefillFromQuery(labelledBy: string) {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const form = document.querySelector<HTMLFormElement>(`form[aria-labelledby="${labelledBy}"]`);
+    if (!form) return;
+    for (const key of ["name", "message"] as const) {
+      const value = params.get(key)?.trim();
+      const el = form.elements.namedItem(key);
+      if (!value || !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || el.value) continue;
+      const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")?.set;
+      setter?.call(el, value.slice(0, el.maxLength > 0 ? el.maxLength : undefined));
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }, [labelledBy]);
+}
 
 /** Memory submission (PRD §11.1). Public display is opt-in and unticked by default. */
 export function MemoryForm({
@@ -17,6 +39,7 @@ export function MemoryForm({
   /** Id of the heading that names the form. */
   labelledBy?: string;
 }) {
+  usePrefillFromQuery(labelledBy);
   return (
     <SubmissionForm
       action={submitMemory}

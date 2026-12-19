@@ -8,6 +8,7 @@ import {
   PurposeSection,
   RememberingSection,
 } from "@/components/home/Sections";
+import { REMEMBERING_PHOTO_ID } from "@/content/gallery";
 import { portrait } from "@/content/site";
 import { getApprovedMemories, getGalleryPhotos, getHomeCopy, getSiteSettings } from "@/lib/cms";
 
@@ -19,8 +20,9 @@ export default async function HomePage() {
     getApprovedMemories(4),
     getGalleryPhotos(),
   ]);
-  // Section 2 shows a family photograph other than the hero portrait when the gallery has one.
-  const rememberingPhoto = photos.find((p) => p.src !== portrait.src) ?? portrait;
+  // Section 2 shows the garden photograph from the design, else another family photograph than the hero portrait.
+  const rememberingPhoto =
+    photos.find((p) => p.id === REMEMBERING_PHOTO_ID) ?? photos.find((p) => p.src !== portrait.src) ?? portrait;
   return (
     <>
       <Hero />
@@ -32,13 +34,9 @@ export default async function HomePage() {
         currencies={settings.currencies}
         limits={settings.customAmount}
         paymentsEnabled={settings.flags.paymentsEnabled}
+        padTop={!settings.flags.missionCopyApproved}
       />
-      <MemoriesSection
-        c={copy.memories}
-        memories={memories}
-        submissionsOpen={settings.flags.memorySubmissionsEnabled}
-        photosEnabled={settings.flags.photoSubmissionsEnabled}
-      />
+      <MemoriesSection c={copy.memories} memories={memories} />
       <GallerySection c={copy.gallery} photos={photos} />
       <FinalCtaSection c={copy.finalCta} />
     </>
