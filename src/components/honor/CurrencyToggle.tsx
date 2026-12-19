@@ -30,7 +30,7 @@ export function CurrencyToggle({
       <div
         className={cn(
           "inline-flex rounded-full p-1",
-          tone === "dark" ? "bg-white/10 ring-1 ring-white/20" : "bg-ink/5 ring-1 ring-ink/10",
+          tone === "dark" ? "bg-white/10 ring-1 ring-white/20" : "bg-violet/8 ring-1 ring-violet/10",
         )}
       >
         {currencies.map((c) => (
@@ -47,8 +47,9 @@ export function CurrencyToggle({
               className={cn(
                 "flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors",
                 "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold",
-                tone === "dark" ? "text-white/80" : "text-ink/70",
-                "peer-checked:bg-gold peer-checked:text-plum",
+                tone === "dark"
+                  ? "text-white/85 peer-checked:bg-gold peer-checked:text-plum"
+                  : "text-ink/80 peer-checked:bg-violet peer-checked:text-white peer-checked:shadow-sm",
               )}
             >
               {c} ({SYMBOL[c]})

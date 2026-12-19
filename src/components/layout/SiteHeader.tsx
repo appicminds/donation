@@ -39,8 +39,8 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 print:hidden border-b border-white/10 bg-plum/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-site items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-royal/95 backdrop-blur-md print:hidden">
+      <div className="mx-auto flex max-w-site items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8 lg:py-4">
         <BrandMark />
 
         <div className="flex items-center gap-2">
@@ -48,12 +48,12 @@ export function SiteHeader() {
           <Link
             href={accountLink.href}
             aria-current={isActive(pathname, accountLink.href) ? "page" : undefined}
-            className="hidden min-h-11 items-center rounded-full px-4 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
+            className="hidden min-h-11 items-center rounded-full px-4 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
           >
             {accountLink.label}
           </Link>
           <div className="hidden md:block">
-            <ButtonLink href={site.primaryCta.href} variant="outline-light" className="px-4">
+            <ButtonLink href={site.primaryCta.href} className="px-6">
               {site.primaryCta.label}
             </ButtonLink>
           </div>
@@ -84,9 +84,9 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Eight sections don't fit beside the brand and buttons, so desktop gets its own row. */}
       <nav aria-label="Main" className="hidden border-t border-white/10 lg:block">
-        <ul className="mx-auto flex max-w-site items-center justify-center gap-x-6 px-4 sm:px-6 lg:px-8 xl:gap-x-9">
+        {/* Eight sections don't fit beside the brand and buttons, so desktop gets its own row. */}
+        <ul className="mx-auto flex max-w-site items-center justify-between px-4 sm:px-6 lg:px-4">
           {mainNav.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -95,9 +95,11 @@ export function SiteHeader() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex min-h-11 items-center text-sm font-medium whitespace-nowrap text-white/85 transition-colors hover:text-white",
-                    "after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-gold after:transition-transform",
-                    active ? "text-white after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-50",
+                    "relative flex min-h-14 items-center px-3 text-[0.95rem] font-medium whitespace-nowrap transition-colors xl:px-4",
+                    "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-gold-strong after:transition-transform",
+                    active
+                      ? "text-gold-light after:scale-x-100"
+                      : "text-white/90 after:scale-x-0 hover:text-white hover:after:scale-x-50",
                   )}
                 >
                   {item.label}
@@ -108,7 +110,7 @@ export function SiteHeader() {
         </ul>
       </nav>
 
-      <nav id={menuId} aria-label="Main" hidden={!open} className="border-t border-white/10 bg-plum lg:hidden">
+      <nav id={menuId} aria-label="Main" hidden={!open} className="border-t border-white/10 bg-royal lg:hidden">
         <ul className="mx-auto flex max-w-site flex-col px-4 py-3 sm:px-6">
           {mainNav.map((item) => {
             const active = isActive(pathname, item.href);

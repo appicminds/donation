@@ -3,13 +3,12 @@ import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { Bloom } from "./Bloom";
 
-export function BrandMark({ className }: { className?: string }) {
+export function BrandMark({ className, icon = true }: { className?: string; icon?: boolean }) {
   return (
     <Link href="/" className={cn("group flex items-center gap-3 text-white", className)}>
-      <Bloom className="size-10 shrink-0 transition-transform duration-500 group-hover:rotate-12" />
-      <span className="font-display text-lg leading-[1.05] font-semibold whitespace-nowrap sm:text-xl">
-        Comfort Kwaw
-        <span className="block">Memorial Fund</span>
+      {icon && <Bloom className="size-8 shrink-0 transition-transform duration-500 group-hover:rotate-12 sm:size-10" />}
+      <span className="font-display text-xl leading-none whitespace-nowrap min-[400px]:text-2xl sm:text-3xl">
+        Comfort Kwaw <em className="text-gold-strong italic">Memorial Fund</em>
       </span>
       <span className="sr-only">: {site.name} home</span>
     </Link>
