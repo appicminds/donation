@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { SiteShell } from "@/components/layout/SiteShell";
+import { PreviewBar } from "@/components/preview/PreviewBar";
 import { site } from "@/content/site";
 import { fontVariables } from "../fonts";
 import "../globals.css";
@@ -22,6 +24,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={fontVariables}>
       <body className="flex min-h-dvh flex-col">
         <SiteShell>{children}</SiteShell>
+        <Suspense fallback={null}>
+          <PreviewBar />
+        </Suspense>
       </body>
     </html>
   );

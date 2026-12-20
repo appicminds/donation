@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { draftMode } from "next/headers";
 import { home as homeFallback, legacyPage as legacyFallback } from "@/content/copy";
 import { flags as flagFallback } from "@/content/flags";
 import { galleryPhotos as galleryFallback, type GalleryPhoto } from "@/content/gallery";
@@ -122,7 +123,9 @@ export async function getHomeCopy(): Promise<HomeCopy> {
   cacheTag(CMS_TAG);
   return withFallback(homeFallback, async () => {
     const payload = await payloadClient();
-    const doc = await payload.findGlobal({ slug: "homepage", draft: false, overrideAccess: true, depth: 0 });
+    // In Draft Mode (admin preview only) Next skips this cache and we read the latest draft.
+    const { isEnabled: draft } = await draftMode();
+    const doc = await payload.findGlobal({ slug: "homepage", draft, overrideAccess: true, depth: 0 });
     return mergeCopy(
       homeFallback as unknown as Record<string, Record<string, unknown>>,
       doc as never,
@@ -137,7 +140,8 @@ export async function getLegacyCopy(): Promise<LegacyCopy> {
   cacheTag(CMS_TAG);
   return withFallback(legacyFallback, async () => {
     const payload = await payloadClient();
-    const doc = await payload.findGlobal({ slug: "legacy-page", draft: false, overrideAccess: true, depth: 0 });
+    const { isEnabled: draft } = await draftMode();
+    const doc = await payload.findGlobal({ slug: "legacy-page", draft, overrideAccess: true, depth: 0 });
     return mergeCopy({ page: legacyFallback } as never, { page: doc } as never)["page"] as LegacyCopy;
   });
 }

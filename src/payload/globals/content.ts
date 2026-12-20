@@ -50,12 +50,12 @@ function contentGlobal(
     label,
     admin: {
       group: "Content",
-      livePreview: { url: () => previewUrl(path), breakpoints },
+      livePreview: { url: () => previewUrl(path), breakpoints, openByDefault: true },
       preview: () => previewUrl(path),
     },
-    // TODO(live preview): turn on `drafts: { autosave: { interval: 1000 } }` together with
-    // its migration (it adds an `autosave` column to the version tables).
-    versions: { drafts: true, max: 50 },
+    // Autosave keeps the draft (and so the Live Preview) current while the editor types.
+    // Autosaves only ever write a draft: publishing is still a deliberate click.
+    versions: { drafts: { autosave: { interval: 1000 } }, max: 50 },
     access: {
       read: ({ req }) => hasRole(req.user, "editor", "publisher"),
       update: ({ req }) => hasRole(req.user, "editor", "publisher"),
