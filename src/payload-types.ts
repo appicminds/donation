@@ -162,6 +162,7 @@ export interface Memory {
   summary?: string | null;
   name?: string | null;
   relationship?: string | null;
+  country?: string | null;
   message: string;
   photo?: (number | null) | Media;
   email?: string | null;
@@ -261,7 +262,7 @@ export interface User {
    */
   mailbox?: {
     /**
-     * Set automatically when the login email is on comfortkwawmemorialfund.org. For example "ali" gives ali@comfortkwawmemorialfund.org.
+     * Set automatically when the login email is on your-domain.org. For example "ali" gives ali@your-domain.org.
      */
     localPart?: string | null;
     displayName?: string | null;
@@ -273,7 +274,7 @@ export interface User {
   updatedAt: string;
   createdAt: string;
   /**
-   * Staff sign in with their comfortkwawmemorialfund.org address.
+   * Staff sign in with their your-domain.org address.
    */
   email: string;
   resetPasswordToken?: string | null;
@@ -301,7 +302,7 @@ export interface ContactMessage {
   id: number;
   name?: string | null;
   email: string;
-  topic: 'memorial' | 'payment' | 'general';
+  topic: 'contributions' | 'international' | 'tributes' | 'initiatives' | 'general' | 'memorial' | 'payment';
   message: string;
   ipHash?: string | null;
   status?: ('new' | 'in_progress' | 'resolved') | null;
@@ -718,6 +719,7 @@ export interface MemoriesSelect<T extends boolean = true> {
   summary?: T;
   name?: T;
   relationship?: T;
+  country?: T;
   message?: T;
   photo?: T;
   email?: T;
@@ -1098,17 +1100,11 @@ export interface Homepage {
   id: number;
   remembering: {
     eyebrow: string;
-    /**
-     * Concept headline. Family approval required.
-     */
     title: string;
     body: string;
   };
   legacy: {
     eyebrow: string;
-    /**
-     * Concept headline. Family approval required.
-     */
     title: string;
     body: string;
   };
@@ -1151,7 +1147,7 @@ export interface LegacyPage {
   title: string;
   opening: string;
   /**
-   * Family-approved biography only. Never invent facts or dates.
+   * Not shown on the page any more: Her Legacy now lists her values (client notes §3).
    */
   story: string;
   closing: string;

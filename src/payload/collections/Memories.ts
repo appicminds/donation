@@ -31,6 +31,7 @@ export const Memories: CollectionConfig = {
     { name: "summary", type: "text", admin: { hidden: true }, access: { update: locked } },
     { name: "name", type: "text", label: "Visitor name", access: { update: locked } },
     { name: "relationship", type: "text", label: "Connection to Comfort", access: { update: locked } },
+    { name: "country", type: "text", label: "Country", access: { update: locked } },
     { name: "message", type: "textarea", required: true, maxLength: 2000, access: { update: locked } },
     { name: "photo", type: "relationship", relationTo: "media", access: { update: locked } },
     { name: "email", type: "email", label: "Visitor email (never shown publicly)", access: { update: locked } },
@@ -44,7 +45,7 @@ export const Memories: CollectionConfig = {
     {
       name: "showName",
       type: "checkbox",
-      label: "Visitor agreed to show their name and connection",
+      label: "Visitor chose to show their name, connection and country (unticked: anonymous)",
       defaultValue: false,
       access: { update: locked },
     },

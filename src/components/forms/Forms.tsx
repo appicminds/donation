@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { memoriesPage } from "@/content/copy";
 import { submitContact, submitMemory, submitPhoto } from "@/lib/submissions/actions";
-import { CONTACT_TOPICS, LIMITS } from "@/lib/submissions/validation";
+import { CONTACT_TOPICS, LIMITS, TOPIC_LABELS } from "@/lib/submissions/validation";
 import { CheckboxField, FileField, SelectField, TextArea, TextField } from "./fields";
 import { SubmissionForm } from "./SubmissionForm";
 
@@ -68,6 +68,14 @@ export function MemoryForm({
               hint="For example: friend, neighbour, colleague."
             />
           </div>
+          <TextField
+            name="country"
+            label="Country"
+            autoComplete="country-name"
+            defaultValue={values.country}
+            error={errors.country}
+            maxLength={LIMITS.country}
+          />
           <TextArea
             name="message"
             label="Your message"
@@ -105,11 +113,13 @@ export function MemoryForm({
               error={errors.publicConsent}
             />
             <CheckboxField
-              name="showName"
-              label="Show my name and connection with my message."
-              defaultChecked={values.showName === "on"}
-              hint="If unticked, your message appears without your name."
+              name="anonymous"
+              label="Remain anonymous publicly."
+              defaultChecked={values.anonymous !== "off"}
+              hint="Untick to show your name, connection and country with your message."
             />
+            {/* Sent only when the box above is unticked: FormData.get returns the first value. */}
+            <input type="hidden" name="anonymous" value="off" />
           </div>
           <p className="text-sm text-ink/75">{memoriesPage.moderation}</p>
         </>
@@ -175,12 +185,6 @@ export function PhotoForm() {
     </SubmissionForm>
   );
 }
-
-const TOPIC_LABELS: Record<(typeof CONTACT_TOPICS)[number], string> = {
-  memorial: "Memorial message",
-  payment: "Payment assistance",
-  general: "General inquiry",
-};
 
 /** Contact form (PRD §8.3). */
 export function ContactForm() {

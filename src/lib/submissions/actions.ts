@@ -77,7 +77,16 @@ const photoFrom = (form: FormData): File | null => {
   return f instanceof File && f.size > 0 ? f : null;
 };
 
-const MEMORY_KEYS = ["name", "relationship", "email", "message", "publicConsent", "showName", "photoRights"] as const;
+const MEMORY_KEYS = [
+  "name",
+  "relationship",
+  "country",
+  "email",
+  "message",
+  "publicConsent",
+  "anonymous",
+  "photoRights",
+] as const;
 
 export async function submitMemory(_prev: FormState, form: FormData): Promise<FormState> {
   const values = echo(form, MEMORY_KEYS);

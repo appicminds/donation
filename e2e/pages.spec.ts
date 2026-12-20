@@ -6,7 +6,6 @@ const routes = [
   "/legacy",
   "/honor",
   "/her-life",
-  "/letters",
   "/tributes",
   "/gallery",
   "/memorial-fund",
@@ -39,14 +38,14 @@ test.describe("homepage sections", () => {
     const headings = await page.locator("main h1, main h2").allTextContents();
     expect(headings).toEqual([
       "Forever Comfort",
-      "A Life of Grace, Love and Kindness",
-      "A Legacy That Continues to Inspire",
-      "Honor Her Memory",
-      "Memories & Messages",
-      "Photo Gallery",
-      "Forever Comfort. Forever Loved.",
+      "A Life of Love. A Legacy That Lives On.",
+      "The Legacy She Left Behind",
+      "Honor Her Legacy",
+      "Memories That Live Forever",
+      "A Life Remembered Through Moments",
+      "Forever Loved. Forever Remembered.",
     ]);
-    await expect(page.getByText("Turning Love Into Hope")).toHaveCount(0);
+    await expect(page.getByText("How Contributions Support Her Legacy")).toHaveCount(0);
   });
 
   test("shows empty states rather than invented testimonials", async ({ page }) => {
@@ -65,10 +64,10 @@ test.describe("homepage sections", () => {
 
   test("honor picker carries currency and amount to the Honor page", async ({ page }) => {
     await page.goto("/");
-    const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Memory" }) });
+    const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Legacy" }) });
     await section.getByText("GBP (£)").click();
     await section.getByText("£250").click();
-    await section.getByRole("link", { name: "Honor Comfort Kwaw" }).click();
+    await section.getByRole("link", { name: "Honor Her Legacy" }).click();
     await expect(page).toHaveURL(/\/honor\?currency=GBP&amount=250$/);
     await expect(page.getByRole("radio", { name: "£250", exact: true })).toBeChecked();
     await expect(page.getByText("GBP · One-time contribution")).toBeVisible();

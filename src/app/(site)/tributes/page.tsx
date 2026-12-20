@@ -7,15 +7,19 @@ import { MemoryForm } from "@/components/forms/Forms";
 import { MemoryCard } from "@/components/home/Sections";
 import { getApprovedMemories, getHomeCopy, getSiteSettings } from "@/lib/cms";
 
-export const metadata: Metadata = { title: memoriesPage.title, description: memoriesPage.intro };
+export const metadata: Metadata = { title: memoriesPage.title, description: memoriesPage.intro[0] };
 
 /** Tributes & Memories (PRD §11; client brief §5). Shows approved tributes only. */
 export default async function TributesPage() {
   const [approved, settings, home] = await Promise.all([getApprovedMemories(60), getSiteSettings(), getHomeCopy()]);
   return (
     <>
-      <PageHero eyebrow="Messages of Love" title={memoriesPage.title}>
-        <p>{memoriesPage.intro}</p>
+      <PageHero eyebrow="Tributes & Memories" title={memoriesPage.title}>
+        <div className="space-y-3">
+          {memoriesPage.intro.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
       </PageHero>
       <div className="mx-auto max-w-site px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         {approved.length > 0 && (
@@ -40,7 +44,7 @@ export default async function TributesPage() {
           <h2 id="share-title" className="text-4xl text-ink">
             Share Your Memory
           </h2>
-          <p className="mt-3 text-ink/80">{memoriesPage.intro}</p>
+          <p className="mt-3 text-ink/80">{memoriesPage.review}</p>
           {settings.flags.memorySubmissionsEnabled ? (
             <div className="mt-8">
               <MemoryForm photosEnabled={settings.flags.photoSubmissionsEnabled} />

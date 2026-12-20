@@ -5,7 +5,7 @@ import { HomeHonorPicker } from "@/components/honor/HomeHonorPicker";
 import { splitTitle } from "@/components/ui/AccentTitle";
 import { ButtonLink } from "@/components/ui/Button";
 import type { GalleryPhoto } from "@/content/gallery";
-import { portrait } from "@/content/site";
+import { portrait, site } from "@/content/site";
 import type { AmountLimits } from "@/lib/honor";
 import { cn } from "@/lib/cn";
 import type { HomeCopy, PublicMemory } from "@/lib/cms";
@@ -66,7 +66,7 @@ function Sprig({ className }: { className: string }) {
 
 /** Section 2: Remembering Comfort (PRD §7.2), Figma node 18:239. */
 export function RememberingSection({ c, photo }: { c: HomeCopy["remembering"]; photo: Photo }) {
-  const [lead, accent] = splitTitle(c.title, "comma");
+  const [lead, accent] = splitTitle(c.title, "sentence");
   return (
     <section aria-labelledby="remembering-title" className="relative overflow-hidden bg-white py-[100px]">
       {/* Faint dove, mirrored, 404 × 407 at 12% opacity. */}
@@ -270,9 +270,9 @@ export function MemoriesSection({ c, memories }: { c: HomeCopy["memories"]; memo
     <section aria-labelledby="memories-title" className="relative overflow-hidden bg-ivory py-[100px]">
       <div className={cn(container, "grid gap-12 lg:grid-cols-2 lg:gap-20")}>
         <div className="flex flex-col items-start gap-[26px]">
-          <Eyebrow>Guestbook</Eyebrow>
+          <Eyebrow>Tributes &amp; Memories</Eyebrow>
           <h2 id="memories-title" className={h2Class}>
-            <Accent text={c.title} split={1} />
+            <Accent text={c.title} split={2} />
           </h2>
           <p className="max-w-[520px] text-[19px] leading-[32.3px] text-body">{c.body}</p>
 
@@ -351,6 +351,7 @@ export function MemoryCard({ memory }: { memory: PublicMemory }) {
         <figcaption className="mt-4 text-sm font-semibold text-violet">
           — {memory.name}
           {memory.relationship && <span className="font-normal text-ink/70">, {memory.relationship}</span>}
+          {memory.country && <span className="font-normal text-ink/70">, {memory.country}</span>}
         </figcaption>
       )}
     </figure>
@@ -388,7 +389,7 @@ export function GallerySection({ c, photos }: { c: HomeCopy["gallery"]; photos: 
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-[620px] flex-col gap-[22px]">
             <h2 id="gallery-title" className={h2Class}>
-              <Accent text={c.title} split={1} />
+              <Accent text={c.title} split={2} />
             </h2>
             <p className="text-[19px] leading-[32.3px] text-body xl:w-[686px]">{c.body}</p>
           </div>
@@ -483,8 +484,8 @@ export function FinalCtaSection({ c }: { c: HomeCopy["finalCta"] }) {
         </h2>
         <p className="max-w-[834px] text-[21px] leading-[30.4px] text-mist">{c.body}</p>
         <div className="pt-2">
-          <ButtonLink href="/honor" arrow size="lg">
-            Honor Comfort Kwaw
+          <ButtonLink href={site.primaryCta.href} arrow size="lg">
+            {site.primaryCta.label}
           </ButtonLink>
         </div>
       </div>

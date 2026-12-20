@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { site, type NavItem } from "@/content/site";
+import { footerNav, legalNav, site, type NavItem } from "@/content/site";
 import { getSiteSettings } from "@/lib/cms";
 import { BrandMark } from "./BrandMark";
 
@@ -26,29 +26,8 @@ function SocialIcon({ label }: { label: string }) {
   return <Image src={icon.src} alt="" width={icon.w} height={icon.h} unoptimized />;
 }
 
-/** Figma footer link columns (node 18:434 and 18:444). */
-const QUICK_LINKS: NavItem[][] = [
-  [
-    { label: "Home", href: "/" },
-    { label: "Her Eternal Legacy", href: "/legacy" },
-    { label: "Honor Comfort", href: "/honor" },
-  ],
-  [
-    { label: "Memories", href: "/tributes" },
-    { label: "Gallery", href: "/gallery" },
-    { label: "Contact", href: "/contact" },
-  ],
-];
-
-/** Figma footer legal row (node 18:457). */
-const LEGAL_LINKS: NavItem[] = [
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Use", href: "/terms" },
-  { label: "Payment Information", href: "/contribution-policy" },
-  { label: "Accessibility", href: "/accessibility" },
-  { label: "Donor account", href: "/account" },
-  { label: "Contact", href: "/contact" },
-];
+/** Client notes §16: footer links in two Figma columns (node 18:434, 18:444). */
+const QUICK_LINKS: NavItem[][] = [footerNav.slice(0, 4), footerNav.slice(4)];
 
 /**
  * Site footer, the lower part of Figma's footer frame (node 18:411). On the
@@ -63,9 +42,9 @@ export async function SiteFooter() {
           <div className="flex flex-col items-start gap-6">
             <div className="flex flex-col gap-3.5">
               <BrandMark variant="footer" />
-              <p className="font-display text-[19px] leading-[1.3] text-[#d9c3e1] italic">
-                Forever Comfort — An Eternal Legacy
-              </p>
+              <p className="font-display text-[19px] leading-[1.3] text-[#d9c3e1] italic">{site.tagline}</p>
+              <p className="text-[15px] leading-[1.3]">{site.established}</p>
+              <p className="eyebrow-figma text-label-honor">{site.motto.join(" • ")}</p>
             </div>
             {/* Show only a verified support email; never a placeholder (PRD §7.9). */}
             <p className="text-[16px] leading-[1.2]">
@@ -128,12 +107,15 @@ export async function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-4 border-t border-cream/16 pt-[26px] pb-8 text-[14px] leading-[1.2] text-[#c9b6d0] lg:flex-row lg:justify-between">
-          <p className="shrink-0">
-            © <CopyrightYear /> {site.legalEntity ?? site.name}
-          </p>
+          <div className="flex shrink-0 flex-col gap-2">
+            <p className="font-display text-[17px] text-[#d9c3e1] italic">{site.footerStatement}</p>
+            <p>
+              © <CopyrightYear /> {site.legalEntity ?? site.name}. All rights reserved.
+            </p>
+          </div>
           <nav aria-label="Legal">
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              {LEGAL_LINKS.map((item) => (
+              {legalNav.map((item) => (
                 <li key={item.label}>
                   <Link href={item.href} className="hover:text-white">
                     {item.label}

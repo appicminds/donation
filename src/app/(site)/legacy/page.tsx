@@ -3,15 +3,14 @@ import { ButtonLink } from "@/components/ui/Button";
 import { CurvedDivider } from "@/components/ui/CurvedDivider";
 import { FloralAccent } from "@/components/ui/FloralAccent";
 import { GlowPortrait } from "@/components/ui/GlowPortrait";
-import { legacyPage as legacyDefaults } from "@/content/copy";
+import { legacyPage as legacyDefaults, legacyValues } from "@/content/copy";
 import { getLegacyCopy } from "@/lib/cms";
 import { portrait, site } from "@/content/site";
 
 export const metadata: Metadata = { title: legacyDefaults.title, description: legacyDefaults.opening };
 
 /**
- * Her Legacy (PRD §8.1; client brief §3). Uses only copy from the supplied brief. The
- * timeline and story chapters wait for verified, family-approved content.
+ * Her Legacy (client notes §3): her values and the legacy she left behind.
  */
 export default async function LegacyPage() {
   const legacyPage = await getLegacyCopy();
@@ -37,10 +36,21 @@ export default async function LegacyPage() {
         <CurvedDivider className="-mt-6 sm:-mt-10" />
       </section>
 
-      <section aria-label="Her story" className="mx-auto max-w-3xl px-4 py-16 text-center sm:py-24">
-        <div aria-hidden="true" className="mx-auto mb-8 h-px w-24 bg-gold" />
-        <p className="font-display text-2xl leading-relaxed text-ink sm:text-3xl">{legacyPage.story}</p>
-        <div aria-hidden="true" className="mx-auto mt-8 h-px w-24 bg-gold" />
+      <section aria-labelledby="values-title" className="mx-auto max-w-site px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="text-center">
+          <p className="eyebrow text-violet">Her Values &amp; Legacy</p>
+          <h2 id="values-title" className="mt-3 text-4xl text-ink sm:text-5xl">
+            The Values She Lived By
+          </h2>
+        </div>
+        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {legacyValues.map((v) => (
+            <li key={v.name} className="rounded-2xl border-t-4 border-gold bg-white p-6 shadow-sm">
+              <h3 className="font-display text-3xl text-ink">{v.name}</h3>
+              <p className="mt-3 text-ink/85">{v.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-label="Closing words" className="px-2 pb-16 sm:px-4 sm:pb-24">

@@ -150,6 +150,7 @@ export type PublicMemory = {
   message: string;
   name: string | null;
   relationship: string | null;
+  country: string | null;
   photo: { src: string; width: number; height: number; alt: string } | null;
 };
 
@@ -187,6 +188,7 @@ export async function getApprovedMemories(limit = 24): Promise<PublicMemory[]> {
       message: m.message,
       name: m.showName ? m.name || null : null,
       relationship: m.showName ? m.relationship || null : null,
+      country: m.showName ? m.country || null : null,
       photo: publicPhoto(m.photo),
     }));
   });

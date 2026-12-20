@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
-import { portrait } from "@/content/site";
+import { heroCopy } from "@/content/copy";
+import { portrait, site } from "@/content/site";
 
 /** Figma star lily (96 × 128 SVG) inside its rotated bounding box. */
 function HeroLily() {
@@ -52,7 +53,7 @@ export function Hero() {
 
       <div className="relative mx-auto max-w-figma px-4 py-16 sm:px-6 lg:px-10">
         <p className="text-center text-[13px] leading-[1.2] tracking-[0.24em] text-label-blue uppercase sm:text-[15px]">
-          In loving memory of Comfort Kwaw
+          {heroCopy.eyebrow}
         </p>
         <h1
           id="hero-title"
@@ -81,16 +82,13 @@ export function Hero() {
 
           <div className="flex flex-col gap-6 lg:order-1 lg:max-w-[383.48px]">
             <p className="flex items-center gap-5 font-display text-[28px] leading-[1.3] text-label-blue italic">
-              An Eternal Legacy
+              {heroCopy.lead}
               <span aria-hidden="true" className="h-px flex-1 bg-label-blue" />
             </p>
-            <p className="text-[19px] leading-[30px] text-cream">
-              Her love remains in our hearts. Her kindness lives in our memories. Her legacy continues through
-              generations.
-            </p>
+            <p className="text-[19px] leading-[30px] text-cream">{heroCopy.body}</p>
             <div className="flex flex-wrap gap-[13px] lg:flex-nowrap">
-              <ButtonLink href="/honor" arrow>
-                Honor Comfort Kwaw
+              <ButtonLink href={site.primaryCta.href} arrow>
+                {site.primaryCta.label}
               </ButtonLink>
               <ButtonLink href="/tributes#share" variant="outline-light">
                 Share a Memory
@@ -107,11 +105,12 @@ export function Hero() {
             </span>
             <blockquote className="font-display text-[clamp(2.25rem,3.08vw,2.7708rem)] leading-[1.18] whitespace-nowrap text-cream italic">
               <p>
-                Forever Comfort.
-                <br />
-                Forever loved.
-                <br />
-                Forever remembered.
+                {heroCopy.quote.map((line, i) => (
+                  <span key={line}>
+                    {i > 0 && <br />}
+                    {line}
+                  </span>
+                ))}
               </p>
             </blockquote>
             <ButtonLink href="/her-life" variant="outline-light">

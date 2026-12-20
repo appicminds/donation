@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
+import { confirmationCopy } from "@/content/copy";
 import { formatMoney } from "@/lib/money";
 import { getHonorStatus, type HonorStatus } from "@/lib/payments/actions";
 
@@ -53,10 +54,15 @@ export function ConfirmationView({ initial, token }: { initial: HonorStatus; tok
     <div aria-live="polite" className="space-y-8">
       {status.status === "succeeded" && (
         <>
-          {heading("Thank You for Honoring Comfort")}
-          <p className="text-lg text-ink/85">
-            Thank you for honoring the memory of Comfort Kwaw. Your kindness and love mean so much to our family.
-          </p>
+          {heading(confirmationCopy.title)}
+          <div className="space-y-3 text-lg text-ink/85">
+            <p className="font-semibold text-ink">{confirmationCopy.received}</p>
+            {confirmationCopy.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            <p className="pt-2">{confirmationCopy.signoff}</p>
+            <p className="font-display text-2xl text-ink">{confirmationCopy.signature}</p>
+          </div>
           <ReceiptSummary status={status} amount={amount} />
           <div className="flex flex-wrap gap-4">
             <ButtonLink href={receiptHref} arrow>

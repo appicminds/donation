@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
       // Pages renamed in the navigation revision. Old links keep working.
       { source: "/memories", destination: "/tributes", permanent: true },
       { source: "/payment-information", destination: "/contribution-policy", permanent: true },
+      // Letters to Mummy is out of the client navigation; the son's letter now sits on Her Life & Story.
+      { source: "/letters", destination: "/her-life", permanent: false },
       // Payload's create-user screen always asks for a password. Staff are added through
       // the invite form instead, which emails them a link to choose their own.
       { source: "/admin/collections/users/create", destination: "/admin/staff/new", permanent: false },

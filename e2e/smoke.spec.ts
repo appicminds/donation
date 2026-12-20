@@ -5,7 +5,7 @@ test.describe("site shell", () => {
   test("homepage hero shows PRD copy and CTAs", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Forever Comfort" })).toBeVisible();
-    await expect(page.getByText("In Loving Memory of Comfort Kwaw")).toBeVisible();
+    await expect(page.getByText("In Loving Memory of Comfort Kwaw", { exact: true })).toBeVisible();
     await expect(
       page
         .getByRole("region", { name: "Forever Comfort", exact: true })
@@ -15,7 +15,7 @@ test.describe("site shell", () => {
     const main = page.getByRole("region", { name: "Forever Comfort", exact: true });
     await expect(main.getByRole("link", { name: "Discover Her Story" })).toHaveAttribute("href", "/her-life");
     await expect(main.getByRole("link", { name: "Share a Memory" })).toHaveAttribute("href", "/tributes#share");
-    await expect(main.getByRole("link", { name: "Honor Comfort Kwaw" })).toHaveAttribute("href", "/honor");
+    await expect(main.getByRole("link", { name: "Honor Her Legacy" })).toHaveAttribute("href", "/honor");
   });
 
   test("header shows the agreed navigation and primary button", async ({ page, isMobile }) => {
@@ -27,10 +27,9 @@ test.describe("site shell", () => {
       "Home",
       "Her Life & Story",
       "Her Legacy",
-      "Letters to Mummy",
+      "The Memorial Fund",
       "Tributes & Memories",
       "Memorial Gallery",
-      "The Memorial Fund",
       "Contact Us",
       ...(isMobile ? ["Contributor sign-in", "Honor Her Legacy"] : []),
     ]);
@@ -43,26 +42,33 @@ test.describe("site shell", () => {
     await expect(page).toHaveURL(/\/tributes$/);
     await page.goto("/payment-information");
     await expect(page).toHaveURL(/\/contribution-policy$/);
+    await page.goto("/letters");
+    await expect(page).toHaveURL(/\/her-life$/);
   });
 
-  test("footer has the Figma links and no placeholder email", async ({ page }) => {
+  test("footer has the client's links and no placeholder email", async ({ page }) => {
     await page.goto("/");
     const footer = page.getByRole("contentinfo");
-    for (const name of ["Home", "Her Eternal Legacy", "Honor Comfort", "Memories", "Gallery", "Contact"]) {
-      await expect(footer.getByRole("link", { name, exact: true }).first()).toBeVisible();
-    }
     for (const name of [
-      "Privacy Policy",
-      "Terms of Use",
-      "Payment Information",
-      "Accessibility",
-      "Donor account",
+      "Home",
+      "Her Story",
+      "Her Legacy",
+      "Memorial Fund",
+      "Tributes",
+      "Gallery",
+      "Contribute",
       "Contact",
     ]) {
+      await expect(footer.getByRole("link", { name, exact: true })).toBeVisible();
+    }
+    for (const name of ["Privacy Policy", "Terms of Use", "Contribution Policy", "Accessibility"]) {
       await expect(footer.getByRole("navigation", { name: "Legal" }).getByRole("link", { name })).toBeVisible();
     }
-    await expect(footer).toContainText("Forever Comfort — An Eternal Legacy");
+    await expect(footer).toContainText("A Life of Love. A Legacy That Lives On.");
+    await expect(footer).toContainText("Established in loving memory of Comfort Kwaw.");
+    await expect(footer).toContainText("Forever Loved. Forever Remembered.");
     await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
+    await expect(footer).toContainText("All rights reserved.");
     await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
 

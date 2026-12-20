@@ -1,17 +1,19 @@
 import type { MetadataRoute } from "next";
 
 /**
- * Pages with published content. Sections still being prepared (her-life,
- * letters, memorial-fund, other-ways-to-give, faq) are noindex and join this
- * list once the family publishes them.
+ * Pages with published content. Sections still being prepared (faq) are
+ * noindex and join this list once the family publishes them.
  */
 const PAGES = [
   "",
+  "/her-life",
   "/legacy",
+  "/memorial-fund",
   "/honor",
   "/tributes",
   "/gallery",
   "/contact",
+  "/other-ways-to-give",
   "/contribution-policy",
   "/privacy",
   "/terms",

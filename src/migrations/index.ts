@@ -8,6 +8,7 @@ import * as migration_20261123_181031_media_storage_fields from './20261123_1810
 import * as migration_20261124_175115_donor_codes_passwords from './20261124_175115_donor_codes_passwords';
 import * as migration_20261210_180617_webmail from './20261210_180617_webmail';
 import * as migration_20261212_195204_staff_invites from './20261212_195204_staff_invites';
+import * as migration_20261220_060505_client_copy from './20261220_060505_client_copy';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261212_195204_staff_invites.up,
     down: migration_20261212_195204_staff_invites.down,
-    name: '20261212_195204_staff_invites'
+    name: '20261212_195204_staff_invites',
+  },
+  {
+    up: migration_20261220_060505_client_copy.up,
+    down: migration_20261220_060505_client_copy.down,
+    name: '20261220_060505_client_copy'
   },
 ];
