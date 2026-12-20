@@ -1,4 +1,44 @@
-/* Admin theme accents in the memorial's brand colours. */
+/* Admin theme in the memorial's brand colours (see src/app/globals.css). */
 :root {
-  --theme-success-500: #70228a;
+  --ck-plum: #260b35;
+  --ck-royal: #421052;
+  --ck-violet: #70228a;
+  --ck-gold: #d8b45a;
+  --theme-success-500: var(--ck-violet);
+}
+
+/* Primary actions (Save, Publish, Create) in brand violet instead of black. */
+.btn--style-primary {
+  --bg-color: var(--ck-violet);
+  --hover-bg: var(--ck-royal);
+  --color: #fff;
+  --hover-color: #fff;
+}
+
+.ck-admin-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ck-admin-logo__name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--theme-text);
+}
+
+.ck-admin-logo__sub {
+  margin-top: 2px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ck-gold);
+}
+
+/* Gold rule under the login logo, echoing the site's section dividers. */
+.template-minimal .ck-admin-logo {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ck-gold);
 }

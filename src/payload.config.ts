@@ -27,7 +27,13 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: " · Comfort Kwaw Memorial Fund admin" },
     importMap: { baseDir: path.resolve(dirname) },
+    // No Gravatar: it would send staff email hashes to a third party, and the CSP blocks it anyway.
+    avatar: "default",
     components: {
+      graphics: {
+        Logo: "/payload/components/Graphics#AdminLogo",
+        Icon: "/payload/components/Graphics#AdminIcon",
+      },
       afterNavLinks: ["/payload/components/FinanceNavLink#FinanceNavLink"],
       views: {
         finance: {
