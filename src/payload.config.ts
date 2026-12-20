@@ -36,6 +36,8 @@ export default buildConfig({
       },
       afterNavLinks: ["/payload/components/FinanceNavLink#FinanceNavLink"],
       views: {
+        // Admin home: work queues, unpublished pages, site status and shortcuts for each role.
+        dashboard: { Component: "/payload/views/dashboard/Dashboard#Dashboard" },
         finance: {
           Component: "/payload/views/FinanceDashboard#FinanceDashboard",
           path: "/finance",
