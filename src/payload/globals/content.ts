@@ -1,4 +1,4 @@
-import { APIError, type Field, type GlobalConfig } from "payload";
+import { APIError, type Field, type GlobalConfig, type PayloadRequest } from "payload";
 import { auditGlobalChange } from "../audit";
 import { revalidateCms } from "../revalidate";
 import { hasRole } from "../roles";
@@ -22,16 +22,39 @@ const text = (name: string, defaultValue: string, opts: { long?: boolean; descri
 
 const section = (name: string, label: string, fields: Field[]): Field => ({ name, label, type: "group", fields });
 
+/** Payload's autosave sends `?autosave=true`. Those saves happen every second while an editor types. */
+const isAutosave = (req: PayloadRequest) => req.searchParams?.get("autosave") === "true";
+
+/**
+ * Live Preview (side-by-side editing). The site page loads in a frame through
+ * /preview, which checks the editor's admin session and turns on Draft Mode.
+ * Same origin as the admin, so a relative URL is enough.
+ */
+const previewUrl = (path: string) => `/preview?path=${encodeURIComponent(path)}`;
+
+const breakpoints = [
+  { name: "mobile", label: "Mobile", width: 390, height: 844 },
+  { name: "tablet", label: "Tablet", width: 820, height: 1180 },
+  { name: "desktop", label: "Desktop", width: 1440, height: 900 },
+];
+
 function contentGlobal(
   slug: string,
   label: string,
+  path: string,
   fields: Field[],
   publishRoles: Parameters<typeof checkPublish>[2] = [],
 ): GlobalConfig {
   return {
     slug,
     label,
-    admin: { group: "Content" },
+    admin: {
+      group: "Content",
+      livePreview: { url: () => previewUrl(path), breakpoints },
+      preview: () => previewUrl(path),
+    },
+    // TODO(live preview): turn on `drafts: { autosave: { interval: 1000 } }` together with
+    // its migration (it adds an `autosave` column to the version tables).
     versions: { drafts: true, max: 50 },
     access: {
       read: ({ req }) => hasRole(req.user, "editor", "publisher"),
@@ -47,12 +70,19 @@ function contentGlobal(
           return data;
         },
       ],
-      afterChange: [auditGlobalChange, () => revalidateCms()],
+      afterChange: [
+        // One audit entry per manual save or publish, not one per autosave tick.
+        (args) => (isAutosave(args.req) ? args.doc : auditGlobalChange(args)),
+        // Drafts never reach the public cache (previews read past it), so autosaves need no revalidation.
+        ({ req }) => {
+          if (!isAutosave(req)) revalidateCms();
+        },
+      ],
     },
   };
 }
 
-export const HomepageContent = contentGlobal("homepage", "Homepage", [
+export const HomepageContent = contentGlobal("homepage", "Homepage", "/", [
   section("remembering", "Section 2 — Remembering Comfort", [
     text("eyebrow", home.remembering.eyebrow),
     text("title", home.remembering.title, { description: "Concept headline. Family approval required." }),
@@ -92,7 +122,7 @@ export const HomepageContent = contentGlobal("homepage", "Homepage", [
   ]),
 ]);
 
-export const LegacyContent = contentGlobal("legacy-page", "Her Eternal Legacy page", [
+export const LegacyContent = contentGlobal("legacy-page", "Her Eternal Legacy page", "/legacy", [
   text("title", legacyPage.title),
   text("opening", legacyPage.opening, { long: true }),
   text("story", legacyPage.story, {
