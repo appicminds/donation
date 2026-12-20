@@ -65,7 +65,7 @@ export function Hero() {
         <div className="mt-10 grid gap-12 lg:mt-[53.5px] lg:grid-cols-[1fr_minmax(0,441px)_1fr] lg:items-end lg:gap-10 xl:gap-14">
           {/* Arched portrait: 1px pale-gold frame with 14px inset, 240px top radius. */}
           <figure className="mx-auto w-full max-w-[441px] lg:order-2">
-            <div className="rounded-t-[240px] rounded-b-[8px] border border-[#fff4d6] p-[14px]">
+            <div className="rounded-t-[240px] rounded-b-[8px] border border-gold p-[14px]">
               <Image
                 src={portrait.src}
                 alt={portrait.alt}

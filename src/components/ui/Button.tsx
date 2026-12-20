@@ -25,11 +25,11 @@ const sizes: Record<ButtonSize, { solid: string; outline: string }> = {
 const outline = "border-[1.5px]";
 
 const variants: Record<ButtonVariant, string> = {
-  // Primary action: the Figma gold gradient with dark plum text.
+  // Primary action: flat gold with dark plum text (final scheme, Figma node 23:1069).
   gold: "bg-gold-button text-plum hover:brightness-105",
   light: "bg-white text-plum hover:bg-ivory",
   "outline-light": `${outline} border-cream text-cream hover:bg-cream/10`,
-  "outline-gold": `${outline} border-[#e6c27a] hover:bg-[#e6c27a]/10`,
+  "outline-gold": `${outline} border-gold hover:bg-gold/10`,
   "outline-dark": `${outline} border-aubergine text-aubergine hover:bg-aubergine hover:text-white`,
   "ghost-light": "text-white hover:text-gold",
 };

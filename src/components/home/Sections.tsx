@@ -108,7 +108,7 @@ export function RememberingSection({ c, photo }: { c: HomeCopy["remembering"]; p
           />
           <figcaption
             aria-hidden="true"
-            className="absolute top-[73.39%] left-[-16px] rounded-[10px] bg-violet px-6 py-3.5 font-display text-[28px] leading-[1.3] whitespace-nowrap text-[#e8cf8f] italic sm:left-[-65px] sm:text-[32px]"
+            className="absolute top-[73.39%] left-[-16px] rounded-[10px] bg-violet px-6 py-3.5 font-display text-[28px] leading-[1.3] whitespace-nowrap text-gold italic sm:left-[-65px] sm:text-[32px]"
           >
             Forever loved
           </figcaption>
@@ -229,7 +229,7 @@ export function HonorSection({
     <section aria-labelledby="honor-title" className={cn("bg-white pb-32", padTop && "pt-[100px]")}>
       <div className={container}>
         <div className="grid overflow-hidden rounded-[20px] bg-white shadow-[3px_13px_80px_-30px_#08132c73] lg:grid-cols-[599fr_719fr]">
-          <div className="flex flex-col bg-[#24082c] bg-[radial-gradient(451.04px_451.04px_at_50%_50%,#5e1f72_0%,#441553_50%,#2a0b34_100%)]">
+          <div className="flex flex-col bg-royal">
             <Image
               src={portrait.src}
               alt=""
@@ -238,7 +238,7 @@ export function HonorSection({
               sizes="(min-width: 1024px) 600px, 100vw"
               className="aspect-[599.09/449.31] w-full object-cover"
             />
-            <div className="flex flex-1 flex-col gap-[18px] bg-[radial-gradient(276.48px_310.69px_at_50%_0%,#6567ff_0%,#4547d6_50%,#2527ac_100%)] px-6 pt-11 pb-[52px] sm:px-12 lg:min-h-[307px]">
+            <div className="flex flex-1 flex-col gap-[18px] bg-royal px-6 pt-11 pb-[52px] sm:px-12 lg:min-h-[307px]">
               <p className="eyebrow-figma text-label-honor">Honor Comfort</p>
               <h2 id="honor-title" className="font-display text-[clamp(2.75rem,3.89vw,3.5rem)] leading-none text-cream">
                 <Accent text={c.title} split={1} className="text-label-honor" />
@@ -281,7 +281,7 @@ export function MemoriesSection({ c, memories }: { c: HomeCopy["memories"]; memo
               <div className="flex items-center gap-1.5 rounded-[16px] border-[1.5px] border-dashed border-[#c7b2cf] px-6 py-9 sm:px-8">
                 <span
                   aria-hidden="true"
-                  className="flex h-[19px] items-center font-display text-[64px] leading-[38.4px] text-[#c9a24a]"
+                  className="flex h-[19px] items-center font-display text-[64px] leading-[38.4px] text-gold"
                 >
                   “
                 </span>

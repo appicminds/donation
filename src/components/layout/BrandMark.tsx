@@ -48,7 +48,7 @@ export function BrandMark({
           header ? "text-[20px] leading-[23px] min-[400px]:text-[23px]" : "text-[28px] leading-[30.8px] text-cream",
         )}
       >
-        Comfort Kwaw <em className={cn("italic", header ? "text-[#eacb8a]" : "text-gold-gradient")}>Memorial Fund</em>
+        Comfort Kwaw <em className={cn("italic", header ? "text-gold" : "text-gold-gradient")}>Memorial Fund</em>
       </span>
       <span className="sr-only">: {site.name} home</span>
     </Link>

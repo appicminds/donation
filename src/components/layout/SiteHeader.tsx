@@ -50,7 +50,7 @@ export function SiteHeader() {
             <Link
               href={accountLink.href}
               aria-current={isActive(pathname, accountLink.href) ? "page" : undefined}
-              className="hidden py-2.5 text-[15px] leading-[1.2] font-medium text-white transition-colors hover:text-[#eacb8a] md:inline-flex"
+              className="hidden py-2.5 text-[15px] leading-[1.2] font-medium text-white transition-colors hover:text-gold md:inline-flex"
             >
               {accountLink.label}
             </Link>
@@ -98,7 +98,7 @@ export function SiteHeader() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-full items-center border-b px-2 py-2.5 xl:px-4 text-[15px] leading-[1.2] font-medium whitespace-nowrap transition-colors",
-                    active ? "border-[#e6c27a]" : "border-transparent text-cream hover:border-cream/40",
+                    active ? "border-gold" : "border-transparent text-cream hover:border-cream/40",
                   )}
                 >
                   <span className={active ? "text-gold-deep-gradient" : undefined}>{item.label}</span>

@@ -42,7 +42,7 @@ export async function SiteFooter() {
           <div className="flex flex-col items-start gap-6">
             <div className="flex flex-col gap-3.5">
               <BrandMark variant="footer" />
-              <p className="font-display text-[19px] leading-[1.3] text-[#d9c3e1] italic">{site.tagline}</p>
+              <p className="font-display text-[19px] leading-[1.3] text-cream italic">{site.tagline}</p>
               <p className="text-[15px] leading-[1.3]">{site.established}</p>
               <p className="eyebrow-figma text-label-honor">{site.motto.join(" • ")}</p>
             </div>
@@ -64,7 +64,7 @@ export async function SiteFooter() {
                   <li key={s.href}>
                     <a
                       href={s.href}
-                      className="flex size-10 items-center justify-center rounded-full bg-[#b98ad024] transition-colors hover:bg-[#b98ad04d]"
+                      className="flex size-10 items-center justify-center rounded-full bg-cream/10 transition-colors hover:bg-cream/20"
                       rel="noopener noreferrer"
                       target="_blank"
                     >
@@ -106,9 +106,9 @@ export async function SiteFooter() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-cream/16 pt-[26px] pb-8 text-[14px] leading-[1.2] text-[#c9b6d0] lg:flex-row lg:justify-between">
+        <div className="flex flex-col gap-4 border-t border-cream/16 pt-[26px] pb-8 text-[14px] leading-[1.2] text-cream/80 lg:flex-row lg:justify-between">
           <div className="flex shrink-0 flex-col gap-2">
-            <p className="font-display text-[17px] text-[#d9c3e1] italic">{site.footerStatement}</p>
+            <p className="font-display text-[17px] text-cream italic">{site.footerStatement}</p>
             <p>
               © <CopyrightYear /> {site.legalEntity ?? site.name}. All rights reserved.
             </p>
