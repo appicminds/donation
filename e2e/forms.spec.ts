@@ -124,7 +124,10 @@ test("memory with a photograph needs the rights confirmation, then stores a priv
 
 test("photo form requires a file and rights, then stores a pending visitor photo", async ({ page }) => {
   await page.goto("/gallery");
-  const form = page.getByRole("form", { name: "Share a Photograph" });
+  await page.getByRole("button", { name: "Share Your Photos" }).click();
+  const form = page
+    .getByRole("dialog", { name: "Share a Photograph" })
+    .getByRole("form", { name: "Share a Photograph" });
   await humanPause(page);
   await form.getByRole("button", { name: "Share a Photograph" }).click();
   await expect(form.getByText("Please choose a photograph to share.")).toBeVisible();
@@ -156,7 +159,10 @@ test("photo form requires a file and rights, then stores a pending visitor photo
 
 test("photo form rejects files that are not images", async ({ page }) => {
   await page.goto("/gallery");
-  const form = page.getByRole("form", { name: "Share a Photograph" });
+  await page.getByRole("button", { name: "Share Your Photos" }).click();
+  const form = page
+    .getByRole("dialog", { name: "Share a Photograph" })
+    .getByRole("form", { name: "Share a Photograph" });
   await humanPause(page);
   await form
     .getByLabel(/^Photograph/)

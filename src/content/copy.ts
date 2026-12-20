@@ -267,6 +267,20 @@ export const galleryPage = {
     "Through these memories, we remember her smile, her presence, her relationships and the beautiful moments she shared with those she loved.",
   ],
   closing: "Gone from our sight, but forever in our hearts.",
+  share: {
+    eyebrow: "Share Your Memories",
+    title: "Have a photograph of Comfort?",
+    body: "Share your cherished moments with her and help us keep her memory alive. Every photograph is reviewed by the family before it appears.",
+    button: "Share Your Photos",
+    notYetOpen: "Photo sharing will open soon. Thank you for your patience.",
+  },
+  family: { eyebrow: "From the Kwaw Family", title: "Family Photographs" },
+  shared: {
+    eyebrow: "Shared With Love",
+    title: "Memories From Loved Ones",
+    body: "Photographs shared by family, friends and all those whose lives she touched.",
+    empty: "Photographs shared by loved ones will appear here after the family has reviewed them.",
+  },
 } as const;
 
 export const contactPage = {

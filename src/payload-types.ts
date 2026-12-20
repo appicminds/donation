@@ -199,7 +199,7 @@ export interface Media {
   ipHash?: string | null;
   approvalStatus: 'pending' | 'approved' | 'rejected' | 'removed';
   /**
-   * Show on the public gallery once approved.
+   * Show on the public gallery once approved. Ticked automatically when a visitor's gallery photo is approved; untick to hide it.
    */
   showInGallery?: boolean | null;
   /**

@@ -194,18 +194,25 @@ export async function getApprovedMemories(limit = 24): Promise<PublicMemory[]> {
   });
 }
 
-/** Family-approved gallery photographs (PRD §11.3). */
-export async function getGalleryPhotos(): Promise<GalleryPhoto[]> {
+export type GallerySections = {
+  /** The family's own photographs. The built-in set until the family adds some in the CMS. */
+  family: GalleryPhoto[];
+  /** Photographs shared by visitors, approved by the family, with the visitor's consent. */
+  shared: GalleryPhoto[];
+};
+
+/** Gallery photographs (PRD §11.3), split into the family's own and those shared by loved ones. */
+export async function getGallerySections(): Promise<GallerySections> {
   "use cache";
   cacheTag(CMS_TAG);
-  return withFallback(galleryFallback, async () => {
+  return withFallback<GallerySections>({ family: galleryFallback, shared: [] }, async () => {
     const payload = await payloadClient();
     const { docs } = await payload.find({
       collection: "media",
       overrideAccess: true,
       depth: 0,
-      limit: 200,
-      sort: "sortOrder",
+      limit: 300,
+      sort: ["sortOrder", "-reviewedAt"],
       where: {
         and: [
           { approvalStatus: { equals: "approved" } },
@@ -214,18 +221,25 @@ export async function getGalleryPhotos(): Promise<GalleryPhoto[]> {
         ],
       },
     });
-    const photos = docs
-      .filter((d) => d.url && d.width && d.height && d.alt)
-      .map((d) => ({
-        id: String(d.id),
-        src: d.sizes?.large?.url || d.url!,
-        width: d.sizes?.large?.width || d.width!,
-        height: d.sizes?.large?.height || d.height!,
-        alt: d.alt!,
-        caption: d.caption || undefined,
-      }));
-    // Until the family approves photos in the CMS, keep showing the built-in
-    // (owner-approved) portrait rather than an empty gallery.
-    return photos.length ? photos : galleryFallback;
+    const toPhoto = (d: (typeof docs)[number]): GalleryPhoto => ({
+      id: String(d.id),
+      src: d.sizes?.large?.url || d.url!,
+      width: d.sizes?.large?.width || d.width!,
+      height: d.sizes?.large?.height || d.height!,
+      alt: d.alt!,
+      caption: d.caption || undefined,
+    });
+    const usable = docs.filter((d) => d.url && d.width && d.height && d.alt);
+    const family = usable.filter((d) => d.origin !== "visitor").map(toPhoto);
+    const shared = usable.filter((d) => d.origin === "visitor" && d.visitorConsent).map(toPhoto);
+    // Until the family adds its own photos in the CMS, keep the built-in
+    // (owner-approved) family photographs, whatever visitors share.
+    return { family: family.length ? family : galleryFallback, shared };
   });
+}
+
+/** All gallery photographs, the family's first (used by the home page). */
+export async function getGalleryPhotos(): Promise<GalleryPhoto[]> {
+  const { family, shared } = await getGallerySections();
+  return [...family, ...shared];
 }

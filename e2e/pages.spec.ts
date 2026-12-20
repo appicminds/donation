@@ -114,6 +114,44 @@ test.describe("Honor page", () => {
   });
 });
 
+test.describe("gallery page", () => {
+  test("puts the share strip first, then family photos, then photos from loved ones", async ({ page }) => {
+    await page.goto("/gallery");
+    const headings = await page.locator("main h2").allTextContents();
+    expect(headings.filter((h) => h !== "Share a Photograph")).toEqual([
+      "Have a photograph of Comfort?",
+      "Family Photographs",
+      "Memories From Loved Ones",
+    ]);
+    await expect(
+      page
+        .getByRole("region", { name: "Family Photographs" })
+        .getByRole("button", { name: /Portrait of Comfort Kwaw/ }),
+    ).toBeVisible();
+    // No form on the page itself: it lives in the pop-up.
+    await expect(page.getByRole("form", { name: "Share a Photograph" })).toBeHidden();
+  });
+
+  test("the share button opens the photo form in a pop-up, Escape closes it", async ({ page }) => {
+    await page.goto("/gallery");
+    const open = page.getByRole("button", { name: "Share Your Photos" });
+    test.skip(!(await open.isVisible()), "photo sharing is switched off");
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "Share a Photograph" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("form", { name: "Share a Photograph" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+
+    await page.goto("/gallery#share");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/gallery$/);
+  });
+});
+
 test.describe("gallery lightbox", () => {
   test("opens, closes with Escape and returns focus", async ({ page }) => {
     await page.goto("/gallery");
