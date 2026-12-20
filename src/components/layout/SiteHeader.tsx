@@ -43,7 +43,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 bg-glow rays [--rays-size:auto_1056px] print:hidden">
       <div className="relative border-b border-cream/16">
         <div className="mx-auto flex max-w-figma items-center justify-between gap-6 px-4 py-[18px] sm:px-6 lg:px-10">
-          <BrandMark />
+          <BrandMark onClick={() => setOpen(false)} />
 
           <div className="flex items-center gap-5">
             {/* PRD addendum A1-17: contributor sign-in from every page. */}

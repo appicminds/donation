@@ -72,6 +72,36 @@ test.describe("site shell", () => {
     await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
 
+  test("the logo returns to the home page from any page", async ({ page, isMobile }) => {
+    for (const route of ["/legacy", "/honor", "/this-page-does-not-exist"]) {
+      await page.goto(route);
+      await page
+        .getByRole("banner")
+        .getByRole("link", { name: /Memorial Fund home/ })
+        .click();
+      await expect(page).toHaveURL(/\/$/);
+    }
+    for (const route of ["/her-life", "/contact"]) {
+      await page.goto(route);
+      await page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: /Memorial Fund home/ })
+        .click();
+      await expect(page).toHaveURL(/\/$/);
+    }
+    // On the home page it scrolls back to the top and closes the mobile menu.
+    await page.goto("/#share");
+    await page.evaluate(() => window.scrollTo(0, 2000));
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name: /Memorial Fund home/ })
+      .click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page).toHaveURL(/\/$/);
+    if (isMobile) await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+  });
+
   test("Home is marked as the current page", async ({ page, isMobile }) => {
     await page.goto("/");
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
