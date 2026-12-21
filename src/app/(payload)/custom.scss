@@ -2,8 +2,60 @@
  * Admin theme in the memorial's brand colours (see src/app/globals.css).
  * Payload's own styles live in `@layer payload-default`, so these unlayered
  * rules win without !important.
+ *
+ * Payload builds both themes from one neutral scale (dark mode reads it in
+ * reverse), so retinting --color-base-* recolours every surface, border and
+ * line of text: ivory and ink plum in light mode, deep plum in dark mode.
+ * The anchors are the site's own: ivory #fbf7f2, muted text #5e4e63 and
+ * #4e3e55, ink #32133d, plum #260b35.
  */
 :root {
+  /* Neutrals: ivory to ink plum, from the site palette (src/app/globals.css). */
+  --color-base-0: #fffdfa;
+  --color-base-50: #f8f3ee;
+  --color-base-100: #f0e9e8;
+  --color-base-150: #e6dde1;
+  --color-base-200: #dacfd8;
+  --color-base-250: #cec2cf;
+  --color-base-300: #c2b4c6;
+  --color-base-350: #b4a6b9;
+  --color-base-400: #a798ac;
+  --color-base-450: #998a9f;
+  --color-base-500: #8c7d92;
+  --color-base-550: #7c6d82;
+  --color-base-600: #6d5d72;
+  --color-base-650: #5e4e63;
+  --color-base-700: #4e3e55;
+  --color-base-750: #402949;
+  --color-base-800: #32133d;
+  --color-base-850: #26102f;
+  --color-base-900: #1b0a23;
+  --color-base-950: #120618;
+  --color-base-1000: #0a0310;
+
+  /* Payload's "success" scale (toasts, toggles, published pills) in brand violet. */
+  --color-success-50: #f8eefa;
+  --color-success-100: #f2e0f7;
+  --color-success-150: #ecd2f3;
+  --color-success-200: #e3c0ee;
+  --color-success-250: #dbade8;
+  --color-success-300: #d29be2;
+  --color-success-350: #b97dcc;
+  --color-success-400: #a060b6;
+  --color-success-450: #8843a0;
+  --color-success-500: #70228a;
+  --color-success-550: #671f80;
+  --color-success-600: #5f1c76;
+  --color-success-650: #561a6c;
+  --color-success-700: #4e1762;
+  --color-success-750: #451557;
+  --color-success-800: #3c124d;
+  --color-success-850: #341043;
+  --color-success-900: #290d35;
+  --color-success-950: #1e0a28;
+
+  --theme-overlay: rgb(27 10 35 / 55%);
+
   --ck-plum: #260b35;
   --ck-royal: #421052;
   --ck-violet: #70228a;
@@ -26,11 +78,17 @@
   --ck-surface-2: var(--theme-elevation-50);
   --ck-radius: 14px;
   --ck-radius-sm: 9px;
-  --ck-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 1px 3px rgb(16 24 40 / 3%);
+  --ck-shadow: 0 1px 2px rgb(38 11 53 / 4%), 0 1px 3px rgb(38 11 53 / 3%);
   --ck-shadow-hover: 0 4px 14px rgb(38 11 53 / 8%);
-  --theme-success-500: var(--ck-violet);
   --style-radius-s: 8px;
   --style-radius-m: 10px;
+}
+
+/* Light mode, as on the site: an ivory page with white cards and fields. */
+html:not([data-theme="dark"]) {
+  --theme-bg: #fbf7f2;
+  --theme-input-bg: #fff;
+  --ck-surface: #fff;
 }
 
 html[data-theme="dark"] {
@@ -72,6 +130,11 @@ html[data-theme="dark"] {
   border-color: var(--ck-violet);
   box-shadow: 0 0 0 3px var(--ck-violet-soft);
   outline: none;
+}
+
+/* Field help text: Payload's default grey is below 3:1 on white; use the site's muted text. */
+.field-description {
+  color: var(--ck-muted);
 }
 
 /* Sidebar navigation: compact rows with a tinted active state (Linear/Stripe style). */
@@ -281,7 +344,7 @@ html[data-theme="dark"] .ck-status-badge--info {
 }
 
 .template-minimal {
-  background: var(--ck-surface);
+  background: var(--theme-bg);
 }
 
 .template-minimal .template-minimal__wrap {
@@ -352,7 +415,7 @@ html[data-theme="dark"] .ck-status-badge--info {
     border: 1px solid var(--theme-elevation-150);
     border-radius: var(--ck-radius-sm);
     background: var(--ck-surface);
-    box-shadow: 0 1px 2px rgb(16 24 40 / 5%);
+    box-shadow: 0 1px 2px rgb(38 11 53 / 5%);
     font-size: 15px;
 
     &:hover {
@@ -401,7 +464,7 @@ html[data-theme="dark"] .template-minimal a[href*="forgot"] {
   padding: 14px 16px;
   border: 1px solid var(--ck-line);
   border-radius: 12px;
-  background: var(--ck-surface-2);
+  background: var(--ck-surface);
 
   p {
     margin: 0;
@@ -492,7 +555,7 @@ html[data-theme="dark"] .template-minimal a[href*="forgot"] {
     border: 1.5px solid var(--theme-elevation-150);
     border-radius: 12px;
     background: var(--ck-surface);
-    box-shadow: 0 1px 2px rgb(16 24 40 / 6%);
+    box-shadow: 0 1px 2px rgb(38 11 53 / 6%);
     font-size: 26px;
     font-weight: 650;
     color: var(--ck-ink);
@@ -1458,7 +1521,7 @@ html[data-theme="dark"] .ck-chart__bar {
     background: var(--ck-surface);
     color: var(--ck-ink);
     box-shadow:
-      0 1px 2px rgb(16 24 40 / 10%),
+      0 1px 2px rgb(38 11 53 / 10%),
       inset 0 0 0 1px var(--ck-line);
   }
 }
