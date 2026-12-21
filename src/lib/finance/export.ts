@@ -46,6 +46,7 @@ export const COLUMNS: Column[] = [
   { header: "Contributor name", kind: "text", width: 20, get: (p) => p.donorName },
   { header: "Contributor email", kind: "text", width: 28, get: (p) => p.donorEmail },
   { header: "Name may be shown publicly", kind: "text", get: (p) => (p.showName ? "yes" : "no") },
+  { header: "Preferred initiative", kind: "text", width: 24, get: (p) => p.preferredInitiative },
 ];
 
 export type ExportMeta = { range: DateRange; generatedAt: Date; generatedBy: string; fx: FxBasis | null };

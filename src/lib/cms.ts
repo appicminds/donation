@@ -1,12 +1,15 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { home as homeFallback, legacyPage as legacyFallback } from "@/content/copy";
+import { draftMode } from "next/headers";
+import { home as homeFallback, impactStats as statsFallback, legacyPage as legacyFallback } from "@/content/copy";
 import { flags as flagFallback } from "@/content/flags";
 import { galleryPhotos as galleryFallback, type GalleryPhoto } from "@/content/gallery";
 import { site } from "@/content/site";
 import { CUSTOM_AMOUNT_LIMITS } from "@/lib/honor";
 import type { Currency } from "@/lib/money";
-import type { Media } from "@/payload-types";
+import { isSlug, paragraphs, type Stage } from "@/lib/initiatives";
+import type { Where } from "payload";
+import type { Document, ImpactReport, Initiative, Media, Project, ProjectUpdate } from "@/payload-types";
 
 /**
  * Public-site reads from the CMS. Each read is cached and tagged `cms`, and
@@ -122,7 +125,9 @@ export async function getHomeCopy(): Promise<HomeCopy> {
   cacheTag(CMS_TAG);
   return withFallback(homeFallback, async () => {
     const payload = await payloadClient();
-    const doc = await payload.findGlobal({ slug: "homepage", draft: false, overrideAccess: true, depth: 0 });
+    // In Draft Mode (admin preview only) Next skips this cache and we read the latest draft.
+    const { isEnabled: draft } = await draftMode();
+    const doc = await payload.findGlobal({ slug: "homepage", draft, overrideAccess: true, depth: 0 });
     return mergeCopy(
       homeFallback as unknown as Record<string, Record<string, unknown>>,
       doc as never,
@@ -137,7 +142,8 @@ export async function getLegacyCopy(): Promise<LegacyCopy> {
   cacheTag(CMS_TAG);
   return withFallback(legacyFallback, async () => {
     const payload = await payloadClient();
-    const doc = await payload.findGlobal({ slug: "legacy-page", draft: false, overrideAccess: true, depth: 0 });
+    const { isEnabled: draft } = await draftMode();
+    const doc = await payload.findGlobal({ slug: "legacy-page", draft, overrideAccess: true, depth: 0 });
     return mergeCopy({ page: legacyFallback } as never, { page: doc } as never)["page"] as LegacyCopy;
   });
 }
@@ -222,5 +228,321 @@ export async function getGalleryPhotos(): Promise<GalleryPhoto[]> {
     // Until the family approves photos in the CMS, keep showing the built-in
     // (owner-approved) portrait rather than an empty gallery.
     return photos.length ? photos : galleryFallback;
+  });
+}
+
+export type ImpactStat = { value: string; label: string; note: string };
+type Photo = NonNullable<PublicMemory["photo"]>;
+
+export type PublicInitiative = {
+  id: string;
+  slug: string;
+  name: string;
+  subtitle: string | null;
+  stage: Stage;
+  country: string | null;
+  summary: string;
+  photo: Photo | null;
+};
+export type PublicProject = {
+  id: string;
+  slug: string;
+  title: string;
+  stage: Stage;
+  location: string | null;
+  summary: string;
+  photo: Photo | null;
+};
+export type PublicUpdate = {
+  id: string;
+  title: string;
+  date: string;
+  body: string[];
+  photo: Photo | null;
+  project: { slug: string; title: string } | null;
+};
+export type PublicReport = {
+  id: string;
+  title: string;
+  date: string;
+  summary: string[];
+  highlights: { value: string; label: string }[];
+  document: { url: string; title: string; filesize: number | null } | null;
+  project: { slug: string; title: string } | null;
+};
+export type InitiativeDetail = PublicInitiative & {
+  description: string[];
+  gallery: Photo[];
+  projects: PublicProject[];
+  updates: PublicUpdate[];
+  reports: PublicReport[];
+};
+export type ProjectDetail = PublicProject & {
+  description: string[];
+  gallery: Photo[];
+  initiative: { slug: string; name: string };
+  updates: PublicUpdate[];
+  reports: PublicReport[];
+};
+
+/** Only figures with a value are shown; labels fall back to the defaults by position. */
+export function visibleStats(cms: Partial<ImpactStat>[] | null | undefined): ImpactStat[] {
+  const rows = cms?.length ? cms : statsFallback;
+  return rows
+    .map((row, i) => ({
+      value: (row.value ?? "").trim(),
+      label: (row.label ?? "").trim() || statsFallback[i]?.label || "",
+      note: (row.note ?? "").trim(),
+    }))
+    .filter((row) => row.value && row.label);
+}
+
+const published = { _status: { equals: "published" } } as const;
+const BY_ORDER = ["sortOrder", "-createdAt"];
+
+/** A related document is shown to visitors only once it is published itself (drafts show in preview). */
+function visibleDoc<T extends { _status?: "draft" | "published" | null }>(value: unknown, draft: boolean): T | null {
+  if (!value || typeof value !== "object") return null;
+  const doc = value as T;
+  return draft || doc._status === "published" ? doc : null;
+}
+
+const galleryOf = (rows: { image: unknown }[] | null | undefined) =>
+  (rows ?? []).map((r) => publicPhoto(r.image)).filter((p): p is Photo => p !== null);
+
+function toPublicInitiative(doc: Initiative): PublicInitiative {
+  return {
+    id: String(doc.id),
+    slug: doc.slug,
+    name: doc.name,
+    subtitle: doc.subtitle || null,
+    stage: doc.stage,
+    country: doc.country || null,
+    summary: doc.summary,
+    photo: publicPhoto(doc.photo),
+  };
+}
+
+function toPublicProject(doc: Project): PublicProject {
+  return {
+    id: String(doc.id),
+    slug: doc.slug,
+    title: doc.title,
+    stage: doc.stage,
+    location: doc.location || null,
+    summary: doc.summary,
+    photo: publicPhoto(doc.photo),
+  };
+}
+
+function projectRef(value: unknown, draft: boolean) {
+  const p = visibleDoc<Project>(value, draft);
+  return p ? { slug: p.slug, title: p.title } : null;
+}
+
+function toPublicUpdate(doc: ProjectUpdate, draft: boolean): PublicUpdate {
+  return {
+    id: String(doc.id),
+    title: doc.title,
+    date: doc.date,
+    body: paragraphs(doc.body),
+    photo: publicPhoto(doc.photo),
+    project: projectRef(doc.project, draft),
+  };
+}
+
+function toPublicReport(doc: ImpactReport): PublicReport {
+  const file = doc.document && typeof doc.document === "object" ? (doc.document as Document) : null;
+  return {
+    id: String(doc.id),
+    title: doc.title,
+    date: doc.date,
+    summary: paragraphs(doc.summary),
+    highlights: (doc.highlights ?? []).map((h) => ({ value: h.value, label: h.label })),
+    // Only a document approved for public download, served through Payload's access-checked file route.
+    document:
+      file?.approvedForPublic && file.url
+        ? { url: file.url, title: file.title, filesize: file.filesize ?? null }
+        : null,
+    project: projectRef(doc.project, false),
+  };
+}
+
+/**
+ * Whether the charitable-work pages show. Visitors see them only when the
+ * launch flag is on; an editor's preview (Draft Mode) always does, marked as
+ * preview-only while the flag is off.
+ */
+async function impactAccess() {
+  const [{ flags }, { isEnabled: draft }] = await Promise.all([getSiteSettings(), draftMode()]);
+  return { visible: flags.impactSectionEnabled || draft, previewOnly: !flags.impactSectionEnabled, draft };
+}
+
+/**
+ * "Her Legacy in Action": figures and initiatives. In Draft Mode (admin
+ * preview) drafts are read, so editors see their changes before publishing.
+ */
+export async function getImpact(limit?: number): Promise<{ stats: ImpactStat[]; initiatives: PublicInitiative[] }> {
+  "use cache";
+  cacheTag(CMS_TAG);
+  return withFallback({ stats: [], initiatives: [] }, async () => {
+    const payload = await payloadClient();
+    const { isEnabled: draft } = await draftMode();
+    const [home, { docs }] = await Promise.all([
+      payload.findGlobal({ slug: "homepage", draft, overrideAccess: true, depth: 0 }),
+      payload.find({
+        collection: "initiatives",
+        draft,
+        overrideAccess: true,
+        depth: 1,
+        limit: limit ?? 100,
+        sort: BY_ORDER,
+        // Published only for visitors; in preview the latest draft of each.
+        where: draft ? undefined : published,
+      }),
+    ]);
+    return {
+      stats: visibleStats(home.impact?.stats as Partial<ImpactStat>[] | undefined),
+      initiatives: docs.map(toPublicInitiative),
+    };
+  });
+}
+
+/** The homepage section and the /initiatives listing. */
+export async function getImpactView(limit?: number) {
+  "use cache";
+  cacheTag(CMS_TAG);
+  const access = await impactAccess();
+  if (!access.visible) return { visible: false as const };
+  const { stats, initiatives } = await getImpact(limit);
+  return { visible: true as const, previewOnly: access.previewOnly, stats, initiatives };
+}
+
+async function findInitiative(slug: string, draft: boolean) {
+  const payload = await payloadClient();
+  const { docs } = await payload.find({
+    collection: "initiatives",
+    draft,
+    overrideAccess: true,
+    depth: 1,
+    limit: 1,
+    where: draft ? { slug: { equals: slug } } : { and: [{ slug: { equals: slug } }, published] },
+  });
+  return { payload, initiative: docs[0] ?? null };
+}
+
+async function findUpdatesAndReports(
+  payload: Awaited<ReturnType<typeof payloadClient>>,
+  draft: boolean,
+  scope: { initiative: string | number } | { project: string | number },
+) {
+  const field = "project" in scope ? "project" : "initiative";
+  const id = "project" in scope ? scope.project : scope.initiative;
+  const where = draft ? { [field]: { equals: id } } : { and: [{ [field]: { equals: id } }, published] };
+  const [updates, reports] = await Promise.all([
+    payload.find({
+      collection: "project-updates",
+      draft,
+      overrideAccess: true,
+      depth: 1,
+      limit: 50,
+      sort: "-date",
+      where,
+    }),
+    payload.find({
+      collection: "impact-reports",
+      draft,
+      overrideAccess: true,
+      depth: 1,
+      limit: 50,
+      sort: "-date",
+      where,
+    }),
+  ]);
+  return {
+    updates: updates.docs.map((u) => toPublicUpdate(u, draft)),
+    reports: reports.docs.map((r) => ({ ...toPublicReport(r), project: projectRef(r.project, draft) })),
+  };
+}
+
+/** One initiative's page: its projects, updates and impact reports. */
+export async function getInitiativeView(slug: string) {
+  "use cache";
+  cacheTag(CMS_TAG);
+  const access = await impactAccess();
+  if (!access.visible || !isSlug(slug)) return { visible: false as const };
+  const initiative = await withFallback<InitiativeDetail | null>(null, async () => {
+    const { payload, initiative: doc } = await findInitiative(slug, access.draft);
+    if (!doc) return null;
+    const [projects, related] = await Promise.all([
+      payload.find({
+        collection: "projects",
+        draft: access.draft,
+        overrideAccess: true,
+        depth: 1,
+        limit: 200,
+        sort: BY_ORDER,
+        where: access.draft
+          ? { initiative: { equals: doc.id } }
+          : { and: [{ initiative: { equals: doc.id } }, published] },
+      }),
+      findUpdatesAndReports(payload, access.draft, { initiative: doc.id }),
+    ]);
+    return {
+      ...toPublicInitiative(doc),
+      description: paragraphs(doc.description),
+      gallery: galleryOf(doc.gallery),
+      projects: projects.docs.map(toPublicProject),
+      ...related,
+    };
+  });
+  return { visible: true as const, previewOnly: access.previewOnly, initiative };
+}
+
+/** One project's page, found only under its own initiative. */
+export async function getProjectView(initiativeSlug: string, projectSlug: string) {
+  "use cache";
+  cacheTag(CMS_TAG);
+  const access = await impactAccess();
+  if (!access.visible || !isSlug(initiativeSlug) || !isSlug(projectSlug)) return { visible: false as const };
+  const project = await withFallback<ProjectDetail | null>(null, async () => {
+    const { payload, initiative } = await findInitiative(initiativeSlug, access.draft);
+    if (!initiative) return null;
+    const match: Where[] = [{ slug: { equals: projectSlug } }, { initiative: { equals: initiative.id } }];
+    const { docs } = await payload.find({
+      collection: "projects",
+      draft: access.draft,
+      overrideAccess: true,
+      depth: 1,
+      limit: 1,
+      where: { and: access.draft ? match : [...match, published] },
+    });
+    const doc = docs[0];
+    if (!doc) return null;
+    const related = await findUpdatesAndReports(payload, access.draft, { project: doc.id });
+    return {
+      ...toPublicProject(doc),
+      description: paragraphs(doc.description),
+      gallery: galleryOf(doc.gallery),
+      initiative: { slug: initiative.slug, name: initiative.name },
+      ...related,
+    };
+  });
+  return { visible: true as const, previewOnly: access.previewOnly, project };
+}
+
+/**
+ * The initiative a donor chose with "Support this initiative", if it is one
+ * visitors can see. Anything else is ignored rather than recorded.
+ */
+export async function getSupportableInitiative(slug: string | null | undefined) {
+  "use cache";
+  cacheTag(CMS_TAG);
+  if (!isSlug(slug)) return null;
+  const { flags } = await getSiteSettings();
+  if (!flags.impactSectionEnabled) return null;
+  return withFallback<{ slug: string; name: string } | null>(null, async () => {
+    const { initiative } = await findInitiative(slug, false);
+    return initiative ? { slug: initiative.slug, name: initiative.name } : null;
   });
 }

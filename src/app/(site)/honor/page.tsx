@@ -3,12 +3,12 @@ import { Suspense } from "react";
 import { HonorCheckout } from "@/components/honor/HonorCheckout";
 import { PageHero } from "@/components/ui/PageHero";
 import { home, paymentCopy } from "@/content/copy";
-import { getSiteSettings } from "@/lib/cms";
+import { getSiteSettings, getSupportableInitiative, type SiteSettings } from "@/lib/cms";
 
 export const metadata: Metadata = { title: "Honor Comfort Kwaw", description: home.honor.body };
 
 /** Honor Comfort (PRD §8.2, §9.3): amount → details → review and secure payment. */
-export default async function HonorPage() {
+export default async function HonorPage({ searchParams }: PageProps<"/honor">) {
   const settings = await getSiteSettings();
   return (
     <>
@@ -17,12 +17,7 @@ export default async function HonorPage() {
       </PageHero>
       <div className="mx-auto grid max-w-site gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:px-8">
         <Suspense fallback={<div className="min-h-96" aria-hidden="true" />}>
-          <HonorCheckout
-            currencies={settings.currencies}
-            paymentsEnabled={settings.flags.paymentsEnabled}
-            limits={settings.customAmount}
-            disclosures={settings.disclosures}
-          />
+          <Checkout settings={settings} searchParams={searchParams} />
         </Suspense>
         <aside className="space-y-6 lg:pt-1">
           <div className="rounded-2xl bg-plum p-6 text-white">
@@ -46,5 +41,26 @@ export default async function HonorPage() {
         </aside>
       </div>
     </>
+  );
+}
+
+/** Reads "?initiative=" (from "Support this initiative") inside the Suspense boundary. */
+async function Checkout({
+  settings,
+  searchParams,
+}: {
+  settings: SiteSettings;
+  searchParams: PageProps<"/honor">["searchParams"];
+}) {
+  const raw = (await searchParams).initiative;
+  const initiative = await getSupportableInitiative(typeof raw === "string" ? raw : null);
+  return (
+    <HonorCheckout
+      currencies={settings.currencies}
+      paymentsEnabled={settings.flags.paymentsEnabled}
+      limits={settings.customAmount}
+      disclosures={settings.disclosures}
+      initiative={initiative}
+    />
   );
 }

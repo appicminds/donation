@@ -14,7 +14,14 @@
   --color-ivory: #fbf7f2; /* Warm ivory: light content sections */
   --color-ink: #32133d; /* Ink plum: text on light backgrounds */
 
+  /* "Her Legacy in Action" (Figma: Charitable Impact) */
+  --color-navy: #252580; /* Impact band, badges, italic heading */
+  --color-sand: #d4b478; /* Figures, eyebrow, primary pill */
+  --color-ink-deep: #24082c; /* Impact headings and pill text */
+
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-editorial: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-ui: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --container-site: 80rem; /* ≈1280px max content width (§6.5) */

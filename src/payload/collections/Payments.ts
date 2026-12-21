@@ -90,6 +90,17 @@ export const Payments: CollectionConfig = {
           admin: { readOnly: true, description: "Private by default. Amounts are never shown publicly." },
         },
         { name: "memorialNote", type: "textarea", access: system, admin: { readOnly: true } },
+        {
+          name: "preferredInitiative",
+          type: "text",
+          index: true,
+          access: system,
+          admin: {
+            readOnly: true,
+            description:
+              "The initiative the contributor chose with “Support this initiative”, as named at the time. A preference, not a restriction on how the gift is used.",
+          },
+        },
       ],
     },
     {

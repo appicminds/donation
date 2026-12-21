@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CheckboxField, TextArea, TextField } from "@/components/forms/fields";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
-import { paymentCopy } from "@/content/copy";
+import { initiativesPage, paymentCopy } from "@/content/copy";
 import type { AmountLimits } from "@/lib/honor";
 import { formatMoney, toMinor, type Currency } from "@/lib/money";
 import { startHonor } from "@/lib/payments/actions";
@@ -38,13 +38,17 @@ export function HonorCheckout({
   paymentsEnabled,
   limits,
   disclosures,
+  initiative = null,
 }: {
   currencies: readonly Currency[];
   paymentsEnabled: boolean;
   limits: AmountLimits;
   disclosures: Disclosures;
+  /** From "Support this initiative" on an initiative page. */
+  initiative?: { slug: string; name: string } | null;
 }) {
   const [step, setStep] = useState(0);
+  const [preferred, setPreferred] = useState(initiative);
   const [selection, setSelection] = useState<AmountSelection | null>(null);
   const [details, setDetails] = useState<Details>({ name: "", email: "", note: "", showName: false });
   const [session, setSession] = useState<Session | null>(null);
@@ -74,6 +78,21 @@ export function HonorCheckout({
             </li>
           ))}
         </ol>
+      )}
+
+      {preferred && canPay && (
+        <div className="mb-8 rounded-2xl bg-ivory p-5 text-ink ring-1 ring-gold/40" role="note">
+          <p>{initiativesPage.support.checkoutNote(preferred.name)}</p>
+          {step === 0 && (
+            <button
+              type="button"
+              className="mt-2 text-sm text-violet underline underline-offset-4"
+              onClick={() => setPreferred(null)}
+            >
+              {initiativesPage.support.remove}
+            </button>
+          )}
+        </div>
       )}
 
       {step === 0 && (
@@ -116,6 +135,7 @@ export function HonorCheckout({
               note: d.note,
               showName: d.showName,
               idempotencyKey: (attemptKey.current ??= crypto.randomUUID()),
+              initiative: preferred?.slug,
             });
             if (!result.ok) return result;
             setSession(result);

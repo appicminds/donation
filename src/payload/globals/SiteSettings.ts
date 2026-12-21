@@ -59,6 +59,12 @@ export const SiteSettings: GlobalConfig = {
           { access: { update: ({ req }) => hasRole(req.user, "legal_approver") } } as Partial<Field>,
         ),
         flag(
+          "impactSectionEnabled",
+          "Impact section approved",
+          "Shows “Her Legacy in Action” under the homepage hero and the Initiatives page. Only after family, counsel and processor approve the charitable-impact wording and figures.",
+          { access: { update: ({ req }) => hasRole(req.user, "legal_approver") } } as Partial<Field>,
+        ),
+        flag(
           "memorySubmissionsEnabled",
           "Memory submissions open",
           "Only switch on when moderators are assigned and a review time is agreed.",

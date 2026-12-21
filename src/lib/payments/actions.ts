@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { z } from "zod";
-import { getSiteSettings, hasDatabase, payloadClient } from "@/lib/cms";
+import { getSiteSettings, getSupportableInitiative, hasDatabase, payloadClient } from "@/lib/cms";
 import { clientIp, hashIp } from "@/lib/submissions/antiabuse";
 import { missingDisclosures } from "@/payload/rules";
 import { newAccessToken, newReceiptRef, tokensMatch, validateHonorAmount, type PaymentStatus } from "./rules";
@@ -17,6 +17,8 @@ export type StartHonorInput = {
   showName?: boolean;
   /** Generated once per checkout attempt in the browser; makes retries safe. */
   idempotencyKey: string;
+  /** Slug from "Support this initiative": recorded as the donor's preferred initiative. */
+  initiative?: string;
 };
 
 export type StartHonorResult =
@@ -115,6 +117,8 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
     };
   }
 
+  // Only an initiative visitors can see is recorded; anything else is ignored.
+  const preferred = await getSupportableInitiative(input.initiative);
   const receiptRef = newReceiptRef();
   const token = newAccessToken();
   const payment = await payload.create({
@@ -133,6 +137,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       donorName: parsed.data.name,
       showName: Boolean(input.showName),
       memorialNote: parsed.data.note,
+      preferredInitiative: preferred?.name,
       refundedMinor: 0,
     },
   });
@@ -144,7 +149,11 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
         currency: amount.currency.toLowerCase(),
         automatic_payment_methods: { enabled: true },
         description: "Honoring the memory of Comfort Kwaw",
-        metadata: { paymentId: String(payment.id), receiptRef },
+        metadata: {
+          paymentId: String(payment.id),
+          receiptRef,
+          ...(preferred ? { preferredInitiative: preferred.slug } : {}),
+        },
       },
       { idempotencyKey: `pi:${parsed.data.idempotencyKey}` },
     );
