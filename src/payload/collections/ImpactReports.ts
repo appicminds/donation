@@ -16,7 +16,11 @@ export const ImpactReports: CollectionConfig = {
     defaultColumns: ["title", "initiative", "project", "date", "_status"],
     group: "Charitable work",
     description: "Verified results only. Figures need the same checks as anything else published by the Fund.",
-    livePreview: { url: async ({ data, req }) => previewUrl(await pathOf(req, data)), breakpoints },
+    livePreview: {
+      url: async ({ data, req }) => previewUrl(await pathOf(req, data)),
+      breakpoints,
+      openByDefault: true,
+    },
     preview: async (doc, { req }) => previewUrl(await pathOf(req, doc)),
   },
   defaultSort: "-date",

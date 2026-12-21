@@ -31,7 +31,7 @@ export const Initiatives: CollectionConfig = {
     group: "Charitable work",
     description:
       "Each initiative has its own page. The first three by order show on the homepage. Describe only real, verified work.",
-    livePreview: { url: ({ data }) => previewUrl(pathOf(data)), breakpoints },
+    livePreview: { url: ({ data }) => previewUrl(pathOf(data)), breakpoints, openByDefault: true },
     preview: (doc) => previewUrl(pathOf(doc)),
   },
   versions: legacyVersions,

@@ -16,7 +16,11 @@ export const ProjectUpdates: CollectionConfig = {
     defaultColumns: ["title", "initiative", "project", "date", "_status"],
     group: "Charitable work",
     description: "Progress news for an initiative or one of its projects. Newest first on the site.",
-    livePreview: { url: async ({ data, req }) => previewUrl(await pathOf(req, data)), breakpoints },
+    livePreview: {
+      url: async ({ data, req }) => previewUrl(await pathOf(req, data)),
+      breakpoints,
+      openByDefault: true,
+    },
     preview: async (doc, { req }) => previewUrl(await pathOf(req, doc)),
   },
   defaultSort: "-date",
