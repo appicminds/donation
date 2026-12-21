@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type { MouseEvent } from "react";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
@@ -24,13 +23,13 @@ export function BrandMark({
   variant?: "header" | "footer";
   onClick?: () => void;
 }) {
-  const pathname = usePathname();
   const header = variant === "header";
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.();
     const plain = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
-    if (pathname !== "/" || !plain) return;
+    // Read at click time, not while rendering: pages with variable addresses can't know it up front.
+    if (window.location.pathname !== "/" || !plain) return;
     e.preventDefault();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });

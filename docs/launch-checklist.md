@@ -4,24 +4,27 @@ Based on PRD §17.1 and the approval gates in §19.1. ✅ done · ⏳ waiting on
 
 ## Gate A: Content (family)
 
-| Item                                                                                                 | Status | Owner                        |
-| ---------------------------------------------------------------------------------------------------- | ------ | ---------------------------- |
-| Brand name, tagline, primary CTA approved                                                            | ⏳     | Family                       |
-| Hero portrait: identity, rights and final crop confirmed (currently approved for the test site only) | ⏳     | Family                       |
-| Biography, dates and captions (only brief copy is used today; no invented facts)                     | ⏳     | Family                       |
-| Homepage concept headlines ("A Life of Grace…", "A Legacy That Continues…") approved                 | ⏳     | Family                       |
-| Purpose section wording approved (section is built but switched off)                                 | ⏳     | Family + counsel + processor |
-| Gallery photos chosen and approved                                                                   | ⏳     | Family                       |
+| Item                                                                                                                                        | Status | Owner                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------- |
+| Brand name, tagline, primary CTA approved                                                                                                   | ⏳     | Family                       |
+| Hero portrait: identity, rights and final crop confirmed (currently approved for the test site only)                                        | ⏳     | Family                       |
+| Biography, dates and captions (only brief copy is used today; no invented facts)                                                            | ⏳     | Family                       |
+| Homepage concept headlines ("A Life of Grace…", "A Legacy That Continues…") approved                                                        | ⏳     | Family                       |
+| Purpose section wording approved (section is built but switched off)                                                                        | ⏳     | Family + counsel + processor |
+| Gallery photos chosen and approved                                                                                                          | ⏳     | Family                       |
+| Impact figures in "Her Legacy in Action" are SAMPLE numbers: replace each with a verified figure                                            | ⏳     | Family + editor              |
+| Charitable initiatives: descriptions, photographs, projects and stages checked, then "Impact section approved" switched on in Site settings | ⏳     | Family + legal approver      |
 
 ## Gate B: Legal
 
-| Item                                                                                      | Status | Owner           |
-| ----------------------------------------------------------------------------------------- | ------ | --------------- |
-| Legal recipient, entity type, jurisdiction, fund classification                           | ⏳     | Counsel         |
-| Tax wording (no tax-deductibility claims until proven)                                    | ⏳     | Counsel         |
-| Privacy Policy, Terms of Use, Payment Information final text (pages are marked draft)     | ⏳     | Counsel         |
-| Refund policy                                                                             | ⏳     | Owner + counsel |
-| Payment disclosures entered in Site settings (payments can't be switched on without them) | ⏳     | Legal approver  |
+| Item                                                                                                               | Status | Owner           |
+| ------------------------------------------------------------------------------------------------------------------ | ------ | --------------- |
+| Legal recipient, entity type, jurisdiction, fund classification                                                    | ⏳     | Counsel         |
+| Tax wording (no tax-deductibility claims until proven)                                                             | ⏳     | Counsel         |
+| Privacy Policy, Terms of Use, Payment Information final text (pages are marked draft)                              | ⏳     | Counsel         |
+| Refund policy                                                                                                      | ⏳     | Owner + counsel |
+| Payment disclosures entered in Site settings (payments can't be switched on without them)                          | ⏳     | Legal approver  |
+| "Support this initiative" wording: the donor's choice is recorded as a preferred initiative, not a restricted gift | ⏳     | Counsel         |
 
 ## Gate C: Payment processor
 

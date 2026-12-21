@@ -9,6 +9,9 @@ import * as migration_20261124_175115_donor_codes_passwords from './20261124_175
 import * as migration_20261210_180617_webmail from './20261210_180617_webmail';
 import * as migration_20261212_195204_staff_invites from './20261212_195204_staff_invites';
 import * as migration_20261220_060505_client_copy from './20261220_060505_client_copy';
+import * as migration_20261220_181853_live_preview_autosave from './20261220_181853_live_preview_autosave';
+import * as migration_20261221_024102_impact_section from './20261221_024102_impact_section';
+import * as migration_20261221_024200_initiatives_content from './20261221_024200_initiatives_content';
 
 export const migrations = [
   {
@@ -64,6 +67,21 @@ export const migrations = [
   {
     up: migration_20261220_060505_client_copy.up,
     down: migration_20261220_060505_client_copy.down,
-    name: '20261220_060505_client_copy'
+    name: '20261220_060505_client_copy',
+  },
+  {
+    up: migration_20261220_181853_live_preview_autosave.up,
+    down: migration_20261220_181853_live_preview_autosave.down,
+    name: '20261220_181853_live_preview_autosave',
+  },
+  {
+    up: migration_20261221_024102_impact_section.up,
+    down: migration_20261221_024102_impact_section.down,
+    name: '20261221_024102_impact_section',
+  },
+  {
+    up: migration_20261221_024200_initiatives_content.up,
+    down: migration_20261221_024200_initiatives_content.down,
+    name: '20261221_024200_initiatives_content',
   },
 ];

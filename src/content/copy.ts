@@ -7,6 +7,21 @@
  */
 
 export const home = {
+  /**
+   * "Her Legacy in Action" (Figma: Charitable Impact), right under the hero.
+   * Charitable-purpose wording: shown to visitors only when the
+   * `impactSectionEnabled` launch flag is on (family, counsel, processor).
+   */
+  impact: {
+    eyebrow: "Charitable Impact",
+    titleLine1: "Her Legacy",
+    titleLine2: "in Action",
+    body: "This is the heart of the Comfort Kwaw Memorial Fund. Every gift becomes real help for deserving individuals and families facing difficult medical circumstances, and every initiative carries her kindness further.",
+    ctaLabel: "See all charitable initiatives",
+    activitiesTitle: "Ongoing charitable activities",
+    activitiesBody: "Updated as each initiative develops.",
+    activitiesCta: "View All Activities",
+  },
   remembering: {
     eyebrow: "Remembering Comfort",
     title: "A Life of Love. A Legacy That Lives On.", // client notes §1
@@ -297,4 +312,41 @@ export const contactPage = {
   closingTitle: "Comfort Kwaw Memorial Fund",
   closing: "Preserving Her Memory. Continuing Her Legacy.",
   notYetOpen: "The contact form will open soon. Thank you for your patience.",
+} as const;
+
+/**
+ * SAMPLE figures, agreed with the client as placeholders: staff replace them
+ * with verified numbers in the admin before "Impact section approved" is
+ * switched on (docs/launch-checklist.md). Only "7 initiatives" is a real count.
+ */
+export const impactStats = [
+  { value: "7", label: "Charitable initiatives", note: "Programmes launched in her name" },
+  { value: "3", label: "Countries served", note: "Communities reached by the Fund" },
+  { value: "250+", label: "People supported", note: "Individuals and families helped" },
+  { value: "12", label: "Completed projects", note: "Initiatives fully delivered" },
+];
+
+/** The charitable-initiatives pages. "Our Legacy Continues" is the client's wording (21 Dec 2026). */
+export const initiativesPage = {
+  title: "Charitable initiatives",
+  intro:
+    "Each initiative carries her kindness into a different part of people’s lives. Choose one to see its projects, progress updates and impact reports.",
+  empty: "Initiatives will be shared here as they begin.",
+  legacy: {
+    eyebrow: "Our Legacy Continues",
+    body: "Our commitment to making a difference extends beyond our current initiatives. As the Comfort Kwaw Memorial Fund grows, new charitable programmes and projects will be introduced to address emerging needs, transform communities and touch more lives across the world.",
+    line1: "More Projects to Come. More Lives to Touch.",
+    line2: "One Mother. One Legacy. Countless Lives Touched.",
+  },
+  /*
+   * "Support this initiative" wording: the donor's choice is recorded as a
+   * preference, not a restricted gift. Counsel must approve this wording
+   * before launch (docs/launch-checklist.md).
+   */
+  support: {
+    button: "Support this initiative",
+    checkoutNote: (name: string) =>
+      `You’re supporting ${name}. We’ll record it as your preferred initiative for this gift.`,
+    remove: "Give without choosing an initiative",
+  },
 } as const;

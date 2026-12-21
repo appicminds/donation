@@ -36,6 +36,13 @@
   --font-display: var(--font-serif), "Instrument Serif", Georgia, serif;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
+  /* "Her Legacy in Action" (Figma: Charitable Impact, node 52:1421) */
+  --color-legacy: #252580; /* Impact band, badges, italic heading */
+  --color-sand: #d4b478; /* Figures, eyebrow, primary pill */
+  --color-ink-deep: #24082c; /* Impact headings and pill text */
+  --font-editorial: var(--font-serif), "Instrument Serif", Georgia, serif;
+  --font-ui: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+
   --container-site: 80rem; /* ≈1280px max content width (§6.5) */
   --container-figma: 87.5rem; /* 1400px frame container from the Figma home page */
 

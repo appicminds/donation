@@ -20,19 +20,20 @@ const csp = [
   "img-src 'self' data: blob: https://*.stripe.com",
   "font-src 'self' data:",
   "connect-src 'self' https://api.stripe.com https://*.stripe.com https://challenges.cloudflare.com",
-  "frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com",
+  "frame-src 'self' https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  // Only our own admin may frame the site (Payload Live Preview). Every other site stays blocked.
+  "frame-ancestors 'self'",
   ...(httpsOnly ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   // Receipt links carry a secret token: never leak full URLs to other sites.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {

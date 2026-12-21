@@ -43,7 +43,7 @@ test("anonymous visitors cannot export", async ({ request }) => {
 
 test("an editor cannot see finance or export", async ({ page }) => {
   await signIn(page, "e2e-editor@example.test");
-  await expect(page.locator('a[href="/admin/finance"]')).toHaveCount(0);
+  await expect(page.locator('a.nav__link[href="/admin/finance"]')).toHaveCount(0);
   await page.goto("/admin/finance");
   await expect(page.getByText("This page is available to finance administrators only.")).toBeVisible();
   expect((await page.request.get("/api/payments/export?format=csv")).status()).toBe(403);
@@ -51,8 +51,8 @@ test("an editor cannot see finance or export", async ({ page }) => {
 
 test("finance sees per-currency totals and downloads an audited export", async ({ page }) => {
   await signIn(page, "e2e-finance@example.test");
-  // The sidebar link exists for finance staff (the sidebar may be collapsed).
-  await expect(page.locator('a[href="/admin/finance"]')).toHaveCount(1);
+  // The sidebar link exists for finance staff (the sidebar may be collapsed). The dashboard card links there too.
+  await expect(page.locator('a.nav__link[href="/admin/finance"]')).toHaveCount(1);
   await page.goto("/admin/finance");
   await expect(page.getByRole("heading", { name: "Finance overview" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Honored, by charge currency" })).toBeVisible();

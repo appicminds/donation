@@ -69,6 +69,11 @@ export interface Config {
   collections: {
     memories: Memory;
     media: Media;
+    initiatives: Initiative;
+    projects: Project;
+    'project-updates': ProjectUpdate;
+    'impact-reports': ImpactReport;
+    documents: Document;
     'contact-messages': ContactMessage;
     payments: Payment;
     refunds: Refund;
@@ -91,6 +96,11 @@ export interface Config {
   collectionsSelect: {
     memories: MemoriesSelect<false> | MemoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    initiatives: InitiativesSelect<false> | InitiativesSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    'project-updates': ProjectUpdatesSelect<false> | ProjectUpdatesSelect<true>;
+    'impact-reports': ImpactReportsSelect<false> | ImpactReportsSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
     payments: PaymentsSelect<false> | PaymentsSelect<true>;
     refunds: RefundsSelect<false> | RefundsSelect<true>;
@@ -295,6 +305,211 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Each initiative has its own page. The first three by order show on the homepage. Describe only real, verified work.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "initiatives".
+ */
+export interface Initiative {
+  id: number;
+  name: string;
+  /**
+   * Optional second name, shown under the title (for example “The Gift of Healing”).
+   */
+  subtitle?: string | null;
+  /**
+   * Filled in from the name if left empty. Changing it breaks links people have already shared.
+   */
+  slug: string;
+  /**
+   * Upcoming, ongoing or completed. Shown as a badge.
+   */
+  stage: 'upcoming' | 'ongoing' | 'completed';
+  /**
+   * Optional: country or region served.
+   */
+  country?: string | null;
+  /**
+   * Lower numbers come first.
+   */
+  sortOrder?: number | null;
+  /**
+   * One or two sentences for the card: who it supports and what it provides.
+   */
+  summary: string;
+  /**
+   * Shown on the initiative’s own page. Leave a blank line between paragraphs.
+   */
+  description?: string | null;
+  /**
+   * Shown only once the image itself is approved with rights confirmed. Until then a plain placeholder shows.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Optional. Only approved images with confirmed rights are shown.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Each project belongs to one initiative and has its own page under it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  initiative: number | Initiative;
+  /**
+   * Filled in from the name if left empty. Changing it breaks links people have already shared.
+   */
+  slug: string;
+  /**
+   * Upcoming, ongoing or completed. Shown as a badge.
+   */
+  stage: 'upcoming' | 'ongoing' | 'completed';
+  /**
+   * Optional: town, region or country.
+   */
+  location?: string | null;
+  /**
+   * Lower numbers come first.
+   */
+  sortOrder?: number | null;
+  /**
+   * One or two sentences for the project card.
+   */
+  summary: string;
+  /**
+   * Shown on the project’s page. Leave a blank line between paragraphs.
+   */
+  description?: string | null;
+  /**
+   * Shown only once the image itself is approved with rights confirmed. Until then a plain placeholder shows.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Optional. Only approved images with confirmed rights are shown.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Progress news for an initiative or one of its projects. Newest first on the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "project-updates".
+ */
+export interface ProjectUpdate {
+  id: number;
+  title: string;
+  date: string;
+  initiative: number | Initiative;
+  /**
+   * Optional: the project this update is about.
+   */
+  project?: (number | null) | Project;
+  /**
+   * Leave a blank line between paragraphs.
+   */
+  body: string;
+  /**
+   * Shown only once the image itself is approved with rights confirmed. Until then a plain placeholder shows.
+   */
+  photo?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Verified results only. Figures need the same checks as anything else published by the Fund.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "impact-reports".
+ */
+export interface ImpactReport {
+  id: number;
+  /**
+   * For example “2027 annual report”.
+   */
+  title: string;
+  date: string;
+  initiative: number | Initiative;
+  /**
+   * Optional: the project this report covers.
+   */
+  project?: (number | null) | Project;
+  /**
+   * What was delivered and for whom. Leave a blank line between paragraphs.
+   */
+  summary: string;
+  highlights?:
+    | {
+        /**
+         * For example “120”.
+         */
+        value: string;
+        /**
+         * For example “Families supported”.
+         */
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional. Visitors can download it only once it is approved for public download.
+   */
+  document?: (number | null) | Document;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * PDF reports. Remove personal details before uploading.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  /**
+   * Shown as the download link’s text.
+   */
+  title: string;
+  /**
+   * Only publishers can approve. Check it contains no personal details.
+   */
+  approvedForPublic?: boolean | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-messages".
  */
@@ -342,6 +557,10 @@ export interface Payment {
    */
   showName?: boolean | null;
   memorialNote?: string | null;
+  /**
+   * The initiative the contributor chose with “Support this initiative”, as named at the time. A preference, not a restriction on how the gift is used.
+   */
+  preferredInitiative?: string | null;
   stripePaymentIntentId?: string | null;
   stripeChargeId?: string | null;
   livemode?: boolean | null;
@@ -622,6 +841,26 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'initiatives';
+        value: number | Initiative;
+      } | null)
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'project-updates';
+        value: number | ProjectUpdate;
+      } | null)
+    | ({
+        relationTo: 'impact-reports';
+        value: number | ImpactReport;
+      } | null)
+    | ({
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
         relationTo: 'contact-messages';
         value: number | ContactMessage;
       } | null)
@@ -792,6 +1031,112 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "initiatives_select".
+ */
+export interface InitiativesSelect<T extends boolean = true> {
+  name?: T;
+  subtitle?: T;
+  slug?: T;
+  stage?: T;
+  country?: T;
+  sortOrder?: T;
+  summary?: T;
+  description?: T;
+  photo?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  initiative?: T;
+  slug?: T;
+  stage?: T;
+  location?: T;
+  sortOrder?: T;
+  summary?: T;
+  description?: T;
+  photo?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "project-updates_select".
+ */
+export interface ProjectUpdatesSelect<T extends boolean = true> {
+  title?: T;
+  date?: T;
+  initiative?: T;
+  project?: T;
+  body?: T;
+  photo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "impact-reports_select".
+ */
+export interface ImpactReportsSelect<T extends boolean = true> {
+  title?: T;
+  date?: T;
+  initiative?: T;
+  project?: T;
+  summary?: T;
+  highlights?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  document?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
+  approvedForPublic?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contact-messages_select".
  */
 export interface ContactMessagesSelect<T extends boolean = true> {
@@ -822,6 +1167,7 @@ export interface PaymentsSelect<T extends boolean = true> {
   donorName?: T;
   showName?: T;
   memorialNote?: T;
+  preferredInitiative?: T;
   stripePaymentIntentId?: T;
   stripeChargeId?: T;
   livemode?: T;
@@ -1098,6 +1444,42 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Homepage {
   id: number;
+  /**
+   * Hidden from visitors until “Impact section approved” is switched on in Site settings. Live Preview always shows it. The cards are the first three initiatives (Charitable work → Initiatives).
+   */
+  impact: {
+    eyebrow: string;
+    /**
+     * First line of the heading.
+     */
+    titleLine1: string;
+    /**
+     * Second line, shown in italic.
+     */
+    titleLine2: string;
+    /**
+     * Charitable-purpose wording: use only text approved by the family, counsel and the payment processor.
+     */
+    body: string;
+    /**
+     * Button to the list of all initiatives.
+     */
+    ctaLabel: string;
+    /**
+     * SAMPLE NUMBERS: the figures start as placeholders. Replace each with a verified number before “Impact section approved” is switched on. A figure with no number is hidden.
+     */
+    stats?:
+      | {
+          value?: string | null;
+          label: string;
+          note?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    activitiesTitle: string;
+    activitiesBody: string;
+    activitiesCta: string;
+  };
   remembering: {
     eyebrow: string;
     title: string;
@@ -1182,6 +1564,10 @@ export interface SiteSetting {
    */
   missionCopyApproved?: boolean | null;
   /**
+   * Shows “Her Legacy in Action” under the homepage hero and the Initiatives page. Only after family, counsel and processor approve the charitable-impact wording and figures.
+   */
+  impactSectionEnabled?: boolean | null;
+  /**
    * Only switch on when moderators are assigned and a review time is agreed.
    */
   memorySubmissionsEnabled?: boolean | null;
@@ -1233,6 +1619,26 @@ export interface SiteSetting {
  * via the `definition` "homepage_select".
  */
 export interface HomepageSelect<T extends boolean = true> {
+  impact?:
+    | T
+    | {
+        eyebrow?: T;
+        titleLine1?: T;
+        titleLine2?: T;
+        body?: T;
+        ctaLabel?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              note?: T;
+              id?: T;
+            };
+        activitiesTitle?: T;
+        activitiesBody?: T;
+        activitiesCta?: T;
+      };
   remembering?:
     | T
     | {
@@ -1309,6 +1715,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   gbpEnabled?: T;
   recurringEnabled?: T;
   missionCopyApproved?: T;
+  impactSectionEnabled?: T;
   memorySubmissionsEnabled?: T;
   photoSubmissionsEnabled?: T;
   contactFormEnabled?: T;

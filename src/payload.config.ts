@@ -9,12 +9,17 @@ import { withStaffReroute } from "./lib/email/staffReroute";
 import { migrations } from "./migrations";
 import { AuditLogs } from "./payload/collections/AuditLogs";
 import { ContactMessages } from "./payload/collections/ContactMessages";
+import { Documents } from "./payload/collections/Documents";
 import { DonorLoginTokens } from "./payload/collections/DonorLoginTokens";
 import { Donors } from "./payload/collections/Donors";
+import { ImpactReports } from "./payload/collections/ImpactReports";
+import { Initiatives } from "./payload/collections/Initiatives";
 import { MailAttachments, MailEvents, MailMessages, MailThreads } from "./payload/collections/Mail";
 import { Media } from "./payload/collections/Media";
 import { Memories } from "./payload/collections/Memories";
 import { PaymentEvents, Payments, Refunds } from "./payload/collections/Payments";
+import { Projects } from "./payload/collections/Projects";
+import { ProjectUpdates } from "./payload/collections/ProjectUpdates";
 import { Users } from "./payload/collections/Users";
 import { privateBlobStorage } from "./payload/storage/privateBlob";
 import { HomepageContent, LegacyContent } from "./payload/globals/content";
@@ -29,6 +34,8 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: " · Comfort Kwaw Memorial Fund admin" },
     importMap: { baseDir: path.resolve(dirname) },
+    // No Gravatar: it would send staff email hashes to a third party, and the CSP blocks it anyway.
+    avatar: "default",
     components: {
       graphics: {
         Logo: "/payload/components/AdminLogo#AdminLogo",
@@ -39,6 +46,8 @@ export default buildConfig({
         "/payload/components/WebmailNavLink#WebmailNavLink",
       ],
       views: {
+        // Admin home: work queues, unpublished pages, site status and shortcuts for each role.
+        dashboard: { Component: "/payload/views/dashboard/Dashboard#Dashboard" },
         finance: {
           Component: "/payload/views/FinanceDashboard#FinanceDashboard",
           path: "/finance",
@@ -55,6 +64,11 @@ export default buildConfig({
   collections: [
     Memories,
     Media,
+    Initiatives,
+    Projects,
+    ProjectUpdates,
+    ImpactReports,
+    Documents,
     ContactMessages,
     Payments,
     Refunds,
@@ -95,7 +109,7 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   plugins: [
     // Private Vercel Blob store: files are served only through Payload's access-checked route.
-    privateBlobStorage({ token: process.env.BLOB_READ_WRITE_TOKEN, collections: ["media"] }),
+    privateBlobStorage({ token: process.env.BLOB_READ_WRITE_TOKEN, collections: ["media", "documents"] }),
     // Must stay last: it wraps every collection's access with TOTP verification (PRD §4.1 MFA).
     payloadTotp({ collection: "users", forceSetup: true, totp: { issuer: "Comfort Kwaw Memorial Fund" } }),
   ],

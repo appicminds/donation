@@ -7,6 +7,7 @@ import { WebmailNavLink as WebmailNavLink_f058cd2f1932f389215013d7d73e27c1 } fro
 import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { TOTPSetup as TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { TOTPVerify as TOTPVerify_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
+import { Dashboard as Dashboard_344e9ce31d29a574c54ec7c7deeaabb2 } from '../../../payload/views/dashboard/Dashboard'
 import { FinanceDashboard as FinanceDashboard_8b54359cf20f6fbd1bbe78dbb7ca60a4 } from '../../../payload/views/FinanceDashboard'
 import { AddStaff as AddStaff_7ce4fb7f493efca8891d9c2830d733b8 } from '../../../payload/views/AddStaff'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -22,6 +23,7 @@ export const importMap = {
   "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,
   "payload-totp/rsc#TOTPSetup": TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512,
   "payload-totp/rsc#TOTPVerify": TOTPVerify_4eaf6cb33cfb75be01716613e3c9a512,
+  "/payload/views/dashboard/Dashboard#Dashboard": Dashboard_344e9ce31d29a574c54ec7c7deeaabb2,
   "/payload/views/FinanceDashboard#FinanceDashboard": FinanceDashboard_8b54359cf20f6fbd1bbe78dbb7ca60a4,
   "/payload/views/AddStaff#AddStaff": AddStaff_7ce4fb7f493efca8891d9c2830d733b8,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
