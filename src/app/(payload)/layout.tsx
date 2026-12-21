@@ -5,6 +5,7 @@ import { handleServerFunctions, RootLayout } from "@payloadcms/next/layouts";
 import { connection } from "next/server";
 import type { ServerFunctionClient } from "payload";
 import type React from "react";
+import { cormorant } from "../fonts";
 import { importMap } from "./admin/importMap.js";
 import "./custom.scss";
 
@@ -23,7 +24,10 @@ const Layout = async ({ children }: Args) => {
   await connection();
   return (
     <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
-      {children}
+      {/* Brand display face for admin titles; `contents` keeps Payload's layout untouched. */}
+      <div className={cormorant.variable} style={{ display: "contents" }}>
+        {children}
+      </div>
     </RootLayout>
   );
 };

@@ -3,9 +3,12 @@ import { Gutter } from "@payloadcms/ui";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { AdminViewServerProps } from "payload";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { loadFinance, parseRange } from "@/lib/finance/load";
+import { seriesByCurrency } from "@/lib/finance/series";
 import { formatMoney } from "@/lib/money";
+import { BarChart } from "../components/BarChart";
+import { Icon, type IconName } from "../components/icons";
 import { isVerifiedFinance } from "../endpoints/financeExport";
 
 /**
@@ -28,163 +31,288 @@ export async function FinanceDashboard({ initPageResult, params, searchParams }:
       user={req.user ?? undefined}
       visibleEntities={visibleEntities}
     >
-      <Gutter>{children}</Gutter>
+      <Gutter className="ck-dash">{children}</Gutter>
     </DefaultTemplate>
   );
 
   if (!(await isVerifiedFinance(req))) {
     return template(
-      <>
-        <h1>Finance</h1>
-        <p>This page is available to finance administrators only.</p>
-      </>,
+      <div className="ck-locked">
+        <span className="ck-chip ck-chip--lg">
+          <Icon name="shield" size={22} />
+        </span>
+        <h1 className="ck-head__title">Finance</h1>
+        <p className="ck-head__lede">This page is available to finance administrators only.</p>
+        <Link href="/admin" className="ck-btn ck-btn--ghost">
+          Back to the dashboard
+        </Link>
+      </div>,
     );
   }
 
   const sp = (searchParams ?? {}) as Record<string, string | undefined>;
   const range = parseRange({ from: sp.from, to: sp.to });
   const { summary, payments } = await loadFinance(req.payload, range);
+  const series = seriesByCurrency(payments, range);
   const qs = new URLSearchParams(Object.entries(range).filter(([, v]) => v) as [string, string][]).toString();
-  const money = (minor: number, currency: string) => {
+  const money = (minor: number, code: string) => {
+    // Stripe reports settlement currencies in lower case ("usd").
+    const currency = code.toUpperCase();
     const text = formatMoney({ amountMinor: minor, currency: currency as "USD" });
     // Symbols like $ and £ need the code for clarity; formats like "AED 227.28" already include it.
     return text.includes(currency) ? text : `${text} ${currency}`;
   };
 
   const { today, monthStart, yearStart, last30 } = quickRanges();
+  const presets = [
+    { label: "This month", from: monthStart, to: today },
+    { label: "Last 30 days", from: last30, to: today },
+    { label: "This year", from: yearStart, to: today },
+    { label: "All time", from: undefined, to: undefined },
+  ];
+  const activePreset = presets.find((p) => p.from === range.from && p.to === range.to);
+  const totalSuccessful = summary.byCurrency.USD.successfulCount + summary.byCurrency.GBP.successfulCount;
 
   return template(
-    <div style={{ display: "grid", gap: 32, paddingBottom: 48 }}>
-      <header>
-        <h1 style={{ margin: 0 }}>Finance overview</h1>
-        <p style={muted}>
-          {range.from || range.to
-            ? `Payments created ${range.from ?? "from the beginning"} to ${range.to ?? "today"} (UTC).`
-            : "All payments (UTC)."}{" "}
-          Amounts are shown in their own currency and never added together.
-        </p>
+    <>
+      <header className="ck-head">
+        <div>
+          <p className="ck-head__eyebrow">Finance</p>
+          <h1 className="ck-head__title">Finance overview</h1>
+          <p className="ck-head__lede">
+            {range.from || range.to
+              ? `Payments created ${range.from ?? "from the beginning"} to ${range.to ?? "today"} (UTC).`
+              : "All payments (UTC)."}{" "}
+            Amounts are shown in their own currency and never added together.
+          </p>
+        </div>
+        <div className="ck-head__actions">
+          <Link href="/admin/collections/payments" className="ck-btn ck-btn--ghost">
+            Browse payments
+            <Icon name="arrow" size={16} />
+          </Link>
+        </div>
       </header>
 
-      <form method="get" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "end" }}>
-        <label style={field}>
-          From
-          <input type="date" name="from" defaultValue={range.from} style={input} />
-        </label>
-        <label style={field}>
-          To
-          <input type="date" name="to" defaultValue={range.to} style={input} />
-        </label>
-        <button type="submit" className="btn btn--style-primary btn--size-small" style={{ margin: 0 }}>
-          Apply
-        </button>
-        <nav aria-label="Quick ranges" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <a href={`?from=${monthStart}&to=${today}`}>This month</a>
-          <a href={`?from=${last30}&to=${today}`}>Last 30 days</a>
-          <a href={`?from=${yearStart}&to=${today}`}>This year</a>
-          <a href="?">All time</a>
-        </nav>
-      </form>
-
-      <section aria-labelledby="by-currency">
-        <h2 id="by-currency">Honored, by charge currency</h2>
-        <div style={grid}>
-          {(["USD", "GBP"] as const).map((c) => {
-            const t = summary.byCurrency[c];
+      <div className="ck-toolbar">
+        <nav aria-label="Quick ranges" className="ck-segmented">
+          {presets.map((p) => {
+            const href = p.from ? `?from=${p.from}&to=${p.to}` : "?";
+            const active = p === activePreset;
             return (
-              <Card key={c} title={`${c} gross`} value={money(t.grossMinor, c)}>
-                <Line label="Successful payments" value={String(t.successfulCount)} />
-                <Line label="Refunded" value={money(t.refundedMinor, c)} />
-                <Line label="Less refunds" value={money(t.netOfRefundsMinor, c)} strong />
-                {t.disputedCount > 0 && (
-                  <Line label={`Disputed (${t.disputedCount})`} value={money(t.disputedMinor, c)} />
-                )}
-              </Card>
+              <a
+                key={p.label}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={active ? "is-active" : ""}
+              >
+                {p.label}
+              </a>
             );
           })}
-          <Card
-            title="Total honored (USD equivalent)"
-            value={summary.usdEquivalent ? money(summary.usdEquivalent.totalMinor, "USD") : "Not calculated"}
-          >
+        </nav>
+        <form method="get" className="ck-range">
+          <Icon name="calendar" size={16} className="ck-range__icon" />
+          <label className="ck-range__field">
+            <span>From</span>
+            <input type="date" name="from" defaultValue={range.from} />
+          </label>
+          <span className="ck-range__sep" aria-hidden="true">
+            –
+          </span>
+          <label className="ck-range__field">
+            <span>To</span>
+            <input type="date" name="to" defaultValue={range.to} />
+          </label>
+          <button type="submit" className="ck-btn ck-btn--primary ck-btn--sm">
+            Apply
+          </button>
+        </form>
+      </div>
+
+      <section aria-labelledby="activity" className="ck-strip">
+        <h2 id="activity" className="ck-visually-hidden">
+          Activity
+        </h2>
+        <StripItem
+          icon="check"
+          tone="on"
+          label="Successful payments"
+          value={totalSuccessful}
+          hint="Money collected, in either currency."
+        />
+        <StripItem
+          icon="clock"
+          tone="warn"
+          label="Pending payments"
+          value={summary.pendingCount}
+          hint="Started but not yet confirmed by Stripe."
+        />
+        <StripItem
+          icon="alert"
+          tone="error"
+          label="Failed or canceled"
+          value={summary.unsuccessfulCount}
+          hint="No money was collected for these."
+        />
+        <StripItem
+          icon="users"
+          tone="brand"
+          label="Honoring supporters"
+          value={summary.supporters}
+          hint="Distinct emails on successful payments. Names are public only with consent."
+        />
+      </section>
+
+      <section aria-labelledby="by-currency">
+        <div className="ck-section-head">
+          <h2 id="by-currency" className="ck-section-head__title">
+            Honored, by charge currency
+          </h2>
+        </div>
+        <div className="ck-cards">
+          {(["USD", "GBP"] as const).map((c) => {
+            const t = summary.byCurrency[c];
+            const refundedShare = t.grossMinor ? Math.min(100, (t.refundedMinor / t.grossMinor) * 100) : 0;
+            return (
+              <article key={c} className="ck-panel ck-kpi">
+                <div className="ck-kpi__top">
+                  <h3 className="ck-kpi__label">{`${c} gross`}</h3>
+                  <span className="ck-badge">{c}</span>
+                </div>
+                <p className="ck-kpi__value">{money(t.grossMinor, c)}</p>
+                <BarChart
+                  buckets={series[c].buckets}
+                  format={(m) => money(m, c)}
+                  label={`${c} honored per ${series[c].unit}, less refunds`}
+                />
+                <div className="ck-split" aria-hidden="true">
+                  <span className="ck-split__net" style={{ width: `${100 - refundedShare}%` }} />
+                  <span className="ck-split__ref" style={{ width: `${refundedShare}%` }} />
+                </div>
+                <dl className="ck-lines">
+                  <Line label="Successful payments" value={String(t.successfulCount)} />
+                  <Line label="Refunded" value={money(t.refundedMinor, c)} dot="ref" />
+                  <Line label="Less refunds" value={money(t.netOfRefundsMinor, c)} dot="net" strong />
+                  {t.disputedCount > 0 && (
+                    <Line label={`Disputed (${t.disputedCount})`} value={money(t.disputedMinor, c)} />
+                  )}
+                </dl>
+              </article>
+            );
+          })}
+          <article className="ck-panel ck-kpi ck-kpi--feature">
+            <div className="ck-kpi__top">
+              <h3 className="ck-kpi__label">Total honored (USD equivalent)</h3>
+              <Icon name="globe" size={18} />
+            </div>
+            <p className="ck-kpi__value">
+              {summary.usdEquivalent ? money(summary.usdEquivalent.totalMinor, "USD") : "Not calculated"}
+            </p>
             {summary.usdEquivalent ? (
-              <p style={muted}>
+              <p className="ck-kpi__note">
                 Less refunds, at 1 GBP = {summary.usdEquivalent.basis.gbpToUsd} USD (
                 {summary.usdEquivalent.basis.source}, {summary.usdEquivalent.basis.asOf}). A reporting view only: no
                 payment was converted.
               </p>
             ) : (
-              <p style={muted}>
+              <p className="ck-kpi__note">
                 Set the reporting rate, its source and date in{" "}
                 <Link href="/admin/globals/site-settings">Site settings</Link>.
               </p>
             )}
-          </Card>
+          </article>
         </div>
       </section>
 
-      <section aria-labelledby="settlement">
-        <h2 id="settlement">Fees and net, by settlement currency</h2>
-        <p style={muted}>From Stripe balance transactions. Net is after processing fees and before refunds.</p>
-        <div style={grid}>
-          {summary.settlement.length === 0 && <p style={muted}>No settled payments in this range yet.</p>}
-          {summary.settlement.map((s) => (
-            <Card key={s.currency} title={`Settled in ${s.currency}`} value={money(s.netMinor, s.currency)}>
-              <Line label="Payments" value={String(s.count)} />
-              <Line label="Gross settled" value={money(s.grossMinor, s.currency)} />
-              <Line label="Processing fees" value={money(s.feeMinor, s.currency)} />
-            </Card>
-          ))}
+      <section aria-labelledby="settlement" className="ck-panel ck-panel--flush">
+        <div className="ck-panel__head">
+          <div>
+            <h2 id="settlement" className="ck-panel__title">
+              Fees and net, by settlement currency
+            </h2>
+            <p className="ck-panel__sub">
+              From Stripe balance transactions. Net is after processing fees and before refunds.
+            </p>
+          </div>
         </div>
+        {summary.settlement.length === 0 ? (
+          <p className="ck-empty">No settled payments in this range yet.</p>
+        ) : (
+          <div className="ck-table-wrap">
+            <table className="ck-table">
+              <thead>
+                <tr>
+                  <th scope="col">Settled in</th>
+                  <th scope="col" className="num">
+                    Payments
+                  </th>
+                  <th scope="col" className="num">
+                    Gross settled
+                  </th>
+                  <th scope="col" className="num">
+                    Processing fees
+                  </th>
+                  <th scope="col" className="num">
+                    Net
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.settlement.map((s) => (
+                  <tr key={s.currency}>
+                    <th scope="row">
+                      <span className="ck-badge">{s.currency.toUpperCase()}</span>
+                    </th>
+                    <td className="num">{s.count}</td>
+                    <td className="num">{money(s.grossMinor, s.currency)}</td>
+                    <td className="num ck-muted">
+                      {money(s.feeMinor, s.currency)}
+                      {s.grossMinor > 0 && (
+                        <span className="ck-table__rate">{((s.feeMinor / s.grossMinor) * 100).toFixed(1)}%</span>
+                      )}
+                    </td>
+                    <td className="num">
+                      <strong>{money(s.netMinor, s.currency)}</strong>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         {summary.awaitingSettlement > 0 && (
-          <p style={muted}>
-            {summary.awaitingSettlement} successful payment(s) are still waiting for Stripe’s settlement figures.
+          <p className="ck-panel__note">
+            <Icon name="clock" size={14} /> {summary.awaitingSettlement} successful payment(s) are still waiting for
+            Stripe’s settlement figures.
           </p>
         )}
       </section>
 
-      <section aria-labelledby="activity">
-        <h2 id="activity">Activity</h2>
-        <div style={grid}>
-          <Card title="Honoring supporters" value={String(summary.supporters)}>
-            <p style={muted}>
-              Distinct contributor emails on successful payments. Public names are shown only with consent.
-            </p>
-          </Card>
-          <Card title="Pending payments" value={String(summary.pendingCount)}>
-            <p style={muted}>Started but not yet confirmed by Stripe.</p>
-          </Card>
-          <Card title="Failed or canceled" value={String(summary.unsuccessfulCount)}>
-            <p style={muted}>No money was collected for these.</p>
-          </Card>
+      <section aria-labelledby="exports" className="ck-panel ck-export">
+        <span className="ck-chip ck-chip--lg">
+          <Icon name="download" size={22} />
+        </span>
+        <div className="ck-export__text">
+          <h2 id="exports" className="ck-panel__title">
+            Export for the accountant
+          </h2>
+          <p className="ck-panel__sub">
+            {payments.length} payment(s) in this range. Exports include separate USD and GBP columns, settlement
+            figures, Stripe references and the reporting rate. Each export is recorded in the audit log.
+          </p>
         </div>
-      </section>
-
-      <section aria-labelledby="exports">
-        <h2 id="exports">Export for the accountant</h2>
-        <p style={muted}>
-          {payments.length} payment(s) in this range. Exports include separate USD and GBP columns, settlement figures,
-          Stripe references and the reporting rate. Each export is recorded in the audit log.
-        </p>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <a
-            className="btn btn--style-primary btn--size-small"
-            style={{ margin: 0 }}
-            href={`/api/payments/export?format=xlsx${qs ? `&${qs}` : ""}`}
-          >
-            Download Excel (.xlsx)
-          </a>
-          <a
-            className="btn btn--style-secondary btn--size-small"
-            style={{ margin: 0 }}
-            href={`/api/payments/export?format=csv${qs ? `&${qs}` : ""}`}
-          >
+        <div className="ck-export__actions">
+          <a className="ck-btn ck-btn--ghost" href={`/api/payments/export?format=csv${qs ? `&${qs}` : ""}`}>
             Download CSV
           </a>
-          <Link href="/admin/collections/payments" style={{ alignSelf: "center" }}>
-            Browse payments →
-          </Link>
+          <a className="ck-btn ck-btn--primary" href={`/api/payments/export?format=xlsx${qs ? `&${qs}` : ""}`}>
+            <Icon name="download" size={16} />
+            Download Excel (.xlsx)
+          </a>
         </div>
       </section>
-    </div>,
+    </>,
   );
 }
 
@@ -200,53 +328,41 @@ function quickRanges() {
   };
 }
 
-const muted: CSSProperties = { color: "var(--theme-elevation-600)", margin: "4px 0 0" };
-const grid: CSSProperties = {
-  display: "grid",
-  gap: 16,
-  gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-  marginTop: 12,
-};
-const field: CSSProperties = { display: "grid", gap: 4, fontSize: 13 };
-const input: CSSProperties = {
-  padding: "6px 10px",
-  border: "1px solid var(--theme-elevation-150)",
-  borderRadius: 4,
-  background: "var(--theme-input-bg)",
-  color: "var(--theme-text)",
-};
-
-function Card({ title, value, children }: { title: string; value: string; children?: ReactNode }) {
+function StripItem({
+  icon,
+  tone,
+  label,
+  value,
+  hint,
+}: {
+  icon: IconName;
+  tone: "on" | "warn" | "error" | "brand";
+  label: string;
+  value: number;
+  hint?: string;
+}) {
   return (
-    <div
-      style={{
-        border: "1px solid var(--theme-elevation-100)",
-        borderRadius: 8,
-        padding: 16,
-        background: "var(--theme-elevation-0)",
-      }}
-    >
-      <div style={{ fontSize: 13, color: "var(--theme-elevation-600)" }}>{title}</div>
-      <div style={{ fontSize: 26, fontWeight: 600, margin: "4px 0 8px" }}>{value}</div>
-      {children}
+    <div className="ck-strip__item">
+      <span className={`ck-chip ck-chip--${tone}`}>
+        <Icon name={icon} />
+      </span>
+      <span>
+        <span className="ck-strip__value">{value}</span>
+        <span className="ck-strip__label">{label}</span>
+        {hint && <span className="ck-strip__hint">{hint}</span>}
+      </span>
     </div>
   );
 }
 
-function Line({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Line({ label, value, strong, dot }: { label: string; value: string; strong?: boolean; dot?: "net" | "ref" }) {
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        gap: 8,
-        fontSize: 14,
-        fontWeight: strong ? 600 : 400,
-        padding: "2px 0",
-      }}
-    >
-      <span>{label}</span>
-      <span>{value}</span>
+    <div className={`ck-lines__row${strong ? " is-strong" : ""}`}>
+      <dt>
+        {dot && <span className={`ck-dot ck-dot--${dot}`} aria-hidden="true" />}
+        {label}
+      </dt>
+      <dd>{value}</dd>
     </div>
   );
 }

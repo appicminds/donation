@@ -1,3 +1,4 @@
+import { StatusCell as StatusCell_616382b01f5760c5e64965d655a4ec2c } from '../../../payload/components/StatusCell'
 import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { AdminIcon as AdminIcon_5011c8faecac8bf73c262c4557189756 } from '../../../payload/components/Graphics'
 import { AdminLogo as AdminLogo_5011c8faecac8bf73c262c4557189756 } from '../../../payload/components/Graphics'
@@ -11,6 +12,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/payload/components/StatusCell#StatusCell": StatusCell_616382b01f5760c5e64965d655a4ec2c,
   "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,
   "/payload/components/Graphics#AdminIcon": AdminIcon_5011c8faecac8bf73c262c4557189756,
   "/payload/components/Graphics#AdminLogo": AdminLogo_5011c8faecac8bf73c262c4557189756,
