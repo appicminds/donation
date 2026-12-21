@@ -1,5 +1,5 @@
 /** The memorial's bloom mark, for the admin's login screen and nav (Payload `admin.components.graphics`). */
-function Bloom({ size, id }: { size: number; id: string }) {
+export function Bloom({ size, id }: { size: number; id: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 40 40" width={size} height={size}>
       <defs>
