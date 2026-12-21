@@ -5,6 +5,7 @@ import { home as homeFallback, impactStats as statsFallback, legacyPage as legac
 import { flags as flagFallback } from "@/content/flags";
 import { galleryPhotos as galleryFallback, type GalleryPhoto } from "@/content/gallery";
 import { site } from "@/content/site";
+import { localFileSrc } from "@/lib/files";
 import { CUSTOM_AMOUNT_LIMITS } from "@/lib/honor";
 import type { Currency } from "@/lib/money";
 import { isSlug, paragraphs, type Stage } from "@/lib/initiatives";
@@ -168,7 +169,7 @@ function publicPhoto(photo: unknown): PublicMemory["photo"] {
   if (p.origin === "visitor" && !p.visitorConsent) return null;
   const large = p.sizes?.large;
   return {
-    src: large?.url || p.url,
+    src: localFileSrc(large?.url || p.url),
     width: large?.width || p.width,
     height: large?.height || p.height,
     alt: p.alt,
@@ -229,7 +230,7 @@ export async function getGallerySections(): Promise<GallerySections> {
     });
     const toPhoto = (d: (typeof docs)[number]): GalleryPhoto => ({
       id: String(d.id),
-      src: d.sizes?.large?.url || d.url!,
+      src: localFileSrc(d.sizes?.large?.url || d.url!),
       width: d.sizes?.large?.width || d.width!,
       height: d.sizes?.large?.height || d.height!,
       alt: d.alt!,
@@ -381,7 +382,7 @@ function toPublicReport(doc: ImpactReport): PublicReport {
     // Only a document approved for public download, served through Payload's access-checked file route.
     document:
       file?.approvedForPublic && file.url
-        ? { url: file.url, title: file.title, filesize: file.filesize ?? null }
+        ? { url: localFileSrc(file.url), title: file.title, filesize: file.filesize ?? null }
         : null,
     project: projectRef(doc.project, false),
   };
