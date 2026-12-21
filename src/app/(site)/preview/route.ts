@@ -1,7 +1,7 @@
 import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 import { payloadClient } from "@/lib/cms";
-import { PREVIEW_PATHS, type PreviewPath } from "@/lib/preview";
+import { isPreviewPath } from "@/lib/preview";
 import { hasRole } from "@/payload/roles";
 
 /**
@@ -12,8 +12,8 @@ import { hasRole } from "@/payload/roles";
  */
 export async function GET(request: Request) {
   const path = new URL(request.url).searchParams.get("path") ?? "";
-  // Allowlist, not the raw parameter: no open redirect.
-  if (!(PREVIEW_PATHS as readonly string[]).includes(path)) {
+  // Only known pages, never the raw parameter: no open redirect.
+  if (!isPreviewPath(path)) {
     return new Response("Unknown preview page", { status: 400 });
   }
 
@@ -26,5 +26,5 @@ export async function GET(request: Request) {
   }
 
   (await draftMode()).enable();
-  redirect(path as PreviewPath);
+  redirect(path);
 }

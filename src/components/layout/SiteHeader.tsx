@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { mainNav, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { ButtonLink } from "@/components/ui/Button";
@@ -12,8 +12,24 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * The current page is URL data: on pages whose address has variable parts
+ * (an initiative, a project) it is only known per request, so it is read
+ * inside Suspense. The fallback is the same header without the active link.
+ */
 export function SiteHeader() {
-  const pathname = usePathname() ?? "/";
+  return (
+    <Suspense fallback={<HeaderView pathname="" />}>
+      <HeaderWithPath />
+    </Suspense>
+  );
+}
+
+function HeaderWithPath() {
+  return <HeaderView pathname={usePathname() ?? "/"} />;
+}
+
+function HeaderView({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const menuId = useId();

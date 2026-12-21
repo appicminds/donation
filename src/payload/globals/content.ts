@@ -1,9 +1,10 @@
-import { APIError, type Field, type GlobalConfig, type PayloadRequest } from "payload";
+import { APIError, type Field, type GlobalConfig } from "payload";
 import { auditGlobalChange } from "../audit";
 import { revalidateCms } from "../revalidate";
 import { hasRole } from "../roles";
+import { breakpoints, isAutosave, previewUrl } from "../preview";
 import { checkPublish } from "../rules";
-import { home, legacyPage } from "@/content/copy";
+import { home, impactStats, legacyPage } from "@/content/copy";
 
 /**
  * Editable page copy with draft → publish and version history (PRD §12.4).
@@ -20,23 +21,13 @@ const text = (name: string, defaultValue: string, opts: { long?: boolean; descri
   return opts.long ? { ...base, type: "textarea" } : { ...base, type: "text" };
 };
 
-const section = (name: string, label: string, fields: Field[]): Field => ({ name, label, type: "group", fields });
-
-/** Payload's autosave sends `?autosave=true`. Those saves happen every second while an editor types. */
-const isAutosave = (req: PayloadRequest) => req.searchParams?.get("autosave") === "true";
-
-/**
- * Live Preview (side-by-side editing). The site page loads in a frame through
- * /preview, which checks the editor's admin session and turns on Draft Mode.
- * Same origin as the admin, so a relative URL is enough.
- */
-const previewUrl = (path: string) => `/preview?path=${encodeURIComponent(path)}`;
-
-const breakpoints = [
-  { name: "mobile", label: "Mobile", width: 390, height: 844 },
-  { name: "tablet", label: "Tablet", width: 820, height: 1180 },
-  { name: "desktop", label: "Desktop", width: 1440, height: 900 },
-];
+const section = (name: string, label: string, fields: Field[], description?: string): Field => ({
+  name,
+  label,
+  type: "group",
+  fields,
+  ...(description ? { admin: { description } } : {}),
+});
 
 function contentGlobal(
   slug: string,
@@ -83,6 +74,41 @@ function contentGlobal(
 }
 
 export const HomepageContent = contentGlobal("homepage", "Homepage", "/", [
+  section(
+    "impact",
+    "Under the hero — Her Legacy in Action",
+    [
+      text("eyebrow", home.impact.eyebrow),
+      text("titleLine1", home.impact.titleLine1, { description: "First line of the heading." }),
+      text("titleLine2", home.impact.titleLine2, { description: "Second line, shown in italic." }),
+      text("body", home.impact.body, {
+        long: true,
+        description:
+          "Charitable-purpose wording: use only text approved by the family, counsel and the payment processor.",
+      }),
+      text("ctaLabel", home.impact.ctaLabel, { description: "Button to the list of all initiatives." }),
+      {
+        name: "stats",
+        type: "array",
+        label: "Impact figures",
+        maxRows: 4,
+        defaultValue: impactStats,
+        admin: {
+          description:
+            "SAMPLE NUMBERS: the figures start as placeholders. Replace each with a verified number before “Impact section approved” is switched on. A figure with no number is hidden.",
+        },
+        fields: [
+          { name: "value", type: "text", label: "Number", admin: { width: "25%" } },
+          { name: "label", type: "text", required: true, admin: { width: "35%" } },
+          { name: "note", type: "text", label: "Short description", admin: { width: "40%" } },
+        ],
+      },
+      text("activitiesTitle", home.impact.activitiesTitle),
+      text("activitiesBody", home.impact.activitiesBody),
+      text("activitiesCta", home.impact.activitiesCta),
+    ],
+    "Hidden from visitors until “Impact section approved” is switched on in Site settings. Live Preview always shows it. The cards are the first three initiatives (Charitable work → Initiatives).",
+  ),
   section("remembering", "Section 2 — Remembering Comfort", [
     text("eyebrow", home.remembering.eyebrow),
     text("title", home.remembering.title, { description: "Concept headline. Family approval required." }),

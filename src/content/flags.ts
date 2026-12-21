@@ -12,6 +12,8 @@ export const flags = {
   recurringEnabled: false,
   /** "The Purpose Behind Her Legacy" wording, approved by family, counsel and processor (PRD §7.4). */
   missionCopyApproved: false,
+  /** "Her Legacy in Action" homepage section and /initiatives: charitable-impact wording, approved like the Purpose section. */
+  impactSectionEnabled: false,
   /** Visitor memory and photo submissions (M3), once moderators are assigned. */
   memorySubmissionsEnabled: false,
   photoSubmissionsEnabled: false,

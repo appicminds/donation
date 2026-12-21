@@ -12,6 +12,7 @@ const FLAG_LABELS: { key: keyof DashboardData["flags"]; label: string }[] = [
   { key: "gbpEnabled", label: "GBP currency" },
   { key: "recurringEnabled", label: "Monthly honoring" },
   { key: "missionCopyApproved", label: "Purpose section" },
+  { key: "impactSectionEnabled", label: "Impact section" },
   { key: "memorySubmissionsEnabled", label: "Memory submissions" },
   { key: "photoSubmissionsEnabled", label: "Photo submissions" },
   { key: "contactFormEnabled", label: "Contact form" },

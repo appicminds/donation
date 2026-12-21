@@ -7,6 +7,8 @@ import * as migration_20261123_121653_donor_accounts from './20261123_121653_don
 import * as migration_20261123_181031_media_storage_fields from './20261123_181031_media_storage_fields';
 import * as migration_20261124_175115_donor_codes_passwords from './20261124_175115_donor_codes_passwords';
 import * as migration_20261220_181853_live_preview_autosave from './20261220_181853_live_preview_autosave';
+import * as migration_20261221_024102_impact_section from './20261221_024102_impact_section';
+import * as migration_20261221_024200_initiatives_content from './20261221_024200_initiatives_content';
 
 export const migrations = [
   {
@@ -52,6 +54,16 @@ export const migrations = [
   {
     up: migration_20261220_181853_live_preview_autosave.up,
     down: migration_20261220_181853_live_preview_autosave.down,
-    name: '20261220_181853_live_preview_autosave'
+    name: '20261220_181853_live_preview_autosave',
+  },
+  {
+    up: migration_20261221_024102_impact_section.up,
+    down: migration_20261221_024102_impact_section.down,
+    name: '20261221_024102_impact_section',
+  },
+  {
+    up: migration_20261221_024200_initiatives_content.up,
+    down: migration_20261221_024200_initiatives_content.down,
+    name: '20261221_024200_initiatives_content',
   },
 ];
