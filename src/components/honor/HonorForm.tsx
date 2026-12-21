@@ -116,7 +116,7 @@ export function HonorForm({
         <p className="mt-2 font-display text-4xl font-semibold text-ink">
           {amount !== null ? formatMoney({ amountMinor: toMinor(amount), currency }) : "—"}
           <span className="ml-2 align-middle font-sans text-sm font-medium text-ink/75">
-            {currency} · One-time gift
+            {currency} · One-time contribution
           </span>
         </p>
         <p className="mt-3 text-sm text-ink/70">{paymentCopy.fxNote}</p>

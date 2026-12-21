@@ -3,14 +3,14 @@ import { LegalPage } from "@/components/ui/LegalPage";
 import { paymentCopy } from "@/content/copy";
 import { getSiteSettings } from "@/lib/cms";
 
-export const metadata: Metadata = { title: "Payment Information" };
+export const metadata: Metadata = { title: "Contribution Policy" };
 
 /**
- * Payment Information (PRD §8.4, §9). Shows the disclosures saved in Site
+ * Contribution Policy (PRD §8.4, §9; client brief §7, §11), formerly Payment Information. Shows the disclosures saved in Site
  * settings (approved wording only). Anything not yet provided is listed as
  * pending, never guessed.
  */
-export default async function PaymentInformationPage() {
+export default async function ContributionPolicyPage() {
   const { flags, currencies, disclosures: d } = await getSiteSettings();
   const pending = [
     !d.legalRecipient && "The legal recipient of payments and its classification",
@@ -19,7 +19,10 @@ export default async function PaymentInformationPage() {
   ].filter(Boolean) as string[];
 
   return (
-    <LegalPage title="Payment Information" intro="What to know before you honor Comfort Kwaw with a payment.">
+    <LegalPage
+      title="Contribution Policy"
+      intro="What to know before you make a contribution in honor of Comfort Kwaw."
+    >
       <h2>Current status</h2>
       <p>
         {flags.paymentsEnabled

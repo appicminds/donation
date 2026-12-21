@@ -148,7 +148,7 @@ test("successful payment: webhook records it once, with settlement figures", asy
 
 test("the confirmation page updates on its own and shows the receipt summary", async ({ page }) => {
   await page.goto(`/honor/confirmation?ref=${paid.receipt_ref}&t=${paid.access_token}`);
-  await expect(page.getByRole("heading", { name: "Thank You for Honoring Comfort" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Thank You for Honoring Her Legacy" })).toBeVisible();
   const summary = page.getByRole("main");
   await expect(summary).toContainText(paid.receipt_ref);
   await expect(summary).toContainText("£50");

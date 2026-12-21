@@ -61,13 +61,13 @@ async function ProjectDetail({ params }: Props) {
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap gap-2 text-sm text-[#5e4e63]">
               <li>
-                <Link href="/initiatives" className="underline underline-offset-4 hover:text-navy">
+                <Link href="/initiatives" className="underline underline-offset-4 hover:text-legacy">
                   {initiativesPage.title}
                 </Link>
                 <span aria-hidden="true"> /</span>
               </li>
               <li>
-                <Link href={parent} className="underline underline-offset-4 hover:text-navy">
+                <Link href={parent} className="underline underline-offset-4 hover:text-legacy">
                   {p.initiative.name}
                 </Link>
               </li>

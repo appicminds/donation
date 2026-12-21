@@ -206,3 +206,16 @@ html[data-theme="dark"] {
     margin: 0;
   }
 }
+
+/* Comfort Kwaw mark in place of Payload's logo and icon. */
+.ckmf-icon {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.ckmf-logo {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}

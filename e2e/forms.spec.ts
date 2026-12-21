@@ -52,7 +52,7 @@ async function testImage(): Promise<Buffer> {
 }
 
 test("memory form validates, then stores a pending, private submission", async ({ page }) => {
-  await page.goto("/memories");
+  await page.goto("/tributes");
   const form = page.getByRole("form", { name: "Share Your Memory" });
   await expect(form.getByRole("button", { name: "Submit Memory" })).toBeEnabled();
   await humanPause(page);
@@ -64,27 +64,29 @@ test("memory form validates, then stores a pending, private submission", async (
   await expect(form.getByText("Please share your message.")).toBeVisible();
 
   await form.getByLabel("Your name").fill(`${MARK} Ama`);
+  await form.getByLabel("Country").fill("Ghana");
+  await expect(form.getByLabel("Remain anonymous publicly.")).toBeChecked();
   await message.fill(`${MARK} She always had time for everyone.`);
   await form.getByLabel("I give permission for my message to appear publicly after family review.").check();
   await form.getByRole("button", { name: "Submit Memory" }).click();
   await expect(page.getByRole("main").getByRole("status")).toContainText("will appear after review, if approved", SLOW);
 
   const { rows } = await db.query(
-    `select status, public_consent, show_name, ip_hash from memories where message like $1`,
+    `select status, public_consent, show_name, country, ip_hash from memories where message like $1`,
     [`${MARK}%`],
   );
   expect(rows).toHaveLength(1);
-  expect(rows[0]).toMatchObject({ status: "pending", public_consent: true, show_name: false });
+  expect(rows[0]).toMatchObject({ status: "pending", public_consent: true, show_name: false, country: "Ghana" });
   expect(rows[0].ip_hash).toMatch(/^[0-9a-f]{32}$/);
 
-  await page.goto("/memories");
+  await page.goto("/tributes");
   await expect(page.getByText("She always had time for everyone.")).toHaveCount(0);
 });
 
 test("memory with a photograph needs the rights confirmation, then stores a private, cleaned image", async ({
   page,
 }) => {
-  await page.goto("/memories");
+  await page.goto("/tributes");
   const form = page.getByRole("form", { name: "Share Your Memory" });
   await humanPause(page);
   await form.getByLabel("Your name").fill(`${MARK} Kofi`);
@@ -122,7 +124,10 @@ test("memory with a photograph needs the rights confirmation, then stores a priv
 
 test("photo form requires a file and rights, then stores a pending visitor photo", async ({ page }) => {
   await page.goto("/gallery");
-  const form = page.getByRole("form", { name: "Share a Photograph" });
+  await page.getByRole("button", { name: "Share Your Photos" }).click();
+  const form = page
+    .getByRole("dialog", { name: "Share a Photograph" })
+    .getByRole("form", { name: "Share a Photograph" });
   await humanPause(page);
   await form.getByRole("button", { name: "Share a Photograph" }).click();
   await expect(form.getByText("Please choose a photograph to share.")).toBeVisible();
@@ -154,7 +159,10 @@ test("photo form requires a file and rights, then stores a pending visitor photo
 
 test("photo form rejects files that are not images", async ({ page }) => {
   await page.goto("/gallery");
-  const form = page.getByRole("form", { name: "Share a Photograph" });
+  await page.getByRole("button", { name: "Share Your Photos" }).click();
+  const form = page
+    .getByRole("dialog", { name: "Share a Photograph" })
+    .getByRole("form", { name: "Share a Photograph" });
   await humanPause(page);
   await form
     .getByLabel(/^Photograph/)
@@ -174,13 +182,13 @@ test("contact form validates and stores the message", async ({ page }) => {
   await expect(form.getByText("Please choose a topic.")).toBeVisible();
 
   await form.getByLabel("Email address").fill("visitor@example.test");
-  await form.getByLabel("Topic").selectOption("payment");
+  await form.getByLabel("Topic").selectOption("international");
   await form.getByLabel("Your message").fill(`${MARK} Question about a payment.`);
   await form.getByRole("button", { name: "Send Message" }).click();
   await expect(page.getByRole("main").getByRole("status")).toContainText("We will respond as soon as we can.", SLOW);
 
   const { rows } = await db.query(`select topic, status from contact_messages where message like $1`, [`${MARK}%`]);
-  expect(rows).toEqual([{ topic: "payment", status: "new" }]);
+  expect(rows).toEqual([{ topic: "international", status: "new" }]);
 });
 
 test("bots filling the honeypot see success but nothing is stored", async ({ page }) => {

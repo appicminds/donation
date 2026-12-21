@@ -5,26 +5,43 @@
  * Exposed to Tailwind as bg-plum, text-gold, etc.
  */
 @theme {
-  --color-plum: #260b35; /* Deep plum: hero, footer, dark panels */
-  --color-royal: #421052; /* Royal purple: gradient midpoint, cards, nav accents */
-  --color-violet: #70228a; /* Violet: secondary gradient, interactive accents */
-  --color-lilac: #dfa6e9; /* Soft lilac: fine highlights, glow */
-  --color-gold: #d8b45a; /* Champagne gold: rules, emphasis, CTA details */
-  --color-gold-strong: #e6c574;
-  --color-ivory: #fbf7f2; /* Warm ivory: light content sections */
-  --color-ink: #32133d; /* Ink plum: text on light backgrounds */
+  /* Royal blue and champagne gold, from the Figma redesign (Dec 2026). */
+  --color-royal: #3437cc; /* Brand blue: hero, header, panels */
+  --color-royal-deep: #2526a6; /* Lower edge of blue bands, footer */
+  --color-violet: #383bff; /* Accent blue: italic headline words, selected states */
+  --color-plum: #24082c; /* Dark text on gold buttons */
+  --color-lilac: #dfa6e9; /* Florals, fine highlights */
+  --color-gold: #d4aa58; /* Champagne gold: rules, emphasis, CTA details */
+  --color-gold-strong: #e8c67a;
+  --color-gold-light: #f3d89c; /* Small gold text on blue (AA) */
+  --color-gold-deep: #8a6420; /* Small gold text on light (AA) */
+  --color-ivory: #f3f8ff; /* Pale blue-white: light content sections */
+  --color-ink: #24082c; /* Text on light backgrounds */
 
-  /* "Her Legacy in Action" (Figma: Charitable Impact) */
-  --color-navy: #252580; /* Impact band, badges, italic heading */
+  /* Exact values from the Figma home page (node 18:149). */
+  --color-cream: #faf6ef; /* Text and outlines on blue */
+  --color-body: #4e3e55; /* Body text on white */
+  --color-mauve: #5e4e63; /* Form labels, muted serif */
+  --color-mist: #e3d5e8; /* Body text on blue */
+  --color-aubergine: #3b0f48; /* Outline buttons on white */
+  --color-navy: #142760; /* Serif lead text on white */
+  --color-hairline: #f0f0f0; /* Card, input and pill borders */
+  --color-label: #8f6a2c; /* Eyebrows on white. Figma #cca25a darkened to pass WCAG AA (4.6:1). */
+  --color-label-blue: #d7ad5a; /* Eyebrow and accents on the hero */
+  --color-label-honor: #e2c277; /* Gold text on the gift panel and footer */
+
+  --font-display: var(--font-serif), "Instrument Serif", Georgia, serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+
+  /* "Her Legacy in Action" (Figma: Charitable Impact, node 52:1421) */
+  --color-legacy: #252580; /* Impact band, badges, italic heading */
   --color-sand: #d4b478; /* Figures, eyebrow, primary pill */
   --color-ink-deep: #24082c; /* Impact headings and pill text */
-
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-editorial: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
-  --font-ui: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: var(--font-serif), "Instrument Serif", Georgia, serif;
+  --font-ui: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
   --container-site: 80rem; /* ≈1280px max content width (§6.5) */
+  --container-figma: 87.5rem; /* 1400px frame container from the Figma home page */
 
   --animate-fade-up: fade-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
@@ -59,8 +76,8 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 600;
-    line-height: 1.1;
+    font-weight: 400;
+    line-height: 1.05;
     text-wrap: balance;
   }
 
@@ -90,17 +107,99 @@
   }
 }
 
+/*
+ * Header height, so a band under the header can continue the header's glow
+ * (Figma draws both on one background).
+ */
+:root {
+  --header-h: 81px;
+}
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 136px;
+  }
+}
+
+/* Figma radial glow: 664.57 × 1069 px ellipse at the top centre of the hero frame. */
+@utility bg-glow {
+  background-color: #2c2eb8;
+  background-image: radial-gradient(
+    664.57px var(--glow-h, 1069px) at 50% var(--glow-y, 0px),
+    #5154f5 0%,
+    #3e41d7 50%,
+    #2c2eb8 100%
+  );
+}
+
+/* Figma footer glow: 664.57 × 924.99 px, slightly deeper stops. */
+@utility bg-glow-footer {
+  background-color: #2426ac;
+  background-image: radial-gradient(664.57px 924.99px at 50% var(--glow-y, 0px), #5154f5 0%, #3b3dd1 50%, #2426ac 100%);
+}
+
+/* Inner-page bands continue the header's glow. */
 @utility bg-hero {
-  background:
-    radial-gradient(60% 70% at 72% 40%, rgb(112 34 138 / 0.55), transparent 70%),
-    radial-gradient(40% 50% at 10% 90%, rgb(66 16 82 / 0.8), transparent 70%),
-    linear-gradient(160deg, var(--color-plum) 0%, var(--color-royal) 55%, var(--color-plum) 100%);
+  background-color: #2c2eb8;
+  background-image: radial-gradient(
+    664.57px 1069px at 50% calc(var(--header-h) * -1),
+    #5154f5 0%,
+    #3e41d7 50%,
+    #2c2eb8 100%
+  );
+}
+
+/*
+ * Figma's light-ray photograph laid over the blue glow at 6% with screen
+ * blending. Children that should sit above it need `relative`.
+ */
+@utility rays {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: url("/images/figma/light-rays.png") no-repeat;
+    background-position: var(--rays-pos, center top);
+    background-size: var(--rays-size, cover);
+    opacity: 0.06;
+    mix-blend-mode: screen;
+  }
+}
+
+/* Gold gradients from the Figma file. */
+@utility bg-gold-button {
+  background-image: linear-gradient(-77deg, #e6c27a -0.93%, #b8893f 117.96%);
+}
+
+@utility text-gold-gradient {
+  background-image: linear-gradient(-77.55deg, #fff4d6 -20.85%, #e6c27a 49.73%, #b8893f 120.32%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility text-gold-deep-gradient {
+  background-image: linear-gradient(-73.6deg, #e6c27a -0.93%, #b8893f 117.96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Figma eyebrow: Figtree SemiBold 13px, 3.12px tracking. */
+@utility eyebrow-figma {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
 }
 
 @utility eyebrow {
   font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.32em;
   text-transform: uppercase;
 }

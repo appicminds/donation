@@ -9,6 +9,7 @@ import { z } from "zod";
 export const LIMITS = {
   name: 120,
   relationship: 120,
+  country: 80,
   email: 254,
   memory: 2000,
   caption: 300,
@@ -40,18 +41,29 @@ const optionalEmail = z
   .transform((v) => (v ? v : undefined))
   .pipe(email.optional());
 
-export const memorySchema = z.object({
-  name: optionalText(LIMITS.name),
-  relationship: optionalText(LIMITS.relationship),
-  email: optionalEmail,
-  message: z
-    .string()
-    .trim()
-    .min(1, "Please share your message.")
-    .max(LIMITS.memory, `Please keep your message under ${LIMITS.memory} characters.`),
-  publicConsent: checkbox,
-  showName: checkbox,
-});
+export const memorySchema = z
+  .object({
+    name: optionalText(LIMITS.name),
+    relationship: optionalText(LIMITS.relationship),
+    country: optionalText(LIMITS.country),
+    email: optionalEmail,
+    message: z
+      .string()
+      .trim()
+      .min(1, "Please share your message.")
+      .max(LIMITS.memory, `Please keep your message under ${LIMITS.memory} characters.`),
+    publicConsent: checkbox,
+    /**
+     * "Remain anonymous publicly" (client notes §9). The box starts ticked, and a
+     * hidden "off" input is sent only when the visitor unticks it, so anything
+     * else (missing, tampered) keeps them anonymous.
+     */
+    anonymous: z
+      .string()
+      .optional()
+      .transform((v) => v !== "off"),
+  })
+  .transform(({ anonymous, ...rest }) => ({ ...rest, showName: !anonymous }));
 
 export const photoSchema = z.object({
   name: optionalText(LIMITS.name),
@@ -61,7 +73,19 @@ export const photoSchema = z.object({
   publicConsent: checkbox,
 });
 
-export const CONTACT_TOPICS = ["memorial", "payment", "general"] as const;
+/** Topics offered on the contact form (client notes §15). */
+export const CONTACT_TOPICS = ["contributions", "international", "tributes", "initiatives", "general"] as const;
+
+/** Labels for every stored topic, including the retired "memorial" and "payment". */
+export const TOPIC_LABELS: Record<string, string> = {
+  contributions: "Memorial fund contributions",
+  international: "International payment arrangements",
+  tributes: "Tributes and memories",
+  initiatives: "Memorial initiatives",
+  general: "General inquiries",
+  memorial: "Memorial message",
+  payment: "Payment assistance",
+};
 
 export const contactSchema = z.object({
   name: optionalText(LIMITS.name),

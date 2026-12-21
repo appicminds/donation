@@ -5,12 +5,16 @@ const routes = [
   "/",
   "/legacy",
   "/honor",
-  "/memories",
+  "/her-life",
+  "/tributes",
   "/gallery",
+  "/memorial-fund",
   "/contact",
   "/privacy",
   "/terms",
-  "/payment-information",
+  "/contribution-policy",
+  "/other-ways-to-give",
+  "/faq",
   "/accessibility",
 ];
 
@@ -34,14 +38,14 @@ test.describe("homepage sections", () => {
     const headings = await page.locator("main h1, main h2").allTextContents();
     expect(headings).toEqual([
       "Forever Comfort",
-      "A Life of Grace, Love and Kindness",
-      "A Legacy That Continues to Inspire",
-      "Honor Her Memory",
-      "Memories & Messages",
-      "Photo Gallery",
-      "Forever Comfort. Forever Loved.",
+      "A Life of Love. A Legacy That Lives On.",
+      "The Legacy She Left Behind",
+      "Honor Her Legacy",
+      "Memories That Live Forever",
+      "A Life Remembered Through Moments",
+      "Forever Loved. Forever Remembered.",
     ]);
-    await expect(page.getByText("Turning Love Into Hope")).toHaveCount(0);
+    await expect(page.getByText("How Contributions Support Her Legacy")).toHaveCount(0);
   });
 
   test("shows empty states rather than invented testimonials", async ({ page }) => {
@@ -49,15 +53,24 @@ test.describe("homepage sections", () => {
     await expect(page.getByText("Messages of love and remembrance will appear here.")).toBeVisible();
   });
 
+  test("Leave a message carries the name and message to the Tributes page", async ({ page }) => {
+    await page.goto("/");
+    const form = page.getByRole("form", { name: "Leave a message" });
+    await form.getByLabel("Your name").fill("Ama");
+    await form.getByLabel("Your memory or message").fill("She always made time for us.");
+    await form.getByRole("button", { name: "Share Your Memory" }).click();
+    await expect(page).toHaveURL(/\/tributes\?name=Ama&message=She\+always\+made\+time\+for\+us\.#share$/);
+  });
+
   test("honor picker carries currency and amount to the Honor page", async ({ page }) => {
     await page.goto("/");
-    const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Memory" }) });
+    const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Legacy" }) });
     await section.getByText("GBP (£)").click();
     await section.getByText("£250").click();
-    await section.getByRole("link", { name: "Honor Comfort Kwaw" }).click();
+    await section.getByRole("link", { name: "Honor Her Legacy" }).click();
     await expect(page).toHaveURL(/\/honor\?currency=GBP&amount=250$/);
     await expect(page.getByRole("radio", { name: "£250", exact: true })).toBeChecked();
-    await expect(page.getByText("GBP · One-time gift")).toBeVisible();
+    await expect(page.getByText("GBP · One-time contribution")).toBeVisible();
   });
 });
 
@@ -68,7 +81,7 @@ test.describe("Honor page", () => {
     await page.getByText("GBP (£)").click();
     await expect(page.getByRole("radio", { name: "£50", exact: true })).toBeChecked();
     await expect(page.getByLabel("Enter your amount (GBP)")).toBeVisible();
-    await expect(page.getByText("GBP · One-time gift")).toBeVisible();
+    await expect(page.getByText("GBP · One-time contribution")).toBeVisible();
   });
 
   test("rejects invalid custom amounts with an accessible error", async ({ page }) => {
@@ -98,6 +111,44 @@ test.describe("Honor page", () => {
     } else {
       await expect(page.getByRole("button", { name: "Continue to Secure Payment" })).toBeEnabled();
     }
+  });
+});
+
+test.describe("gallery page", () => {
+  test("puts the share strip first, then family photos, then photos from loved ones", async ({ page }) => {
+    await page.goto("/gallery");
+    const headings = await page.locator("main h2").allTextContents();
+    expect(headings.filter((h) => h !== "Share a Photograph")).toEqual([
+      "Have a photograph of Comfort?",
+      "Family Photographs",
+      "Memories From Loved Ones",
+    ]);
+    await expect(
+      page
+        .getByRole("region", { name: "Family Photographs" })
+        .getByRole("button", { name: /Portrait of Comfort Kwaw/ }),
+    ).toBeVisible();
+    // No form on the page itself: it lives in the pop-up.
+    await expect(page.getByRole("form", { name: "Share a Photograph" })).toBeHidden();
+  });
+
+  test("the share button opens the photo form in a pop-up, Escape closes it", async ({ page }) => {
+    await page.goto("/gallery");
+    const open = page.getByRole("button", { name: "Share Your Photos" });
+    test.skip(!(await open.isVisible()), "photo sharing is switched off");
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "Share a Photograph" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("form", { name: "Share a Photograph" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+
+    await page.goto("/gallery#share");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/gallery$/);
   });
 });
 

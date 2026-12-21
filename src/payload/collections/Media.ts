@@ -130,7 +130,11 @@ export const Media: CollectionConfig = {
       name: "showInGallery",
       type: "checkbox",
       defaultValue: false,
-      admin: { position: "sidebar", description: "Show on the public gallery once approved." },
+      admin: {
+        position: "sidebar",
+        description:
+          "Show on the public gallery once approved. Ticked automatically when a visitor's gallery photo is approved; untick to hide it.",
+      },
     },
     {
       name: "sortOrder",
@@ -155,13 +159,24 @@ export const Media: CollectionConfig = {
       },
     ],
     beforeChange: [
-      ({ data, originalDoc, req }) => {
+      async ({ data, originalDoc, req }) => {
         const merged = { ...originalDoc, ...data };
         const error = checkMediaApproval(merged);
         if (error) throw new APIError(error, 400);
         if (data.approvalStatus && data.approvalStatus !== originalDoc?.approvalStatus) {
           data.reviewedBy = req.user?.id;
           data.reviewedAt = new Date().toISOString();
+          // A visitor's photo shared through the gallery form goes into the gallery
+          // as soon as it is approved. A photo attached to a memory stays with that memory.
+          if (data.approvalStatus === "approved" && merged.origin === "visitor" && originalDoc?.id) {
+            const { totalDocs } = await req.payload.count({
+              collection: "memories",
+              overrideAccess: true,
+              req,
+              where: { photo: { equals: originalDoc.id } },
+            });
+            if (totalDocs === 0) data.showInGallery = true;
+          }
         }
         return data;
       },
