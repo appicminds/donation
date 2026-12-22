@@ -4,6 +4,7 @@ import { draftMode } from "next/headers";
 import { home as homeFallback, impactStats as statsFallback, legacyPage as legacyFallback } from "@/content/copy";
 import { flags as flagFallback } from "@/content/flags";
 import { galleryPhotos as galleryFallback, type GalleryPhoto } from "@/content/gallery";
+import { sampleMemories, SHOW_SAMPLE_MEMORIES } from "@/content/sampleMemories";
 import { site } from "@/content/site";
 import { localFileSrc } from "@/lib/files";
 import { CUSTOM_AMOUNT_LIMITS } from "@/lib/honor";
@@ -180,7 +181,7 @@ function publicPhoto(photo: unknown): PublicMemory["photo"] {
 export async function getApprovedMemories(limit = 24): Promise<PublicMemory[]> {
   "use cache";
   cacheTag(CMS_TAG);
-  return withFallback<PublicMemory[]>([], async () => {
+  const approved = await withFallback<PublicMemory[]>([], async () => {
     const payload = await payloadClient();
     const { docs } = await payload.find({
       collection: "memories",
@@ -199,6 +200,8 @@ export async function getApprovedMemories(limit = 24): Promise<PublicMemory[]> {
       photo: publicPhoto(m.photo),
     }));
   });
+  // Placeholder tributes for previewing the design; switched off before launch.
+  return SHOW_SAMPLE_MEMORIES ? [...approved, ...sampleMemories].slice(0, limit) : approved;
 }
 
 export type GallerySections = {

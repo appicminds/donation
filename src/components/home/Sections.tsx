@@ -447,7 +447,8 @@ export function MemoriesSection({ c, memories }: { c: HomeCopy["memories"]; memo
 
       {memories.length > 0 && (
         <div className={cn(container, "pt-14")}>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Top-aligned: each card keeps its own height, with or without a photo. */}
+          <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {memories.slice(0, 4).map((m) => (
               <li key={m.id}>
                 <MemoryCard memory={m} />
@@ -471,7 +472,7 @@ export function MemoriesSection({ c, memories }: { c: HomeCopy["memories"]; memo
 /** One approved message. Name and connection only if the visitor opted in. */
 export function MemoryCard({ memory }: { memory: PublicMemory }) {
   return (
-    <figure className="h-full rounded-2xl bg-white p-6 shadow-sm ring-1 ring-ink/5">
+    <figure className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-ink/5">
       {memory.photo && (
         <Image
           src={memory.photo.src}

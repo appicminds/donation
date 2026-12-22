@@ -23,9 +23,10 @@ export default async function TributesPage() {
       </PageHero>
       <div className="mx-auto max-w-site px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         {approved.length > 0 && (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          // Masonry columns: each card keeps its own height, with or without a photo.
+          <ul className="gap-5 sm:columns-2 lg:columns-3">
             {approved.map((m) => (
-              <li key={m.id}>
+              <li key={m.id} className="mb-5 break-inside-avoid">
                 <MemoryCard memory={m} />
               </li>
             ))}
