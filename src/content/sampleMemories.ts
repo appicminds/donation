@@ -3,11 +3,19 @@ import { galleryPhotos } from "./gallery";
 
 /**
  * PLACEHOLDER TRIBUTES, for previewing the design only. They are not real
- * messages and must be removed before launch: set this to `false` (or delete
- * this file and its one use in `getApprovedMemories`). Real tributes, approved
- * in the admin, are always listed first.
+ * messages. PLAN.md rules out invented testimonials on the live site, so they
+ * never show by default in production:
+ *  - on Vercel preview deployments they show automatically;
+ *  - anywhere else, only when SHOW_SAMPLE_MEMORIES=1 is set (for example on a
+ *    test site); SHOW_SAMPLE_MEMORIES=0 hides them on previews too.
+ * Real tributes, approved in the admin, are always listed first.
+ * Delete this file and its one use in `getApprovedMemories` once real tributes are in.
  */
-export const SHOW_SAMPLE_MEMORIES = true;
+export function showSampleMemories(env: Record<string, string | undefined> = process.env): boolean {
+  if (env.SHOW_SAMPLE_MEMORIES === "1") return true;
+  if (env.SHOW_SAMPLE_MEMORIES === "0") return false;
+  return env.VERCEL_ENV === "preview";
+}
 
 const photo = (id: string) => {
   const p = galleryPhotos.find((g) => g.id === id);
