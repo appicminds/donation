@@ -30,7 +30,7 @@ export type NavItem = { label: string; href: string };
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Her Life & Story", href: "/her-life" },
-  { label: "Her Legacy", href: "/legacy" },
+  { label: "Her Legacy", href: "/honor" }, // Client: the menu opens the Honor Her Legacy page (Figma 94:3487).
   { label: "The Memorial Fund", href: "/memorial-fund" },
   { label: "Tributes & Memories", href: "/tributes" },
   { label: "Memorial Gallery", href: "/gallery" },
@@ -42,7 +42,7 @@ export const footerNav: NavItem[][] = [
   [
     { label: "Home", href: "/" },
     { label: "Her Story", href: "/her-life" },
-    { label: "Her Legacy", href: "/legacy" },
+    { label: "Her Legacy", href: "/honor" }, // Client: the menu opens the Honor Her Legacy page (Figma 94:3487).
     { label: "Memorial Fund", href: "/memorial-fund" },
   ],
   [

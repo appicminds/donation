@@ -33,6 +33,8 @@ test.describe("site shell", () => {
       "Contact Us",
       ...(isMobile ? ["Contributor sign-in", "Honor Her Legacy"] : []),
     ]);
+    // The client wants the "Her Legacy" menu item to open the Honor Her Legacy page.
+    await expect(nav.getByRole("link", { name: "Her Legacy", exact: true })).toHaveAttribute("href", "/honor");
     if (!isMobile)
       await expect(banner.getByRole("link", { name: "Honor Her Legacy" })).toHaveAttribute("href", "/honor");
   });
