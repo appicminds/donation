@@ -32,7 +32,7 @@ export default async function HomePage() {
     getHomeCopy(),
     getLegacyCopy(),
     getSiteSettings(),
-    getApprovedMemories(4),
+    getApprovedMemories(2),
     getGalleryPhotos(),
     getImpactView(3),
   ]);

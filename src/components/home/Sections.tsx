@@ -440,29 +440,29 @@ export function MemoriesSection({ c, memories }: { c: HomeCopy["memories"]; memo
               {text}
             </p>
           ))}
+
+          {/* Recent tributes fill the space beside the form. */}
+          {memories.length > 0 && (
+            <div className="relative z-10 w-full pt-4">
+              <ul className="grid items-start gap-4 sm:grid-cols-2">
+                {memories.slice(0, 2).map((m) => (
+                  <li key={m.id}>
+                    <MemoryCard memory={m} />
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/tributes"
+                className="mt-4 inline-flex min-h-11 items-center font-semibold text-royal underline-offset-4 hover:underline"
+              >
+                Read all memories
+              </Link>
+            </div>
+          )}
         </div>
 
         <HomeMemoryStarter ctaLabel={c.cta.label} action={c.cta.href} note={memoriesPage.review} />
       </div>
-
-      {memories.length > 0 && (
-        <div className={cn(container, "pt-14")}>
-          {/* Top-aligned: each card keeps its own height, with or without a photo. */}
-          <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {memories.slice(0, 4).map((m) => (
-              <li key={m.id}>
-                <MemoryCard memory={m} />
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/tributes"
-            className="mt-6 inline-flex min-h-11 items-center font-semibold text-royal underline-offset-4 hover:underline"
-          >
-            Read all memories
-          </Link>
-        </div>
-      )}
 
       <Sprig className="top-[827.64px] left-[-32px] hidden sm:block" />
     </section>
@@ -480,6 +480,9 @@ export function MemoryCard({ memory }: { memory: PublicMemory }) {
           width={memory.photo.width}
           height={memory.photo.height}
           sizes="(min-width: 1024px) 24rem, 90vw"
+          // Built-in photos (the sample tributes) are already web-sized: serve them as they are,
+          // so they never depend on the image optimiser. Uploaded photos are still optimised.
+          unoptimized={memory.photo.src.startsWith("/images/")}
           className="mb-4 aspect-[4/3] w-full rounded-xl object-cover"
         />
       )}
