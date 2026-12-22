@@ -59,7 +59,7 @@ export const home = {
     title: "A Life Remembered Through Moments", // client notes §10
     body: "Every photograph tells a story. Every memory holds a part of her life.",
     empty: "Photographs and memories will be added with the family’s permission.",
-    cta: { label: "Visit the Memorial Gallery", href: "/gallery" },
+    cta: { label: "Explore the Memorial Gallery", href: "/gallery" },
   },
   finalCta: {
     title: "Forever Loved. Forever Remembered.", // client notes §16
@@ -71,8 +71,9 @@ export const home = {
 export const heroCopy = {
   eyebrow: "In Loving Memory of Comfort Kwaw",
   lead: "An Eternal Legacy",
-  body: "Some lives leave an impression. Others leave a legacy that continues through generations.",
-  quote: ["Remember Her.", "Celebrate Her.", "Continue Her Legacy."],
+  // Figma home page (node 18:202, 18:216). The motto moved to the closing call to action.
+  body: "Her love remains in our hearts. Her kindness lives in our memories. Her legacy continues through generations.",
+  quote: ["Forever Comfort.", "Forever loved.", "Forever remembered."],
 } as const;
 
 /** Her Values & Legacy (client notes §3). */

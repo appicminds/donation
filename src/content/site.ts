@@ -37,19 +37,26 @@ export const mainNav: NavItem[] = [
   { label: "Contact Us", href: "/contact" },
 ];
 
-/** Footer links (client notes §16). */
-export const footerNav: NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Her Story", href: "/her-life" },
-  { label: "Her Legacy", href: "/legacy" },
-  { label: "Memorial Fund", href: "/memorial-fund" },
-  { label: "Tributes", href: "/tributes" },
-  { label: "Gallery", href: "/gallery" },
-  { label: "Contribute", href: "/honor" },
-  { label: "Contact", href: "/contact" },
+/** Footer links (client notes §16), in the two Figma "Quick links" columns (nodes 18:434, 18:444). */
+export const footerNav: NavItem[][] = [
+  [
+    { label: "Home", href: "/" },
+    { label: "Her Story", href: "/her-life" },
+    { label: "Her Legacy", href: "/legacy" },
+    { label: "Memorial Fund", href: "/memorial-fund" },
+  ],
+  [
+    { label: "Tributes", href: "/tributes" },
+    { label: "Gallery", href: "/gallery" },
+    { label: "Contribute", href: "/honor" },
+    { label: "Contact", href: "/contact" },
+  ],
 ];
 
-/** Footer legal links (client notes §16). */
+/** Shown in the first footer column only while the "Her Legacy in Action" section is switched on. */
+export const impactFooterLink: NavItem = { label: "Her Legacy in Action", href: "/initiatives" };
+
+/** Footer "Legal" column (client notes §16; Figma node 93:3141). */
 export const legalNav: NavItem[] = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Use", href: "/terms" },

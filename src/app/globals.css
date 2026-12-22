@@ -33,6 +33,21 @@
   --color-label-blue: #d4b478; /* Eyebrow and accents on the hero */
   --color-label-honor: #d4b478; /* Gold text on the gift panel and footer */
 
+  /* Revised Figma home page (node 18:149, December 2026). */
+  --color-heading: #16164f; /* Serif headings on light bands */
+  --color-accent: #4040a8; /* Italic accent words on light bands */
+  --color-soft: #44446a; /* Body text on light bands */
+  --color-soft-muted: #535378; /* Secondary body text, form labels */
+  --color-bronze: #84662a; /* Italic serif leads on light bands (5.4:1 on white) */
+  --color-gold-pale: #dcc08a; /* Eyebrows, numbers and accents on indigo */
+  --color-haze: #dcdef5; /* Body text on indigo */
+  --color-periwinkle: #c9ccf0; /* Muted text on indigo */
+  --color-frost: #e6edfb; /* Tributes band */
+  --color-field: #f5f9ff; /* Form fields */
+  --color-field-line: #e9ecee; /* Form field borders */
+  --color-card-line: #dce3f1; /* Letter card border */
+  --color-divider: #5d5f9c; /* Value grid rules on indigo */
+
   --font-display: var(--font-serif), "Instrument Serif", Georgia, serif;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 

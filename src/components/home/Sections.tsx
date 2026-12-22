@@ -4,11 +4,12 @@ import type { ReactNode } from "react";
 import { HomeHonorPicker } from "@/components/honor/HomeHonorPicker";
 import { splitTitle } from "@/components/ui/AccentTitle";
 import { ButtonLink } from "@/components/ui/Button";
+import { galleryPage, herLifePage, honorPage, legacyValues, memorialFundPage, memoriesPage } from "@/content/copy";
 import type { GalleryPhoto } from "@/content/gallery";
 import { portrait, site } from "@/content/site";
 import type { AmountLimits } from "@/lib/honor";
 import { cn } from "@/lib/cn";
-import type { HomeCopy, PublicMemory } from "@/lib/cms";
+import type { HomeCopy, LegacyCopy, PublicMemory } from "@/lib/cms";
 import type { Currency } from "@/lib/money";
 import { HomeMemoryStarter } from "./HomeMemoryStarter";
 
@@ -16,21 +17,37 @@ import { HomeMemoryStarter } from "./HomeMemoryStarter";
 const container = "relative mx-auto max-w-figma px-4 sm:px-6 lg:px-10";
 
 /** Figma section heading: Instrument Serif 76/76. */
-const h2Class = "font-display text-[clamp(3rem,5.28vw,4.75rem)] leading-none text-ink";
+const h2Class = "font-display text-[clamp(3rem,5.28vw,4.75rem)] leading-none text-heading";
+
+/** Figma italic serif lead under a heading (26–30px, bronze on light bands). */
+const leadClass = "font-display text-[clamp(1.5rem,2vw,1.75rem)] leading-[1.3] text-bronze italic";
 
 type Photo = Pick<GalleryPhoto, "src" | "width" | "height" | "alt">;
 
-function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("eyebrow-figma text-label", className)}>{children}</p>;
+/** Gold eyebrow; "bronze" where the band is too pale for the usual gold to pass 4.5:1. */
+function Eyebrow({ children, tone = "gold" }: { children: ReactNode; tone?: "gold" | "bronze" }) {
+  return <p className={cn("eyebrow-figma", tone === "bronze" ? "text-bronze" : "text-label")}>{children}</p>;
 }
 
 /** Headline whose last part is the italic accent, split as the design does. */
-function Accent({ text, split, className = "text-violet" }: { text: string; split: number; className?: string }) {
+function Accent({
+  text,
+  split,
+  className = "text-accent",
+  breakLine = false,
+}: {
+  text: string;
+  split: Parameters<typeof splitTitle>[1];
+  className?: string;
+  /** Put the accent on its own line from the small breakpoint up. */
+  breakLine?: boolean;
+}) {
   const [lead, accent] = splitTitle(text, split);
   if (!accent) return <>{lead}</>;
   return (
     <>
-      {lead} <em className={cn("italic", className)}>{accent}</em>
+      {lead} {breakLine && <br className="hidden sm:block" />}
+      <em className={cn("italic", className)}>{accent}</em>
     </>
   );
 }
@@ -64,11 +81,13 @@ function Sprig({ className }: { className: string }) {
   );
 }
 
-/** Section 2: Remembering Comfort (PRD §7.2), Figma node 18:239. */
-export function RememberingSection({ c, photo }: { c: HomeCopy["remembering"]; photo: Photo }) {
-  const [lead, accent] = splitTitle(c.title, "sentence");
+/** Figma "Her Life & Story" (node 18:239): story excerpt beside the garden photograph. */
+export function HerLifeSection({ c, photo }: { c: HomeCopy["remembering"]; photo: Photo }) {
+  const p = herLifePage;
+  // The design quotes the first two paragraphs of her story and its closing line.
+  const excerpt = [p.story[0], p.story[1], p.story[5]];
   return (
-    <section aria-labelledby="remembering-title" className="relative overflow-hidden bg-white py-[100px]">
+    <section aria-labelledby="her-life-title" className="relative overflow-hidden bg-ivory py-[100px]">
       {/* Faint dove, mirrored, 404 × 407 at 12% opacity. */}
       <div
         aria-hidden="true"
@@ -76,23 +95,23 @@ export function RememberingSection({ c, photo }: { c: HomeCopy["remembering"]; p
       >
         <DoveImage sizes="585px" />
       </div>
-      <Sprig className="top-[616.73px] left-[-17px] hidden sm:block" />
+      <Sprig className="top-[653.73px] left-[-27px] hidden sm:block" />
 
       <div className={cn(container, "flex flex-col items-center gap-14 lg:flex-row lg:gap-[88px]")}>
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-7">
-          <Eyebrow>{c.eyebrow}</Eyebrow>
-          <h2 id="remembering-title" className={h2Class}>
-            {lead}
-            {accent && (
-              <>
-                {" "}
-                <br />
-                <em className="text-violet italic">{accent}</em>
-              </>
-            )}
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-6">
+          <Eyebrow>{p.eyebrow}</Eyebrow>
+          <h2 id="her-life-title" className={h2Class}>
+            <Accent text={p.title} split={2} breakLine />
           </h2>
-          <p className="max-w-[560px] text-[19px] leading-[32.3px] text-body">{c.body}</p>
-          <ButtonLink href={c.cta.href} variant="outline-dark" arrow>
+          <p className="font-display text-[clamp(1.625rem,2.08vw,1.875rem)] leading-[1.17] tracking-[0.03em] text-soft italic">
+            {p.subtitle}
+          </p>
+          {excerpt.map((text) => (
+            <p key={text} className="max-w-[658px] text-[18px] leading-[26px] text-soft">
+              {text}
+            </p>
+          ))}
+          <ButtonLink href={c.cta.href} arrow>
             {c.cta.label}
           </ButtonLink>
         </div>
@@ -108,7 +127,7 @@ export function RememberingSection({ c, photo }: { c: HomeCopy["remembering"]; p
           />
           <figcaption
             aria-hidden="true"
-            className="absolute top-[73.39%] left-[-16px] rounded-[10px] bg-violet px-6 py-3.5 font-display text-[28px] leading-[1.3] whitespace-nowrap text-gold italic sm:left-[-65px] sm:text-[32px]"
+            className="absolute top-[75.12%] left-[-16px] rounded-[10px] bg-royal px-6 py-3.5 font-display text-[28px] leading-[1.3] whitespace-nowrap text-gold italic sm:left-[-85px] sm:text-[32px]"
           >
             Forever loved
           </figcaption>
@@ -118,17 +137,73 @@ export function RememberingSection({ c, photo }: { c: HomeCopy["remembering"]; p
   );
 }
 
-/** Section 3: Her Eternal Legacy (PRD §7.3), Figma node 18:257. */
-export function LegacySection({ c }: { c: HomeCopy["legacy"] }) {
-  const [titleLead, titleRest] = splitTitle(c.title, 3);
+/** Vertical rule between value cells: fades in and out, as in the design. */
+function ValueRule() {
+  return (
+    <span
+      aria-hidden="true"
+      className="hidden w-px self-stretch bg-gradient-to-b from-divider/0 via-divider via-48% to-divider/0 lg:block"
+    />
+  );
+}
+
+/** Figma "Her Values & Legacy" (node 89:2455): six values on indigo. */
+export function LegacyValuesSection({ c }: { c: LegacyCopy }) {
+  const rows = [legacyValues.slice(0, 3), legacyValues.slice(3)];
   return (
     <section
-      aria-labelledby="legacy-title"
-      className="relative overflow-hidden bg-glow rays py-[100px] text-cream [--glow-h:828.53px] [--rays-pos:71.6%_0] [--rays-size:112.92%_111.38%]"
+      aria-labelledby="legacy-values-title"
+      className="relative overflow-hidden bg-glow py-[100px] text-cream before:opacity-[0.04] rays"
     >
+      <div className={container}>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:gap-[72px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-6">
+            <p className="eyebrow-figma text-gold-pale">Her Values &amp; Legacy</p>
+            <h2
+              id="legacy-values-title"
+              className="font-display text-[clamp(3.25rem,5.8vw,5.22rem)] leading-none text-white"
+            >
+              <Accent text={c.title} split={2} className="text-gold-pale" breakLine />
+            </h2>
+          </div>
+          <p className="text-[19px] leading-[32.3px] text-haze lg:w-[567.27px] lg:shrink-0">{c.opening}</p>
+        </div>
+
+        <div className="pt-14">
+          {rows.map((row, r) => (
+            <div key={r}>
+              {r > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="hidden h-px bg-gradient-to-r from-divider/0 via-divider via-48% to-divider/0 opacity-70 lg:block"
+                />
+              )}
+              <ol start={r * 3 + 1} className="flex flex-col lg:flex-row">
+                {row.map((v, i) => (
+                  <li key={v.name} className="contents">
+                    {i > 0 && <ValueRule />}
+                    <div className="flex flex-1 flex-col gap-3.5 border-t border-divider/40 px-0 py-8 sm:px-9 lg:min-h-[222.3px] lg:border-t-0 lg:py-10">
+                      <span aria-hidden="true" className="font-display text-[20px] leading-[18px] text-gold-pale">
+                        {String(r * 3 + i + 1).padStart(2, "0")}
+                      </span>
+                      <h3 className="font-display text-[38px] leading-none text-white">{v.name}</h3>
+                      <p className="max-w-[366.66px] text-[16px] leading-[26.4px] text-periwinkle">{v.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+
+        <p className="mx-auto max-w-[900px] pt-12 text-center font-display text-[clamp(1.625rem,2.22vw,2rem)] leading-[1.3] text-gold italic">
+          {c.closing}
+        </p>
+      </div>
+
       <div
         aria-hidden="true"
-        className="absolute right-[-12.43px] bottom-[-14.73px] flex h-[145.388px] w-[120.868px] items-center justify-center"
+        className="absolute right-[7.57px] bottom-[-19.62px] flex h-[145.388px] w-[120.868px] items-center justify-center"
       >
         <Image
           src="/images/figma/star-lily-legacy.svg"
@@ -139,45 +214,54 @@ export function LegacySection({ c }: { c: HomeCopy["legacy"] }) {
           className="max-w-none flex-none rotate-[-12.19deg]"
         />
       </div>
+    </section>
+  );
+}
 
+/** Figma "About the Memorial Fund" (node 92:2667): introduction, then mission, vision and commitment. */
+export function AboutFundSection() {
+  const f = memorialFundPage;
+  const cards = [
+    { title: "Our Mission", text: f.mission },
+    { title: "Our Vision", text: f.vision },
+    { title: "Our Commitment", text: f.commitment },
+  ];
+  return (
+    <section aria-labelledby="about-fund-title" className="bg-ivory py-[100px]">
       <div className={container}>
-        <figure className="flex flex-col items-center">
-          <figcaption className="eyebrow-figma text-gold-gradient text-center">{c.eyebrow}</figcaption>
-          <blockquote className="max-w-[1100px] pt-12 text-center font-display text-[clamp(3rem,6.4vw,5.76rem)] leading-[1.04] text-cream italic">
-            <p>
-              Forever Comfort. <span className="text-white">Forever loved.</span>{" "}
-              <span className="text-gold-deep-gradient pr-[0.05em]">Forever remembered.</span>
-            </p>
-          </blockquote>
-        </figure>
-
-        <div className="pt-[88px]">
-          <div className="h-px bg-cream/18" />
-        </div>
-
-        <div className="grid gap-8 pt-16 lg:grid-cols-2 lg:gap-16">
-          <h2 id="legacy-title" className="font-display text-[clamp(2.75rem,4.17vw,3.75rem)] leading-[1.05] text-cream">
-            {titleLead}
-            {titleRest && (
-              <>
-                <br className="hidden sm:block" /> {titleRest}
-              </>
-            )}
-          </h2>
-          <div className="flex flex-col items-start gap-7">
-            <p className="text-[19px] leading-[32.3px] text-mist">{c.body}</p>
-            <ButtonLink href={c.cta.href} variant="outline-gold" arrow>
-              {c.cta.label}
-            </ButtonLink>
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-[22px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-[22px]">
+            <Eyebrow>{f.eyebrow}</Eyebrow>
+            <h2
+              id="about-fund-title"
+              className="max-w-[567.27px] font-display text-[clamp(3rem,4.72vw,4.25rem)] leading-none text-heading"
+            >
+              <Accent text={f.title} split={2} />
+            </h2>
+            <p className={leadClass}>{f.subtitle}</p>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-[22px] text-[16px] leading-[24px] text-soft">
+            {f.about.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
           </div>
         </div>
+
+        <ul className="grid gap-6 pt-14 md:grid-cols-3">
+          {cards.map((card) => (
+            <li key={card.title} className="flex flex-col gap-3.5 rounded-[16px] border-t-3 border-gold bg-white p-9">
+              <h3 className="font-display text-[36px] leading-[1.3] text-heading">{card.title}</h3>
+              <p className="text-[16px] leading-[27.2px] text-soft">{card.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
 /**
- * Section 4: The Purpose Behind Her Legacy (PRD §7.4), Figma node 18:286.
+ * Figma "Purpose of Contributions" (node 18:286).
  * Hidden until the wording is approved by family, counsel and the payment processor.
  */
 export function PurposeSection({ c, approved }: { c: HomeCopy["purpose"]; approved: boolean }) {
@@ -185,23 +269,17 @@ export function PurposeSection({ c, approved }: { c: HomeCopy["purpose"]; approv
   const [lead, rest] = splitTitle(c.body, "sentence");
   return (
     <section aria-labelledby="purpose-title" className="bg-white">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 py-[100px] sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:px-[60px]">
-        <div className="flex flex-col items-start gap-9 lg:w-[567.27px] lg:shrink-0">
-          <Eyebrow className="flex min-h-[29px] items-center">{c.eyebrow}</Eyebrow>
-          <h2 id="purpose-title" className="font-display text-[clamp(3.5rem,7vw,6.3rem)] leading-[0.95] text-ink">
-            <Accent text={c.title} split={2} />
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 pt-[100px] pb-[72px] sm:px-6 lg:flex-row lg:gap-[22px] lg:px-[60px]">
+        <div className="flex min-w-0 flex-1 flex-col gap-[22px]">
+          <Eyebrow>{c.eyebrow}</Eyebrow>
+          <h2 id="purpose-title" className={cn(h2Class, "max-w-[567.27px]")}>
+            <Accent text={c.title} split={3} />
           </h2>
         </div>
-        <div className="flex flex-col items-start gap-6 lg:w-[624px] lg:shrink-0">
-          {rest ? (
-            <>
-              <p className="font-display text-[32px] leading-[41.6px] text-navy italic xl:w-[680.73px]">{lead}</p>
-              <p className="text-[19px] leading-[32.3px] text-body">{rest}</p>
-            </>
-          ) : (
-            <p className="text-[19px] leading-[32.3px] text-body">{c.body}</p>
-          )}
-          <ButtonLink href={c.cta.href} arrow>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-[22px] leading-[26px]">
+          <p className="text-[18px] text-soft">{lead}</p>
+          {rest && <p className="text-[16px] text-soft-muted">{rest}</p>}
+          <ButtonLink href={c.cta.href} variant="outline-dark" arrow>
             {c.cta.label}
           </ButtonLink>
         </div>
@@ -210,21 +288,21 @@ export function PurposeSection({ c, approved }: { c: HomeCopy["purpose"]; approv
   );
 }
 
-/** Section 5: Honor Her Memory (PRD §7.5), Figma node 18:298. Pathway only, no card fields. */
+/** Figma "Honor Her Legacy" gift card (node 18:298). Pathway only, no card fields. */
 export function HonorSection({
   c,
   currencies,
   limits,
-  paymentsEnabled,
   padTop = false,
 }: {
   c: HomeCopy["honor"];
   currencies: readonly Currency[];
   limits: AmountLimits;
-  paymentsEnabled: boolean;
-  /** In the design the purpose section's 100px padding sits above the card; keep it when that section is hidden. */
+  /** In the design the purpose section's 72px padding sits above the card; keep space when that section is hidden. */
   padTop?: boolean;
 }) {
+  // The design sets the body's first sentence as an italic serif line.
+  const [lead, rest] = splitTitle(c.body, "sentence");
   return (
     <section aria-labelledby="honor-title" className={cn("bg-white pb-32", padTop && "pt-[100px]")}>
       <div className={container}>
@@ -240,23 +318,24 @@ export function HonorSection({
             />
             <div className="flex flex-1 flex-col gap-[18px] bg-royal px-6 pt-11 pb-[52px] sm:px-12 lg:min-h-[307px]">
               <p className="eyebrow-figma text-label-honor">Honor Comfort</p>
-              <h2 id="honor-title" className="font-display text-[clamp(2.75rem,3.89vw,3.5rem)] leading-none text-cream">
-                <Accent text={c.title} split={1} className="text-label-honor" />
+              <h2
+                id="honor-title"
+                className="font-display text-[clamp(2.75rem,3.61vw,3.25rem)] leading-none text-white"
+              >
+                <Accent text={c.title} split={1} className="text-gold-pale" />
               </h2>
-              <p className="max-w-[503px] text-[18px] leading-[29.7px] text-mist">{c.body}</p>
+              {rest ? (
+                <>
+                  <p className="font-display text-[24px] leading-[31.2px] text-periwinkle italic">{lead}</p>
+                  <p className="max-w-[503px] text-[16px] leading-[26.4px] text-haze">{rest}</p>
+                </>
+              ) : (
+                <p className="max-w-[503px] text-[16px] leading-[26.4px] text-haze">{c.body}</p>
+              )}
             </div>
           </div>
           <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
-            <HomeHonorPicker
-              currencies={currencies}
-              ctaLabel={c.cta}
-              limits={limits}
-              note={
-                paymentsEnabled
-                  ? "You’ll complete your gift on a secure checkout page."
-                  : "You’ll review your gift on the next page."
-              }
-            />
+            <HomeHonorPicker currencies={currencies} ctaLabel={c.cta} limits={limits} note={honorPage.anonymous} />
           </div>
         </div>
       </div>
@@ -264,67 +343,127 @@ export function HonorSection({
   );
 }
 
-/** Section 6: Memories & Messages (PRD §7.6), Figma node 18:351. Approved messages only. */
-export function MemoriesSection({ c, memories }: { c: HomeCopy["memories"]; memories: PublicMemory[] }) {
+/** Figma "From Her Family" (node 92:2738): the son's letter beside the family's message. */
+export function FamilySection() {
+  const { son, family } = herLifePage;
+  // The home page quotes the letter; the full text is on Her Life & Story.
+  const [opening, , strength, teacher] = son.paragraphs;
+  const hopes = son.paragraphs.slice(7, 10).join(" ");
+  const closing = son.paragraphs[son.paragraphs.length - 1];
+  const familyBody = family.paragraphs.slice(0, 4);
+  const blessing = family.paragraphs[family.paragraphs.length - 1];
   return (
-    <section aria-labelledby="memories-title" className="relative overflow-hidden bg-ivory py-[100px]">
-      <div className={cn(container, "grid gap-12 lg:grid-cols-2 lg:gap-20")}>
-        <div className="flex flex-col items-start gap-[26px]">
-          <Eyebrow>Tributes &amp; Memories</Eyebrow>
-          <h2 id="memories-title" className={h2Class}>
-            <Accent text={c.title} split={2} />
-          </h2>
-          <p className="max-w-[520px] text-[19px] leading-[32.3px] text-body">{c.body}</p>
+    <section aria-labelledby="family-eyebrow" className="bg-ivory py-[100px]">
+      <div className={container}>
+        <Eyebrow>
+          <span id="family-eyebrow">From Her Family</span>
+        </Eyebrow>
+        <div className="flex flex-col gap-8 pt-9 lg:flex-row">
+          <article
+            aria-labelledby="son-letter-title"
+            className="flex min-w-0 flex-1 flex-col gap-6 rounded-[20px] border border-card-line bg-white p-6 sm:p-12 lg:min-h-[758px] lg:justify-between lg:gap-0"
+          >
+            <div className="flex items-center gap-4">
+              <Image
+                src="/images/figma/son-letter-avatar.jpg"
+                alt=""
+                width={768}
+                height={1024}
+                sizes="64px"
+                className="size-16 shrink-0 rounded-full border-2 border-gold bg-white object-cover object-bottom"
+              />
+              <p className="text-[13px] leading-[1.2] font-semibold tracking-[0.22em] text-bronze uppercase">
+                {son.eyebrow}
+              </p>
+            </div>
+            <h2
+              id="son-letter-title"
+              className="font-display text-[clamp(2.75rem,4.44vw,4rem)] leading-none text-heading"
+            >
+              <Accent text={son.title} split={2} />
+            </h2>
+            <p className="text-[18px] leading-[28px] text-soft">{opening}</p>
+            <p className="text-[18px] leading-[28px] text-soft">{strength}</p>
+            <blockquote className="my-2 border-l-2 border-gold pl-6 font-display text-[clamp(1.75rem,2.22vw,2rem)] leading-[1.25] text-royal italic">
+              <p>{teacher}</p>
+            </blockquote>
+            <p className="text-[18px] leading-[26px] text-soft">{hopes}</p>
+            <p className="font-display text-[32px] leading-[1.3] text-royal italic">{closing}</p>
+            <p className="border-t border-[#e3e9f5] pt-[22px] text-[16px] leading-[1.2] text-soft">
+              <strong className="font-bold text-heading">{son.signature}</strong> — {son.signatureNote}.
+            </p>
+          </article>
 
-          <div className="w-full pt-3">
-            {memories.length === 0 ? (
-              <div className="flex items-center gap-1.5 rounded-[16px] border-[1.5px] border-dashed border-[#c7b2cf] px-6 py-9 sm:px-8">
-                <span
-                  aria-hidden="true"
-                  className="flex h-[19px] items-center font-display text-[64px] leading-[38.4px] text-gold"
-                >
-                  “
-                </span>
-                <p className="font-display text-[24px] leading-[32.4px] text-mauve italic sm:text-[28px]">{c.empty}</p>
-              </div>
-            ) : (
-              <>
-                <ul className="grid gap-4 sm:grid-cols-2">
-                  {memories.slice(0, 4).map((m) => (
-                    <li key={m.id}>
-                      <MemoryCard memory={m} />
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/tributes"
-                  className="mt-6 inline-flex min-h-11 items-center font-semibold text-violet underline-offset-4 hover:underline"
-                >
-                  Read all memories
-                </Link>
-              </>
-            )}
-          </div>
+          <article
+            aria-labelledby="family-message-title"
+            className="flex flex-col gap-6 rounded-[20px] bg-royal p-6 sm:p-12 lg:w-[536px] lg:shrink-0 lg:justify-between lg:gap-0"
+          >
+            <h2
+              id="family-message-title"
+              className="font-display text-[clamp(2.5rem,3.19vw,2.875rem)] leading-[1.02] text-white"
+            >
+              {/* "A Message from the | Kwaw Family", as the design breaks it. */}
+              <Accent text={family.title} split={2} className="text-gold-pale" breakLine />
+            </h2>
+            {familyBody.map((text) => (
+              <p key={text} className="text-[17px] leading-[28px] text-haze">
+                {text}
+              </p>
+            ))}
+            <p className="pt-1 font-display text-[24px] leading-[31.2px] text-white italic">{blessing}</p>
+            <p className="border-t border-ivory/18 pt-5 text-[16px] leading-[1.2] text-periwinkle">
+              {family.signoff}
+              <br />
+              <span className="font-semibold text-white">{family.signature}</span>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Figma "Tributes & Memories" (node 18:351). Approved messages only. */
+export function MemoriesSection({ c, memories }: { c: HomeCopy["memories"]; memories: PublicMemory[] }) {
+  const [lead, ...rest] = memoriesPage.intro;
+  return (
+    <section aria-labelledby="memories-title" className="relative overflow-hidden bg-frost py-[100px]">
+      <div className={cn(container, "flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-[76px]")}>
+        <div className="flex flex-col items-start gap-6 lg:w-[567.27px] lg:shrink-0">
+          <Eyebrow tone="bronze">Tributes &amp; Memories</Eyebrow>
+          <h2 id="memories-title" className={h2Class}>
+            <Accent text={c.title} split={2} breakLine />
+          </h2>
+          <p className={leadClass}>{lead}</p>
+          {rest.map((text) => (
+            <p key={text} className="text-[18px] leading-[30.6px] text-soft">
+              {text}
+            </p>
+          ))}
         </div>
 
-        <HomeMemoryStarter ctaLabel={c.cta.label} action={c.cta.href} />
+        <HomeMemoryStarter ctaLabel={c.cta.label} action={c.cta.href} note={memoriesPage.review} />
       </div>
 
-      {/* Purple blossom arrangement, 335 × 267, overlapping the bottom edge. */}
-      <div
-        aria-hidden="true"
-        className="absolute bottom-[-20.71px] left-[calc(50%-263px)] hidden h-[267.239px] w-[335.07px] overflow-hidden lg:block"
-      >
-        <Image
-          src="/images/figma/purple-blossom.png"
-          alt=""
-          width={1536}
-          height={1024}
-          sizes="419px"
-          className="absolute top-[-1.43%] left-[-11.3%] h-[104.38%] w-[124.88%] max-w-none"
-        />
-      </div>
-      <Sprig className="top-[607.64px] left-[-32px] hidden sm:block" />
+      {memories.length > 0 && (
+        <div className={cn(container, "pt-14")}>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {memories.slice(0, 4).map((m) => (
+              <li key={m.id}>
+                <MemoryCard memory={m} />
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/tributes"
+            className="mt-6 inline-flex min-h-11 items-center font-semibold text-royal underline-offset-4 hover:underline"
+          >
+            Read all memories
+          </Link>
+        </div>
+      )}
+
+      <Sprig className="top-[827.64px] left-[-32px] hidden sm:block" />
     </section>
   );
 }
@@ -379,23 +518,35 @@ function mosaicOrder(count: number): number[] {
   return [0, 1, 2, 1, 2].map((i, slot) => (slot < count ? slot : i));
 }
 
-/** Section 7: Photo Gallery (PRD §7.7), Figma node 18:384. Family-approved photographs only. */
+/** Figma "Memorial Gallery" (node 18:384). Family-approved photographs only. */
 export function GallerySection({ c, photos }: { c: HomeCopy["gallery"]; photos: GalleryPhoto[] }) {
   const mosaic = photos.length >= 3;
   const order = mosaic ? mosaicOrder(photos.length) : [];
+  // CMS body is the italic lead; the design adds the gallery page's two introduction paragraphs.
+  const paragraphs = galleryPage.intro.slice(1);
   return (
     <section aria-labelledby="gallery-title" className="bg-white py-[100px]">
       <div className={container}>
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex max-w-[620px] flex-col gap-[22px]">
-            <h2 id="gallery-title" className={h2Class}>
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-[72px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-[22px]">
+            <Eyebrow>Memorial Gallery</Eyebrow>
+            <h2 id="gallery-title" className={cn(h2Class, "max-w-[680.73px]")}>
               <Accent text={c.title} split={2} />
             </h2>
-            <p className="text-[19px] leading-[32.3px] text-body xl:w-[686px]">{c.body}</p>
+            <p className={leadClass}>{c.body}</p>
           </div>
-          <ButtonLink href={c.cta.href} variant="outline-dark" arrow className="shrink-0 self-start lg:self-end">
-            {c.cta.label}
-          </ButtonLink>
+          <div className="flex flex-col items-start justify-between gap-6 lg:w-[553px] lg:shrink-0">
+            <div className="flex flex-col gap-4">
+              {paragraphs.map((text) => (
+                <p key={text} className="text-[18px] leading-[30.6px] text-soft">
+                  {text}
+                </p>
+              ))}
+            </div>
+            <ButtonLink href={c.cta.href} arrow>
+              {c.cta.label}
+            </ButtonLink>
+          </div>
         </div>
 
         {photos.length === 0 ? (
@@ -465,11 +616,11 @@ export function GallerySection({ c, photos }: { c: HomeCopy["gallery"]; photos: 
 }
 
 /**
- * Section 8: Final CTA (PRD §7.8), the top of Figma's footer frame (node 18:403).
- * The footer below continues the same glow and light rays.
+ * Figma closing call to action, the top of the footer frame (node 18:403).
+ * The footer below continues the same indigo and light rays.
  */
-export function FinalCtaSection({ c }: { c: HomeCopy["finalCta"] }) {
-  const [lead, accent] = splitTitle(c.title, "sentence");
+export function FinalCtaSection() {
+  const [first, second, third] = site.motto;
   return (
     <section
       aria-labelledby="final-title"
@@ -479,13 +630,17 @@ export function FinalCtaSection({ c }: { c: HomeCopy["finalCta"] }) {
         <div aria-hidden="true" className="relative h-[74px] w-[73px] overflow-hidden opacity-80">
           <DoveImage sizes="106px" />
         </div>
-        <h2 id="final-title" className="font-display text-[clamp(3rem,7vw,6.3rem)] leading-none text-cream italic">
-          {lead} {accent && <span className="text-gold-deep-gradient pr-[0.05em]">{accent}</span>}
+        <h2 id="final-title" className="font-display text-[clamp(3rem,6.4vw,5.76rem)] leading-[1.02] text-white">
+          {first}. {second}. <br className="hidden sm:block" />
+          <em className="text-gold-pale italic">{third}.</em>
         </h2>
-        <p className="max-w-[834px] text-[21px] leading-[30.4px] text-mist">{c.body}</p>
-        <div className="pt-2">
+        <p className="max-w-[834px] text-[21px] leading-[30.4px] text-mist">{herLifePage.family.paragraphs[4]}</p>
+        <div className="flex flex-wrap justify-center gap-4 pt-2">
           <ButtonLink href={site.primaryCta.href} arrow size="lg">
             {site.primaryCta.label}
+          </ButtonLink>
+          <ButtonLink href="/tributes#share" variant="outline-light" size="lg" className="border-white text-white">
+            Share a Memory
           </ButtonLink>
         </div>
       </div>

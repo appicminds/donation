@@ -61,14 +61,19 @@ test.describe("site shell", () => {
     ]) {
       await expect(footer.getByRole("link", { name, exact: true })).toBeVisible();
     }
-    for (const name of ["Privacy Policy", "Terms of Use", "Contribution Policy", "Accessibility"]) {
+    for (const name of [
+      "Privacy Policy",
+      "Terms of Use",
+      "Contribution Policy",
+      "Accessibility",
+      "Contributor account",
+    ]) {
       await expect(footer.getByRole("navigation", { name: "Legal" }).getByRole("link", { name })).toBeVisible();
     }
     await expect(footer).toContainText("A Life of Love. A Legacy That Lives On.");
     await expect(footer).toContainText("Established in loving memory of Comfort Kwaw.");
     await expect(footer).toContainText("Forever Loved. Forever Remembered.");
     await expect(footer).toContainText(`© ${new Date().getFullYear()}`);
-    await expect(footer).toContainText("All rights reserved.");
     await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
 
