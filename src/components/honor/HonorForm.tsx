@@ -1,21 +1,23 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { paymentCopy } from "@/content/copy";
 import { CUSTOM_AMOUNT_LIMITS, isPreset, isValidAmount, parseHonorPrefill, type AmountLimits } from "@/lib/honor";
-import { formatMoney, toMinor, type Currency } from "@/lib/money";
+import { cn } from "@/lib/cn";
+import { type Currency } from "@/lib/money";
 import { CurrencyToggle } from "./CurrencyToggle";
 import { PresetAmounts } from "./PresetAmounts";
 
 export type AmountSelection = { currency: Currency; amount: number };
 
 /**
- * Step 1 of the Honor checkout: currency, preset or custom amount, and the
- * summary (PRD §8.2). While payments are disabled, the continue action is
- * unavailable and the visitor sees why. The server re-validates every value.
+ * Step 1 of the Honor checkout: currency, preset or custom amount (PRD §8.2).
+ * The "Your honor" summary is the checkout's sidebar, fed by onAmountChange.
+ * While payments are disabled, the continue action is unavailable and the
+ * visitor sees why. The server re-validates every value.
  */
 export function HonorForm({
   currencies,
@@ -23,6 +25,7 @@ export function HonorForm({
   limits = CUSTOM_AMOUNT_LIMITS,
   onContinue,
   initial,
+  onAmountChange,
 }: {
   currencies: readonly Currency[];
   paymentsEnabled: boolean;
@@ -30,6 +33,8 @@ export function HonorForm({
   onContinue?: (selection: AmountSelection) => void;
   /** Restores the choice when the visitor comes back from a later step. */
   initial?: AmountSelection | null;
+  /** Reports the live choice (amount is null while the custom amount is invalid) for the summary panel. */
+  onAmountChange?: (selection: { currency: Currency; amount: number | null }) => void;
 }) {
   const searchParams = useSearchParams();
   const fromUrl = parseHonorPrefill(searchParams, currencies, limits);
@@ -51,24 +56,27 @@ export function HonorForm({
   const amount = customValue !== null ? (customInvalid ? null : customValue) : preset;
   const symbol = currency === "USD" ? "$" : "£";
 
+  useEffect(() => {
+    onAmountChange?.({ currency, amount });
+  }, [currency, amount, onAmountChange]);
+
+  // Figma node 94:4149: currency, amounts, custom amount and the gold button, 32px apart.
   return (
     <form
-      className="space-y-8"
+      className="flex flex-col gap-8"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
         if (paymentsEnabled && amount !== null) onContinue?.({ currency, amount });
       }}
     >
-      <div>
-        <CurrencyToggle
-          value={currency}
-          onChange={setCurrency}
-          currencies={currencies}
-          label={paymentCopy.currencyLabel}
-        />
-        <p className="mt-2 text-sm text-ink/70">{paymentCopy.currencyHelp}</p>
-      </div>
+      <CurrencyToggle
+        value={currency}
+        onChange={setCurrency}
+        currencies={currencies}
+        label={paymentCopy.currencyLabel}
+        tone="honor"
+      />
 
       <PresetAmounts
         currency={currency}
@@ -78,48 +86,43 @@ export function HonorForm({
           setCustom("");
         }}
         label={paymentCopy.amountLabel}
+        columns={3}
+        tone="honor"
       />
 
-      <div>
-        <label htmlFor={customId} className="mb-2 block text-sm font-semibold">
+      <div className="flex flex-col gap-2.5">
+        <label htmlFor={customId} className="text-base leading-[1.2] font-semibold text-heading">
           {paymentCopy.customAmount} ({currency})
         </label>
-        <div className="relative max-w-xs">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-ink/60"
-          >
+        <div
+          className={cn(
+            "flex h-[65px] items-center gap-2.5 rounded-[14px] border-[1.5px] bg-ivory px-[18px]",
+            "focus-within:border-royal focus-within:ring-2 focus-within:ring-royal/25",
+            customInvalid ? "border-red-700" : "border-[#c9d3ea]",
+          )}
+        >
+          <span aria-hidden="true" className="text-[20px] leading-[1.2] font-semibold text-accent">
             {symbol}
           </span>
           <input
             id={customId}
             inputMode="decimal"
             autoComplete="off"
+            placeholder="0.00"
             value={custom}
             onChange={(e) => setCustom(e.target.value.replace(/[^\d.]/g, ""))}
             aria-invalid={customInvalid || undefined}
             aria-describedby={customInvalid ? errorId : undefined}
-            className="min-h-12 w-full rounded-xl border border-ink/20 bg-white pr-4 pl-9 text-base text-ink shadow-sm outline-none focus:border-violet focus:ring-2 focus:ring-violet/30 aria-invalid:border-red-700"
+            className="min-w-0 flex-1 bg-transparent px-0.5 text-[19px] font-medium text-ink placeholder:text-[#757575] focus:outline-none"
           />
         </div>
         {customInvalid && (
-          <p id={errorId} className="mt-2 text-sm font-medium text-red-800">
+          <p id={errorId} className="text-sm font-medium text-red-800">
             Please enter an amount between {symbol}
             {limits.min} and {symbol}
             {limits.max.toLocaleString("en-US")}, with no more than two decimal places.
           </p>
         )}
-      </div>
-
-      <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/5" aria-live="polite">
-        <p className="eyebrow text-violet">Your honor</p>
-        <p className="mt-2 font-display text-4xl font-semibold text-ink">
-          {amount !== null ? formatMoney({ amountMinor: toMinor(amount), currency }) : "—"}
-          <span className="ml-2 align-middle font-sans text-sm font-medium text-ink/75">
-            {currency} · One-time contribution
-          </span>
-        </p>
-        <p className="mt-3 text-sm text-ink/70">{paymentCopy.fxNote}</p>
       </div>
 
       {!paymentsEnabled && (
@@ -131,6 +134,8 @@ export function HonorForm({
       <Button
         type="submit"
         arrow
+        size="block"
+        className="h-[62px] text-heading"
         disabled={!paymentsEnabled || amount === null}
         aria-describedby={!paymentsEnabled ? noticeId : undefined}
       >
