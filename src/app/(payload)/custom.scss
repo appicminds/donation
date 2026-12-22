@@ -107,29 +107,34 @@ html:not([data-theme="dark"]) {
   --ck-surface: #fff;
 }
 
-/* Dark mode, like the site's indigo bands: cream text, gold buttons with plum text. */
+/*
+ * Dark mode: neutral near-black surfaces with off-white text (the client found
+ * indigo surfaces hard to read). Payload reads this scale from base-900 (page)
+ * upwards for cards, lines and muted text; base-100 is body text (about 15:1).
+ * Gold stays the accent: buttons, active links and eyebrows.
+ */
 html[data-theme="dark"] {
   --color-base-0: #ffffff;
-  --color-base-50: #faf6ef;
-  --color-base-100: #f1ecf0;
-  --color-base-150: #e3d5e8;
-  --color-base-200: #d9cce2;
-  --color-base-250: #cfc4dc;
-  --color-base-300: #c1b8d4;
-  --color-base-350: #b3abcc;
-  --color-base-400: #a59fc4;
-  --color-base-450: #958fba;
-  --color-base-500: #8580b0;
-  --color-base-550: #7673ab;
-  --color-base-600: #6866a6;
-  --color-base-650: #5958a6;
-  --color-base-700: #4a4aa6;
-  --color-base-750: #3a3a9a;
-  --color-base-800: #2e2e8e;
-  --color-base-850: #252580;
-  --color-base-900: #1e1e68;
-  --color-base-950: #151550;
-  --color-base-1000: #0b0b2b;
+  --color-base-50: #f4f4f5;
+  --color-base-100: #e8e8eb;
+  --color-base-150: #dadade;
+  --color-base-200: #cbcbd0;
+  --color-base-250: #bcbcc2;
+  --color-base-300: #aeaeb5;
+  --color-base-350: #9e9ea6;
+  --color-base-400: #8c8c95;
+  --color-base-450: #7a7a83;
+  --color-base-500: #686870;
+  --color-base-550: #57575e;
+  --color-base-600: #48484e;
+  --color-base-650: #3b3b40;
+  --color-base-700: #313136;
+  --color-base-750: #28282c;
+  --color-base-800: #202023;
+  --color-base-850: #18181b;
+  --color-base-900: #101012;
+  --color-base-950: #0a0a0b;
+  --color-base-1000: #050505;
 
   --color-success-50: #f2f3ff;
   --color-success-100: #e5e7ff;
@@ -151,10 +156,10 @@ html[data-theme="dark"] {
   --color-success-900: #2c2c7f;
   --color-success-950: #26266f;
 
-  --ck-accent: #aeb2ff;
-  --ck-accent-strong: #c9cbff;
-  --ck-accent-soft: rgb(174 178 255 / 14%);
-  --ck-accent-line: rgb(174 178 255 / 30%);
+  --ck-accent: var(--ck-gold);
+  --ck-accent-strong: #e6cd9c;
+  --ck-accent-soft: rgb(212 180 120 / 13%);
+  --ck-accent-line: rgb(212 180 120 / 32%);
   --ck-accent-text: var(--ck-gold);
   --ck-gold-text: var(--ck-gold);
   --ck-button: var(--ck-gold);

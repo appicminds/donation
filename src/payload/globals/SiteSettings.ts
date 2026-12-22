@@ -37,6 +37,8 @@ export const SiteSettings: GlobalConfig = {
     {
       type: "collapsible",
       label: "Launch flags",
+      // Open by default: these are the switches staff look for (forms, payments, sections).
+      admin: { initCollapsed: false },
       fields: [
         flag(
           "paymentsEnabled",
