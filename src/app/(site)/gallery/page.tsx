@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { GalleryGrid } from "@/components/gallery/GalleryGrid";
-import { SharePhotoDialog } from "@/components/gallery/SharePhotoDialog";
+import { SharePhotoDialog } from "@/components/forms/ShareDialog";
 import { PageHero } from "@/components/ui/PageHero";
+import { ShareStrip, StripNotice } from "@/components/ui/PageKit";
 import { galleryPage } from "@/content/copy";
 import { getGallerySections, getSiteSettings } from "@/lib/cms";
 
@@ -25,30 +26,13 @@ export default async function GalleryPage() {
         </div>
       </PageHero>
 
-      <div className="mx-auto max-w-site px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
-        <section
-          id="share"
-          aria-labelledby="share-strip-title"
-          className="relative scroll-mt-28 overflow-hidden rounded-3xl bg-glow rays px-6 py-8 text-white shadow-lg sm:px-10 sm:py-10"
-        >
-          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="max-w-2xl">
-              <p className="eyebrow-figma text-label-honor">{share.eyebrow}</p>
-              <h2 id="share-strip-title" className="mt-2 text-3xl sm:text-4xl">
-                {share.title}
-              </h2>
-              <p className="mt-3 text-mist">{share.body}</p>
-            </div>
-            <div className="shrink-0">
-              {settings.flags.photoSubmissionsEnabled ? (
-                <SharePhotoDialog label={share.button} />
-              ) : (
-                <p className="rounded-full bg-white/10 px-5 py-3 text-sm text-white/90">{share.notYetOpen}</p>
-              )}
-            </div>
-          </div>
-        </section>
-      </div>
+      <ShareStrip eyebrow={share.eyebrow} title={share.title} titleId="share-strip-title" body={share.body}>
+        {settings.flags.photoSubmissionsEnabled ? (
+          <SharePhotoDialog label={share.button} />
+        ) : (
+          <StripNotice>{share.notYetOpen}</StripNotice>
+        )}
+      </ShareStrip>
 
       <div className="mx-auto max-w-site space-y-16 px-4 py-14 sm:px-6 sm:space-y-20 sm:py-20 lg:px-8">
         <section aria-labelledby="family-photos-title">

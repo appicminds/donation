@@ -60,6 +60,14 @@ test.describe("homepage sections", () => {
     await form.getByLabel("Your memory or message").fill("She always made time for us.");
     await form.getByRole("button", { name: "Share Your Memory" }).click();
     await expect(page).toHaveURL(/\/tributes\?name=Ama&message=She\+always\+made\+time\+for\+us\.#share$/);
+    const dialog = page.getByRole("dialog", { name: "Share Your Memory" });
+    test.skip(
+      !(await page.getByRole("button", { name: "Share Your Memory" }).isVisible()),
+      "memories are switched off",
+    );
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel("Your name")).toHaveValue("Ama");
+    await expect(dialog.getByLabel("Your message")).toHaveValue("She always made time for us.");
   });
 
   test("honor picker carries currency and amount to the Honor page", async ({ page }) => {
@@ -149,6 +157,25 @@ test.describe("gallery page", () => {
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/gallery$/);
+  });
+});
+
+test.describe("tributes page", () => {
+  test("puts the share strip first; its button opens the memory form in a pop-up", async ({ page }) => {
+    await page.goto("/tributes");
+    const headings = await page.locator("main h2").allTextContents();
+    expect(headings.filter((h) => h !== "Share Your Memory")).toEqual([
+      "Have a memory of Comfort?",
+      "Tributes From Loved Ones",
+    ]);
+    const open = page.getByRole("button", { name: "Share Your Memory" });
+    test.skip(!(await open.isVisible()), "memory sharing is switched off");
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "Share Your Memory" });
+    await expect(dialog.getByRole("form", { name: "Share Your Memory" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
   });
 });
 

@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/ui/Button";
-import { Notice } from "@/components/ui/Notice";
-import { PageHero } from "@/components/ui/PageHero";
-import { memoriesPage } from "@/content/copy";
-import { MemoryForm } from "@/components/forms/Forms";
+import { ShareMemoryDialog } from "@/components/forms/ShareDialog";
 import { MemoryCard } from "@/components/home/Sections";
+import { PageHero } from "@/components/ui/PageHero";
+import { Eyebrow, ShareStrip, StripNotice } from "@/components/ui/PageKit";
+import { memoriesPage } from "@/content/copy";
 import { getApprovedMemories, getHomeCopy, getSiteSettings } from "@/lib/cms";
 
 export const metadata: Metadata = { title: memoriesPage.title, description: memoriesPage.intro[0] };
 
-/** Tributes & Memories (PRD §11; client brief §5). Shows approved tributes only. */
+/**
+ * Tributes & Memories (PRD §11; client brief §5). Like the gallery, an
+ * invitation strip comes first and its button opens the memory form in a
+ * pop-up; approved tributes follow. Links to /tributes#share open the form.
+ */
 export default async function TributesPage() {
   const [approved, settings, home] = await Promise.all([getApprovedMemories(60), getSiteSettings(), getHomeCopy()]);
+  const { share, wall } = memoriesPage;
   return (
     <>
       <PageHero eyebrow="Tributes & Memories" title={memoriesPage.title}>
@@ -21,45 +25,43 @@ export default async function TributesPage() {
           ))}
         </div>
       </PageHero>
-      <div className="mx-auto max-w-site px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        {approved.length > 0 && (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+      <ShareStrip eyebrow={share.eyebrow} title={share.title} titleId="share-strip-title" body={share.body}>
+        {settings.flags.memorySubmissionsEnabled ? (
+          <ShareMemoryDialog
+            label={share.button}
+            title={share.dialogTitle}
+            intro={memoriesPage.review}
+            photosEnabled={settings.flags.photoSubmissionsEnabled}
+          />
+        ) : (
+          <StripNotice>{memoriesPage.notYetOpen}</StripNotice>
+        )}
+      </ShareStrip>
+
+      <section aria-labelledby="wall-title" className="mx-auto max-w-site px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <Eyebrow>{wall.eyebrow}</Eyebrow>
+        <h2 id="wall-title" className="mt-2 text-4xl text-ink sm:text-5xl">
+          {wall.title}
+        </h2>
+        {approved.length > 0 ? (
+          <ul className="mt-8 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>li]:mb-5 [&>li]:break-inside-avoid">
             {approved.map((m) => (
               <li key={m.id}>
                 <MemoryCard memory={m} />
               </li>
             ))}
           </ul>
-        )}
-        {approved.length === 0 && (
-          <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-violet/30 bg-white/70 px-6 py-12 text-center">
+        ) : (
+          <div className="mt-8 rounded-2xl border border-dashed border-violet/30 bg-white/70 px-6 py-12 text-center">
             <span aria-hidden="true" className="font-display text-6xl leading-none text-gold">
               “
             </span>
             <p className="font-display text-2xl text-ink/80 italic sm:text-3xl">{home.memories.empty}</p>
           </div>
         )}
-
-        <section id="share" aria-labelledby="share-title" className="mx-auto mt-16 max-w-2xl scroll-mt-24">
-          <h2 id="share-title" className="text-4xl text-ink">
-            Share Your Memory
-          </h2>
-          <p className="mt-3 text-ink/80">{memoriesPage.review}</p>
-          {settings.flags.memorySubmissionsEnabled ? (
-            <div className="mt-8">
-              <MemoryForm photosEnabled={settings.flags.photoSubmissionsEnabled} />
-            </div>
-          ) : (
-            <>
-              <p className="mt-3 text-ink/80">{memoriesPage.moderation}</p>
-              <Notice className="mt-6">{memoriesPage.notYetOpen}</Notice>
-              <ButtonLink href="/her-life" variant="outline-dark" arrow className="mt-8">
-                Discover Her Story
-              </ButtonLink>
-            </>
-          )}
-        </section>
-      </div>
+        <p className="mx-auto mt-16 max-w-2xl text-center text-sm text-ink/70">{memoriesPage.moderation}</p>
+      </section>
     </>
   );
 }

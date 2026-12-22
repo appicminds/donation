@@ -103,15 +103,34 @@ export const herLifePage = {
   eyebrow: "Her Life & Story",
   title: "The Life of Comfort Kwaw",
   subtitle: "A remarkable mother whose love reached beyond her family.",
-  story: [
-    "Comfort Kwaw was a mother whose life was defined by love, kindness, generosity and devotion to others.",
-    "As a mother, she provided guidance, protection and encouragement. As a teacher, she shared wisdom and instilled values that extended beyond the classroom and into the lives of those around her.",
-    "She believed in treating everyone with dignity, honoring others and giving whenever possible. Her generosity was not simply something she practiced; it was part of who she was.",
-    "She taught her children to see the world with compassion, to respect others and to understand the importance of kindness.",
-    "Her influence extended beyond her immediate family. Through her words, actions and relationships, she left memories and lessons that will continue to shape generations.",
-    "Her story is not simply about the life she lived, but about the love she gave and the lives she touched.",
-    "Through this memorial, we preserve her story so that even those who never had the privilege of meeting her may come to know the remarkable woman she was.",
+  /*
+   * Her story (client notes §2), in the client's words, grouped into short
+   * chapters so the page can show it in sections rather than one block.
+   */
+  lead: "Comfort Kwaw was a mother whose life was defined by love, kindness, generosity and devotion to others.",
+  chaptersEyebrow: "Her Story",
+  chaptersTitle: "A Life Defined by Love",
+  chapters: [
+    {
+      title: "A Mother",
+      text: "As a mother, she provided guidance, protection and encouragement. She taught her children to see the world with compassion, to respect others and to understand the importance of kindness.",
+    },
+    {
+      title: "A Teacher",
+      text: "As a teacher, she shared wisdom and instilled values that extended beyond the classroom and into the lives of those around her.",
+    },
+    {
+      title: "A Giver",
+      text: "She believed in treating everyone with dignity, honoring others and giving whenever possible. Her generosity was not simply something she practiced; it was part of who she was.",
+    },
+    {
+      title: "A Lasting Influence",
+      text: "Her influence extended beyond her immediate family. Through her words, actions and relationships, she left memories and lessons that will continue to shape generations.",
+    },
   ],
+  quote: "Her story is not simply about the life she lived, but about the love she gave and the lives she touched.",
+  quoteCaption:
+    "Through this memorial, we preserve her story so that even those who never had the privilege of meeting her may come to know the remarkable woman she was.",
   son: {
     eyebrow: "A Personal Message from Her Son",
     title: "To My Mother, With Love",
@@ -158,6 +177,9 @@ export const memorialFundPage = {
     "The fund provides an opportunity for family, friends, loved ones and individuals around the world to participate in honoring her memory.",
     "Our vision is to build a lasting legacy that reflects the love, kindness, generosity and wisdom that defined her life. This is more than a memorial. It is a commitment to remembrance, continuity and the preservation of everything she represented.",
   ],
+  aboutEyebrow: "Why the Fund Exists",
+  aboutTitle: "More Than a Memorial",
+  pillarsEyebrow: "What Guides Us",
   mission:
     "To honor the life of Comfort Kwaw by preserving her memory, celebrating her values and supporting meaningful initiatives that reflect the principles she lived by.",
   vision:
@@ -177,6 +199,7 @@ export const memorialFundPage = {
       "Development of future legacy initiatives in her name.",
       "Long-term administration and preservation of the memorial fund.",
     ],
+    eyebrow: "Purpose of Contributions",
     closing: [
       "The family is committed to responsible administration of contributions in accordance with the fund’s established purposes.",
       "As memorial initiatives are developed and approved, relevant updates may be shared through this platform.",
@@ -272,6 +295,17 @@ export const memoriesPage = {
   moderation:
     "Messages and photographs are reviewed before publication. Please share only content you have permission to post. We may decline content that is abusive, misleading, private, or inappropriate.",
   notYetOpen: "Memory sharing will open soon. Thank you for your patience as the family prepares this space.",
+  share: {
+    eyebrow: "Share Your Memories",
+    title: "Have a memory of Comfort?",
+    body: "A conversation, a lesson or a moment of kindness: your memory is part of her story. Every tribute is reviewed by the family before it appears.",
+    button: "Share Your Memory",
+    dialogTitle: "Share Your Memory",
+  },
+  wall: {
+    eyebrow: "Shared With Love",
+    title: "Tributes From Loved Ones",
+  },
 } as const;
 
 export const galleryPage = {
@@ -308,6 +342,15 @@ export const contactPage = {
     "Tributes and memories",
     "Memorial initiatives",
     "General inquiries",
+  ],
+  formTitle: "Send a Message",
+  formIntro: "Fill in the form and a member of the family or the fund administration will reply by email.",
+  helpTitle: "How We Can Help",
+  otherWaysTitle: "Other Ways to Take Part",
+  otherWays: [
+    { title: "Honor Her Legacy", text: "Make a contribution to the memorial fund.", href: "/honor" },
+    { title: "Share a Memory", text: "Leave a tribute for the family.", href: "/tributes#share" },
+    { title: "Share a Photograph", text: "Add a photograph to the gallery.", href: "/gallery#share" },
   ],
   closingTitle: "Comfort Kwaw Memorial Fund",
   closing: "Preserving Her Memory. Continuing Her Legacy.",
