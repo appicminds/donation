@@ -7,6 +7,7 @@ import { payloadTotp } from "payload-totp";
 import sharp from "sharp";
 import { withStaffReroute } from "./lib/email/staffReroute";
 import { migrations } from "./migrations";
+import { authCopy } from "./payload/authCopy";
 import { AuditLogs } from "./payload/collections/AuditLogs";
 import { ContactMessages } from "./payload/collections/ContactMessages";
 import { Documents } from "./payload/collections/Documents";
@@ -45,6 +46,8 @@ export default buildConfig({
         "/payload/components/FinanceNavLink#FinanceNavLink",
         "/payload/components/WebmailNavLink#WebmailNavLink",
       ],
+      beforeLogin: ["/payload/components/LoginExtras#LoginIntro"],
+      afterLogin: ["/payload/components/LoginExtras#LoginFooter"],
       views: {
         // Admin home: work queues, unpublished pages, site status and shortcuts for each role.
         dashboard: { Component: "/payload/views/dashboard/Dashboard#Dashboard" },
@@ -110,7 +113,15 @@ export default buildConfig({
   plugins: [
     // Private Vercel Blob store: files are served only through Payload's access-checked route.
     privateBlobStorage({ token: process.env.BLOB_READ_WRITE_TOKEN, collections: ["media", "documents"] }),
-    // Must stay last: it wraps every collection's access with TOTP verification (PRD §4.1 MFA).
-    payloadTotp({ collection: "users", forceSetup: true, totp: { issuer: "Comfort Kwaw Memorial Fund" } }),
+    // Must come after every plugin that adds collections: it wraps their access with TOTP verification (PRD §4.1 MFA).
+    payloadTotp({
+      collection: "users",
+      forceSetup: true,
+      // Dark-on-light QR code in dark mode too: some authenticator apps can't read an inverted one.
+      forceWhiteBackgroundOnQrCode: true,
+      totp: { issuer: "Comfort Kwaw Memorial Fund" },
+    }),
+    // Translations only (no collections), and must follow payloadTotp, which overwrites its own strings.
+    authCopy,
   ],
 });

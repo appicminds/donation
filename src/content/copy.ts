@@ -59,7 +59,7 @@ export const home = {
     title: "A Life Remembered Through Moments", // client notes §10
     body: "Every photograph tells a story. Every memory holds a part of her life.",
     empty: "Photographs and memories will be added with the family’s permission.",
-    cta: { label: "Visit the Memorial Gallery", href: "/gallery" },
+    cta: { label: "Explore the Memorial Gallery", href: "/gallery" },
   },
   finalCta: {
     title: "Forever Loved. Forever Remembered.", // client notes §16
@@ -71,8 +71,9 @@ export const home = {
 export const heroCopy = {
   eyebrow: "In Loving Memory of Comfort Kwaw",
   lead: "An Eternal Legacy",
-  body: "Some lives leave an impression. Others leave a legacy that continues through generations.",
-  quote: ["Remember Her.", "Celebrate Her.", "Continue Her Legacy."],
+  // Figma home page (node 18:202, 18:216). The motto moved to the closing call to action.
+  body: "Her love remains in our hearts. Her kindness lives in our memories. Her legacy continues through generations.",
+  quote: ["Forever Comfort.", "Forever loved.", "Forever remembered."],
 } as const;
 
 /** Her Values & Legacy (client notes §3). */
@@ -127,6 +128,12 @@ export const herLifePage = {
       title: "A Lasting Influence",
       text: "Her influence extended beyond her immediate family. Through her words, actions and relationships, she left memories and lessons that will continue to shape generations.",
     },
+  ],
+  /** The home page's "Her Life & Story" excerpt: the first two paragraphs of her story and its closing line. */
+  homeExcerpt: [
+    "Comfort Kwaw was a mother whose life was defined by love, kindness, generosity and devotion to others.",
+    "As a mother, she provided guidance, protection and encouragement. As a teacher, she shared wisdom and instilled values that extended beyond the classroom and into the lives of those around her.",
+    "Her story is not simply about the life she lived, but about the love she gave and the lives she touched.",
   ],
   quote: "Her story is not simply about the life she lived, but about the love she gave and the lives she touched.",
   quoteCaption:

@@ -21,7 +21,8 @@ export function AdminLogo() {
             fontSize: 13,
             letterSpacing: ".18em",
             textTransform: "uppercase",
-            color: "#70228a",
+            // Gold, as on the site's lockup; deep gold on light backgrounds (custom.scss).
+            color: "var(--ck-gold-text)",
           }}
         >
           Memorial Fund

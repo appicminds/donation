@@ -46,7 +46,7 @@ export const ContactMessages: CollectionConfig = {
         { label: "In progress", value: "in_progress" },
         { label: "Resolved", value: "resolved" },
       ],
-      admin: { position: "sidebar" },
+      admin: { position: "sidebar", components: { Cell: "/payload/components/StatusCell#StatusCell" } },
     },
     { name: "internalNotes", type: "textarea", admin: { position: "sidebar" } },
   ],

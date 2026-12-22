@@ -38,36 +38,49 @@ test.describe("homepage sections", () => {
     const headings = await page.locator("main h1, main h2").allTextContents();
     expect(headings).toEqual([
       "Forever Comfort",
-      "A Life of Love. A Legacy That Lives On.",
+      "The Life of Comfort Kwaw",
       "The Legacy She Left Behind",
+      "The Comfort Kwaw Memorial Fund",
       "Honor Her Legacy",
+      "To My Mother, With Love",
+      "A Message from the Kwaw Family",
       "Memories That Live Forever",
       "A Life Remembered Through Moments",
-      "Forever Loved. Forever Remembered.",
+      "Remember Her. Celebrate Her. Continue Her Legacy.",
     ]);
     await expect(page.getByText("How Contributions Support Her Legacy")).toHaveCount(0);
   });
 
-  test("shows empty states rather than invented testimonials", async ({ page }) => {
+  test("shows no invented testimonials", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("Messages of love and remembrance will appear here.")).toBeVisible();
+    // Without approved memories the section shows only the invitation and the form.
+    await expect(page.getByRole("link", { name: "Read all memories" })).toHaveCount(0);
   });
 
-  test("Leave a message carries the name and message to the Tributes page", async ({ page }) => {
+  test("Share Your Memory carries the visitor's details to the Tributes page", async ({ page }) => {
     await page.goto("/");
-    const form = page.getByRole("form", { name: "Leave a message" });
-    await form.getByLabel("Your name").fill("Ama");
-    await form.getByLabel("Your memory or message").fill("She always made time for us.");
+    const form = page.getByRole("form", { name: "Share Your Memory" });
+    await form.getByLabel("Full Name").fill("Ama");
+    await form.getByLabel("Country").fill("Ghana");
+    await form.getByLabel("Relationship to Comfort Kwaw").selectOption("Former student");
+    await form.getByLabel("Your Tribute or Memory").fill("She always made time for us.");
+    await form.getByLabel("Remain Anonymous Publicly").uncheck();
     await form.getByRole("button", { name: "Share Your Memory" }).click();
-    await expect(page).toHaveURL(/\/tributes\?name=Ama&message=She\+always\+made\+time\+for\+us\.#share$/);
-    const dialog = page.getByRole("dialog", { name: "Share Your Memory" });
+    await expect(page).toHaveURL(
+      /\/tributes\?name=Ama&country=Ghana&relationship=Former\+student&message=She\+always\+made\+time\+for\+us\.&anonymous=off#share$/,
+    );
+    // The share strip's pop-up opens with the details filled in.
     test.skip(
       !(await page.getByRole("button", { name: "Share Your Memory" }).isVisible()),
       "memories are switched off",
     );
+    const dialog = page.getByRole("dialog", { name: "Share Your Memory" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByLabel("Your name")).toHaveValue("Ama");
+    await expect(dialog.getByLabel("Country")).toHaveValue("Ghana");
+    await expect(dialog.getByLabel("Your connection to Comfort")).toHaveValue("Former student");
     await expect(dialog.getByLabel("Your message")).toHaveValue("She always made time for us.");
+    await expect(dialog.getByLabel("Remain anonymous publicly.")).not.toBeChecked();
   });
 
   test("honor picker carries currency and amount to the Honor page", async ({ page }) => {

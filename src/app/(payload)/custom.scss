@@ -1,180 +1,1075 @@
-/* Admin theme in the memorial's brand colours (see src/app/globals.css). */
+/*
+ * Admin theme in the site's final colours (Figma node 23:1069, src/app/globals.css):
+ * deep indigo #252580, one flat gold #d4b478, cream on indigo, plum text on gold,
+ * and the site's ink #24082c, body #4e3e55 and mauve #5e4e63 text on light.
+ * Payload's own styles live in `@layer payload-default`, so these unlayered
+ * rules win without !important.
+ *
+ * Payload builds both themes from one neutral scale (dark mode reads it in
+ * reverse). Each theme gets its own scale here: pale blue-white to ink in
+ * light mode, indigo surfaces with cream text in dark mode, like the site's
+ * indigo bands. Its blue "success" scale (toasts, toggles, published pills)
+ * becomes indigo the same way.
+ */
 :root {
-  --ck-plum: #260b35;
-  --ck-royal: #421052;
-  --ck-violet: #70228a;
-  --ck-gold: #d8b45a;
-  --theme-success-500: var(--ck-violet);
+  /* Light neutrals: white and ivory #f3f8ff through mauve and body text to ink. */
+  --color-base-0: #ffffff;
+  --color-base-50: #f3f8ff;
+  --color-base-100: #eaeef6;
+  --color-base-150: #dfe2ec;
+  --color-base-200: #d2d3df;
+  --color-base-250: #c6c4d3;
+  --color-base-300: #b9b6c6;
+  --color-base-350: #aca7b8;
+  --color-base-400: #9f99ab;
+  --color-base-450: #928a9d;
+  --color-base-500: #857c90;
+  --color-base-550: #786c81;
+  --color-base-600: #6b5d72;
+  --color-base-650: #5e4e63;
+  --color-base-700: #4e3e55;
+  --color-base-750: #392340;
+  --color-base-800: #24082c;
+  --color-base-850: #1c0622;
+  --color-base-900: #150419;
+  --color-base-950: #0e0311;
+  --color-base-1000: #070108;
+
+  /* Payload's "success" scale in brand indigo. */
+  --color-success-50: #eef0fb;
+  --color-success-100: #e2e4f8;
+  --color-success-150: #d6d8f4;
+  --color-success-200: #c6c8f0;
+  --color-success-250: #b6b9eb;
+  --color-success-300: #a6a9e6;
+  --color-success-350: #8288cd;
+  --color-success-400: #6067b3;
+  --color-success-450: #40479a;
+  --color-success-500: #252580;
+  --color-success-550: #222278;
+  --color-success-600: #202070;
+  --color-success-650: #1d1d68;
+  --color-success-700: #1b1b60;
+  --color-success-750: #181855;
+  --color-success-800: #15154a;
+  --color-success-850: #121240;
+  --color-success-900: #0f0f36;
+  --color-success-950: #0c0c2c;
+
+  --theme-overlay: rgb(14 14 48 / 55%);
+
+  /* Brand colours, the same in both themes (panels, gold details). */
+  --ck-indigo: #252580;
+  --ck-indigo-deep: #16164f;
+  --ck-gold: #d4b478;
+  --ck-gold-deep: #8a6420; /* Small gold text on light backgrounds (AA). */
+  --ck-plum: #24082c; /* Text on gold. */
+  --ck-cream: #faf6ef; /* Text on indigo. */
+  --ck-gold-text: var(--ck-gold-deep); /* Eyebrows and the logo's "Memorial Fund". */
+
+  /* Accent: charts, focus rings, progress, selected rows. */
+  --ck-accent: var(--ck-indigo);
+  --ck-accent-strong: #1b1b66;
+  --ck-accent-soft: rgb(37 37 128 / 8%);
+  --ck-accent-line: rgb(37 37 128 / 22%);
+  --ck-accent-text: var(--ck-indigo); /* Active nav, links, chips. */
+
+  /* Primary buttons: indigo with cream text on light, as on the site's white sections. */
+  --ck-button: var(--ck-indigo);
+  --ck-button-hover: #1b1b66;
+  --ck-on-button: var(--ck-cream);
+
+  --ck-green: #17723e;
+  --ck-green-soft: rgb(31 138 76 / 11%);
+  --ck-amber: #a86a00;
+  --ck-amber-soft: rgb(230 160 30 / 15%);
+  --ck-red: #c0392b;
+  --ck-red-soft: rgb(192 57 43 / 10%);
+  --ck-blue: #2f5bd3;
+  --ck-blue-soft: rgb(47 91 211 / 10%);
+  --ck-ink: var(--theme-elevation-900);
+  --ck-muted: var(--theme-elevation-650);
+  --ck-line: var(--theme-elevation-100);
+  --ck-surface: var(--theme-elevation-0);
+  --ck-surface-2: var(--theme-elevation-50);
+  --ck-radius: 14px;
+  --ck-radius-sm: 9px;
+  --ck-shadow: 0 1px 2px rgb(20 20 70 / 5%), 0 1px 3px rgb(20 20 70 / 4%);
+  --ck-shadow-hover: 0 4px 14px rgb(20 20 70 / 9%);
+  --style-radius-s: 8px;
+  --style-radius-m: 10px;
 }
 
-/* Primary actions (Save, Publish, Create) in brand violet instead of black. */
+/* Light mode, as on the site: a pale blue-white page with white cards and fields. */
+html:not([data-theme="dark"]) {
+  --theme-bg: #f3f8ff;
+  --theme-input-bg: #fff;
+  --ck-surface: #fff;
+}
+
+/* Dark mode, like the site's indigo bands: cream text, gold buttons with plum text. */
+html[data-theme="dark"] {
+  --color-base-0: #ffffff;
+  --color-base-50: #faf6ef;
+  --color-base-100: #f1ecf0;
+  --color-base-150: #e3d5e8;
+  --color-base-200: #d9cce2;
+  --color-base-250: #cfc4dc;
+  --color-base-300: #c1b8d4;
+  --color-base-350: #b3abcc;
+  --color-base-400: #a59fc4;
+  --color-base-450: #958fba;
+  --color-base-500: #8580b0;
+  --color-base-550: #7673ab;
+  --color-base-600: #6866a6;
+  --color-base-650: #5958a6;
+  --color-base-700: #4a4aa6;
+  --color-base-750: #3a3a9a;
+  --color-base-800: #2e2e8e;
+  --color-base-850: #252580;
+  --color-base-900: #1e1e68;
+  --color-base-950: #151550;
+  --color-base-1000: #0b0b2b;
+
+  --color-success-50: #f2f3ff;
+  --color-success-100: #e5e7ff;
+  --color-success-150: #d9dbff;
+  --color-success-200: #ced0ff;
+  --color-success-250: #c3c6ff;
+  --color-success-300: #b8bbff;
+  --color-success-350: #b0b4fd;
+  --color-success-400: #a9adfa;
+  --color-success-450: #a1a5f8;
+  --color-success-500: #9a9ef5;
+  --color-success-550: #898eea;
+  --color-success-600: #797edf;
+  --color-success-650: #696ed3;
+  --color-success-700: #5a5ec8;
+  --color-success-750: #4c4fb5;
+  --color-success-800: #3f41a2;
+  --color-success-850: #33338f;
+  --color-success-900: #2c2c7f;
+  --color-success-950: #26266f;
+
+  --ck-accent: #aeb2ff;
+  --ck-accent-strong: #c9cbff;
+  --ck-accent-soft: rgb(174 178 255 / 14%);
+  --ck-accent-line: rgb(174 178 255 / 30%);
+  --ck-accent-text: var(--ck-gold);
+  --ck-gold-text: var(--ck-gold);
+  --ck-button: var(--ck-gold);
+  --ck-button-hover: #e0c690;
+  --ck-on-button: var(--ck-plum);
+  --ck-green: #5fd08f;
+  --ck-green-soft: rgb(95 208 143 / 13%);
+  --ck-amber: #f0c060;
+  --ck-amber-soft: rgb(240 192 96 / 14%);
+  --ck-red: #ff8a7a;
+  --ck-red-soft: rgb(255 138 122 / 13%);
+  --ck-blue: #8fb0ff;
+  --ck-blue-soft: rgb(143 176 255 / 14%);
+  --ck-shadow: 0 1px 2px rgb(0 0 20 / 30%);
+  --ck-shadow-hover: 0 6px 18px rgb(0 0 20 / 35%);
+}
+
+/* ============================== Payload chrome ============================== */
+
+/* Buttons: brand violet primaries, softer corners everywhere. */
+.btn {
+  border-radius: var(--ck-radius-sm);
+}
+
 .btn--style-primary {
-  --bg-color: var(--ck-violet);
-  --hover-bg: var(--ck-royal);
-  --color: #fff;
-  --hover-color: #fff;
+  --bg-color: var(--ck-button);
+  --hover-bg: var(--ck-button-hover);
+  --color: var(--ck-on-button);
+  --hover-color: var(--ck-on-button);
+
+  box-shadow: 0 1px 2px rgb(20 20 70 / 18%);
 }
 
-.ck-admin-logo {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+/* Inputs: a violet focus ring instead of the default grey. */
+.field-type input:focus,
+.field-type textarea:focus,
+.field-type .rs__control--is-focused,
+.search-filter__input:focus {
+  border-color: var(--ck-accent);
+  box-shadow: 0 0 0 3px var(--ck-accent-soft);
+  outline: none;
 }
 
-.ck-admin-logo__name {
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 26px;
+/* Field help text: Payload's default grey is below 3:1 on white; use the site's muted text. */
+.field-description {
+  color: var(--ck-muted);
+}
+
+/* Sidebar navigation: compact rows with a tinted active state (Linear/Stripe style). */
+.nav {
+  background: var(--ck-surface-2);
+  border-color: var(--ck-line);
+}
+
+.nav-group__toggle {
+  margin-bottom: 4px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 1.1;
-  color: var(--theme-text);
-}
-
-.ck-admin-logo__sub {
-  margin-top: 2px;
-  font-size: 12px;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ck-gold);
+  color: var(--ck-muted);
 }
 
-/* Gold rule under the login logo, echoing the site's section dividers. */
-.template-minimal .ck-admin-logo {
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--ck-gold);
+.nav-group {
+  margin-bottom: 18px;
 }
 
-/* ---------- Admin home dashboard (src/payload/views/dashboard) ---------- */
-.ck-dash {
-  display: grid;
-  gap: 36px;
-  padding-bottom: 56px;
-}
-
-.ck-dash__hero {
-  margin-top: 8px;
-  padding: 32px 36px;
-  border-radius: 12px;
-  color: #fff;
-  background: radial-gradient(120% 140% at 100% 0%, var(--ck-violet) 0%, var(--ck-royal) 45%, var(--ck-plum) 100%);
-}
-
-.ck-dash__eyebrow {
-  margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ck-gold);
-}
-
-.ck-dash__title {
-  margin: 0;
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-weight: 600;
-  color: #fff;
-}
-
-.ck-dash__lede {
-  margin: 8px 0 0;
-  font-size: 16px;
-  color: rgb(255 255 255 / 85%);
-}
-
-.ck-dash__h2 {
-  margin: 0 0 14px;
-  font-size: 18px;
-}
-
-.ck-dash__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
-}
-
-.ck-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 20px 22px;
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 10px;
-  background: var(--theme-elevation-0);
-  color: var(--theme-text);
-  text-decoration: none;
-}
-
-.ck-card--link {
-  transition:
-    border-color 150ms,
-    transform 150ms;
+.nav__link {
+  margin-inline: -10px;
+  padding: 5px 10px;
+  border-radius: var(--ck-radius-sm);
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--theme-elevation-800);
+  transition: background-color 120ms;
 
   &:hover,
   &:focus-visible {
-    border-color: var(--ck-violet);
-    transform: translateY(-1px);
+    text-decoration: none;
+    background: var(--theme-elevation-100);
+  }
+
+  &.active,
+  &:has(.nav__link-indicator) {
+    padding-left: 10px;
+    background: var(--ck-accent-soft);
+    color: var(--ck-accent);
+    font-weight: 600;
   }
 }
 
-.ck-card--hot {
-  border-left: 4px solid var(--ck-gold);
+html[data-theme="dark"] .nav__link.active,
+html[data-theme="dark"] .nav__link:has(.nav__link-indicator) {
+  color: var(--ck-accent-text);
 }
 
-.ck-card__value {
-  font-size: 32px;
+.nav__link-indicator {
+  display: none;
+}
+
+.ck-nav-extra {
+  width: 100%;
+  margin: 0 0 18px;
+}
+
+.ck-nav-extra__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ck-muted);
 }
 
-.ck-card__label {
+.nav__link.ck-nav-extra__link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   font-weight: 500;
 }
 
-.ck-card__hint {
-  margin: 0;
-  font-size: 13px;
-  color: var(--theme-elevation-500);
+/* Lists: one bordered card, quiet uppercase headers, hover rows instead of zebra stripes. */
+.collection-list .table {
+  overflow: hidden;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+  box-shadow: var(--ck-shadow);
+
+  thead th {
+    padding-block: 10px;
+    background: var(--ck-surface-2);
+    border-bottom: 1px solid var(--ck-line);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ck-muted);
+  }
+
+  tbody tr,
+  tbody tr:nth-child(odd) {
+    background: transparent;
+  }
+
+  tbody tr:not(:last-child) td {
+    border-bottom: 1px solid var(--ck-line);
+  }
+
+  tbody tr:hover {
+    background: var(--ck-surface-2);
+  }
+
+  td {
+    vertical-align: middle;
+    padding-block: 12px;
+  }
+
+  tbody td a {
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
-.ck-list,
-.ck-status {
+/* Status badges in list cells (src/payload/components/StatusCell.tsx). */
+.ck-status-badge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.ck-status-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.ck-status-badge--success {
+  background: var(--ck-green-soft);
+  color: var(--ck-green);
+}
+
+.ck-status-badge--warn {
+  background: var(--ck-amber-soft);
+  color: var(--ck-amber);
+}
+
+.ck-status-badge--danger {
+  background: var(--ck-red-soft);
+  color: var(--ck-red);
+}
+
+.ck-status-badge--info {
+  background: var(--ck-accent-soft);
+  color: var(--ck-accent);
+}
+
+.ck-status-badge--neutral {
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-650);
+}
+
+/*
+ * ===================== Sign-in, password and two-step screens =====================
+ * Payload's minimal template (sign-in, forgot/reset password) and payload-totp's
+ * verify/setup views. The brand panel and two-step help links are real elements
+ * from src/payload/components/AuthChrome.tsx, shown only while one of these
+ * screens is on the page.
+ */
+.ck-auth-panel,
+.ck-auth-otp-help {
+  display: none;
+}
+
+.template-minimal {
+  background: var(--theme-bg);
+}
+
+.template-minimal .template-minimal__wrap {
+  max-width: 400px;
+}
+
+/* Compact brand row above the heading, aligned with the form. */
+.template-minimal .login__brand {
+  justify-content: flex-start;
+  margin-bottom: 36px;
+
+  .ckmf-logo {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.ck-login-intro {
+  margin-bottom: 28px;
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 10px 0 0;
+    font-size: 15px;
+    color: var(--ck-muted);
+  }
+}
+
+/* Fields: taller inputs, softer corners, brand focus ring. */
+.template-minimal .login-fields,
+.template-minimal .login__form__inputWrap {
+  gap: 18px;
+}
+
+.template-minimal .field-type {
+  margin-bottom: 0;
+
+  .field-label {
+    margin-bottom: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  input {
+    height: 46px;
+    padding-inline: 14px;
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: var(--ck-radius-sm);
+    background: var(--ck-surface);
+    box-shadow: 0 1px 2px rgb(20 20 70 / 5%);
+    font-size: 15px;
+
+    &:hover {
+      border-color: var(--theme-elevation-250);
+    }
+  }
+}
+
+.template-minimal a[href*="forgot"] {
+  display: inline-block;
+  margin-top: -6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ck-accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+html[data-theme="dark"] .template-minimal a[href*="forgot"] {
+  color: var(--ck-accent-text);
+}
+
+.template-minimal .btn--style-primary {
+  width: 100%;
+  height: 46px;
+  margin-top: 8px;
+  border-radius: var(--ck-radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* What happens next, then a way back to the public site. */
+.ck-login-foot {
   display: grid;
-  margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
+  gap: 22px;
+  margin-top: 28px;
+}
 
-  li {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--theme-elevation-100);
+.ck-login-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--ck-line);
+  border-radius: 12px;
+  background: var(--ck-surface);
+
+  p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--theme-elevation-700);
   }
 
-  li:last-child {
-    border-bottom: 0;
+  strong {
+    color: var(--ck-ink);
   }
 }
 
-.ck-status {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  column-gap: 32px;
+.ck-auth-link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-self: start;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--theme-elevation-700);
+  text-decoration: none;
 
-  li:last-child {
-    border-bottom: 1px solid var(--theme-elevation-100);
+  &:hover {
+    color: var(--ck-ink);
+    text-decoration: underline;
   }
+}
+
+.ck-flip {
+  transform: scaleX(-1);
+}
+
+/* ---- Two-step verification and setup (payload-totp) ---- */
+.template-minimal:has(input[autocomplete="one-time-code"]) {
+  height: auto;
+  min-height: 100vh;
+
+  .template-minimal__wrap {
+    max-width: 440px !important; /* the plugin sets 600px with !important */
+    gap: 14px;
+  }
+
+  /* Shield badge above the heading. */
+  .template-minimal__wrap::before {
+    content: "";
+    width: 60px;
+    height: 60px;
+    margin-bottom: 10px;
+    border-radius: 18px;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23252580' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")
+        center / 28px no-repeat,
+      var(--ck-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--ck-accent-line);
+  }
+
+  h1 {
+    font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  p {
+    max-width: 380px;
+    font-size: 15px;
+    color: var(--ck-muted);
+  }
+
+  form {
+    margin-top: 18px;
+  }
+
+  /* Six large digit boxes, split 3 + 3 for easier reading (Proton, Remote). */
+  div:has(> input[maxlength="1"]) {
+    gap: 10px;
+
+    /* The plugin's sliding focus ring and glow assume 32px boxes; use a native focus style instead. */
+    > div {
+      display: none;
+    }
+  }
+
+  input[maxlength="1"] {
+    width: 52px;
+    height: 62px;
+    border: 1.5px solid var(--theme-elevation-150);
+    border-radius: 12px;
+    background: var(--ck-surface);
+    box-shadow: 0 1px 2px rgb(20 20 70 / 6%);
+    font-size: 26px;
+    font-weight: 650;
+    color: var(--ck-ink);
+    font-variant-numeric: tabular-nums;
+    transition:
+      border-color 120ms,
+      box-shadow 120ms;
+
+    &:nth-of-type(3) {
+      margin-right: 14px;
+    }
+
+    &:hover {
+      border-color: var(--theme-elevation-250);
+    }
+
+    &:focus {
+      border-color: var(--ck-accent);
+      background: var(--ck-surface);
+      box-shadow: 0 0 0 4px var(--ck-accent-soft);
+    }
+
+    /* While the code is being checked. */
+    &:disabled {
+      color: var(--ck-muted);
+      background: var(--ck-surface-2);
+      animation: ck-otp-pulse 1.1s ease-in-out infinite;
+    }
+  }
+}
+
+html[data-theme="dark"] .template-minimal:has(input[autocomplete="one-time-code"]) {
+  .template-minimal__wrap::before {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4b478' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")
+        center / 28px no-repeat,
+      var(--ck-accent-soft);
+  }
+
+  input[maxlength="1"] {
+    background: var(--ck-surface-2);
+  }
+}
+
+/* Narrow phones: keep all six boxes clear of the screen edges. */
+@media (width < 420px) {
+  .template-minimal:has(input[autocomplete="one-time-code"]) {
+    div:has(> input[maxlength="1"]) {
+      gap: 8px;
+    }
+
+    input[maxlength="1"] {
+      width: 44px;
+      height: 54px;
+      font-size: 22px;
+
+      &:nth-of-type(3) {
+        margin-right: 10px;
+      }
+    }
+  }
+}
+
+@keyframes ck-otp-pulse {
+  50% {
+    border-color: var(--ck-accent-line);
+  }
+}
+
+/*
+ * Setup: frame the QR code. The plugin draws it light-on-dark and flips it with
+ * `filter: invert(1)` (forceWhiteBackgroundOnQrCode makes dark mode do the same),
+ * so these colours are written inverted: #000 shows as white, #1a1a1a as a light grey line.
+ */
+.template-minimal img[alt="2FA QR Code"] {
+  padding: 14px;
+  border: 1px solid #1a1a1a;
+  border-radius: 18px;
+  background: #000;
+}
+
+/* "Add code manually" and the revealed key. */
+.template-minimal:has(input[autocomplete="one-time-code"]) button:not([type="submit"]) {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ck-accent);
+}
+
+html[data-theme="dark"] .template-minimal:has(input[autocomplete="one-time-code"]) button:not([type="submit"]) {
+  color: var(--ck-accent-text);
+}
+
+.template-minimal:has(input[autocomplete="one-time-code"]) code {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+}
+
+/* In the page flow, straight after the form section, and pulled up into that section's
+   bottom padding: on tall screens it sits at the foot of the screen, and on short ones it
+   follows the code boxes instead of covering them. */
+body:has(input[autocomplete="one-time-code"]) .template-minimal {
+  padding-bottom: 112px;
+}
+
+.ck-auth-otp-help {
+  position: relative;
+  z-index: 1;
+  margin-top: -100px;
+  padding-bottom: 28px;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 0 24px;
+  text-align: center;
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ck-muted);
+  }
+}
+
+body:has(input[autocomplete="one-time-code"]) .ck-auth-otp-help {
+  display: flex;
+}
+
+/* Wide screens: form column on the left, portrait panel on the right (Braintrust, Deputy). */
+@media (width >= 1024px) {
+  .template-minimal {
+    padding-right: calc(48vw + 12px);
+  }
+
+  body:has(.template-minimal) .ck-auth-panel {
+    display: block;
+  }
+
+  /* The sign-in form already shows the name beside its logo. */
+  body:has(.login__brand) .ck-auth-panel__top {
+    display: none;
+  }
+
+  .ck-auth-otp-help {
+    margin-right: calc(48vw + 12px);
+  }
+
+  .ck-auth-panel {
+    position: fixed;
+    inset: 12px 12px 12px auto;
+    z-index: 1;
+    width: 48vw;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--ck-indigo);
+    color: var(--ck-cream);
+  }
+
+  .ck-auth-panel__img {
+    object-fit: cover;
+    object-position: 50% 22%;
+  }
+
+  .ck-auth-panel__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgb(22 22 79 / 55%) 0%, transparent 22%),
+      linear-gradient(
+        to top,
+        var(--ck-indigo-deep) 0%,
+        rgb(22 22 79 / 92%) 26%,
+        rgb(22 22 79 / 35%) 55%,
+        transparent 72%
+      );
+  }
+
+  .ck-auth-panel__mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ck-auth-panel__top {
+    position: absolute;
+    top: 32px;
+    left: 40px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
+    font-size: 19px;
+    font-weight: 400;
+  }
+
+  .ck-auth-panel__body {
+    position: absolute;
+    inset: auto 40px 40px;
+    max-width: 560px;
+  }
+
+  .ck-auth-panel__eyebrow {
+    margin: 0 0 14px;
+    padding-top: 18px;
+    border-top: 1.5px solid var(--ck-gold);
+    width: fit-content;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ck-gold);
+  }
+
+  .ck-auth-panel__title {
+    margin: 0;
+    font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
+    font-size: clamp(40px, 3.7vw, 58px);
+    font-weight: 400;
+    line-height: 1.02;
+  }
+
+  .ck-auth-panel__text {
+    margin: 14px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 82%);
+  }
+
+  .ck-auth-panel__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      padding: 6px 12px;
+      border: 1px solid rgb(255 255 255 / 18%);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 8%);
+      backdrop-filter: blur(6px);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgb(255 255 255 / 90%);
+    }
+
+    svg {
+      color: var(--ck-gold);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .template-minimal input[maxlength="1"]:disabled {
+    animation: none;
+  }
+}
+
+/* ============================ Custom admin views ============================ */
+.ck-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ck-muted {
+  color: var(--ck-muted);
+}
+
+.ck-dash {
+  display: grid;
+  /* minmax(0, …) lets wide children (tables, the period control) scroll instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 8px;
+  padding-bottom: 64px;
+}
+
+/* Page header: date eyebrow, serif title, actions on the right (Jobber, Canny). */
+.ck-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 4px;
+}
+
+.ck-head__eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ck-gold-text);
+}
+
+.ck-head__title {
+  margin: 0;
+  font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
+  font-size: clamp(34px, 3vw, 44px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.ck-head__lede {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--ck-muted);
+}
+
+.ck-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Buttons used by the custom views (links styled as buttons). */
+.ck-btn {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--ck-radius-sm);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    box-shadow 120ms;
+
+  &:focus-visible {
+    outline: 2px solid var(--ck-accent);
+    outline-offset: 2px;
+  }
+}
+
+.ck-btn--sm {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+.ck-btn--primary {
+  background: var(--ck-button);
+  color: var(--ck-on-button);
+  box-shadow: 0 1px 2px rgb(20 20 70 / 20%);
+
+  &:hover {
+    background: var(--ck-button-hover);
+  }
+}
+
+.ck-btn--ghost {
+  background: var(--ck-surface);
+  border-color: var(--theme-elevation-150);
+  color: var(--ck-ink);
+
+  &:hover {
+    border-color: var(--theme-elevation-250);
+    background: var(--ck-surface-2);
+  }
+}
+
+/* Icon chips: a tinted square behind an icon. */
+.ck-chip {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--ck-accent-soft);
+  color: var(--ck-accent);
+}
+
+html[data-theme="dark"] .ck-chip {
+  color: var(--ck-accent-text);
+}
+
+.ck-chip--muted {
+  background: var(--ck-surface-2);
+  color: var(--theme-elevation-700);
+  box-shadow: inset 0 0 0 1px var(--ck-line);
+}
+
+html[data-theme="dark"] .ck-chip--muted {
+  color: var(--theme-elevation-700);
+}
+
+.ck-chip--lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+
+.ck-chip--on {
+  background: var(--ck-green-soft);
+  color: var(--ck-green);
+}
+
+.ck-chip--warn {
+  background: var(--ck-amber-soft);
+  color: var(--ck-amber);
+}
+
+.ck-chip--error {
+  background: var(--ck-red-soft);
+  color: var(--ck-red);
+}
+
+.ck-chip--brand {
+  background: var(--ck-accent-soft);
+}
+
+/* Status dots. */
+.ck-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--theme-elevation-250);
+}
+
+.ck-dot--on {
+  background: var(--ck-green);
+  box-shadow: 0 0 0 3px var(--ck-green-soft);
+}
+
+.ck-dot--warn {
+  background: #e0a020;
+  box-shadow: 0 0 0 3px var(--ck-amber-soft);
+}
+
+.ck-dot--net {
+  background: var(--ck-accent);
+}
+
+.ck-dot--ref {
+  background: var(--ck-gold);
+}
+
+.ck-ok {
+  color: var(--ck-green);
+}
+
+.ck-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--ck-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ck-line);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--theme-elevation-700);
 }
 
 .ck-pill {
   flex-shrink: 0;
-  padding: 2px 10px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .ck-pill--on {
-  background: rgb(112 34 138 / 14%);
-  color: var(--ck-violet);
+  background: var(--ck-green-soft);
+  color: var(--ck-green);
 }
 
 .ck-pill--off {
@@ -183,28 +1078,839 @@
 }
 
 .ck-pill--warn {
-  background: rgb(216 180 90 / 22%);
-  color: #7a5a12;
+  background: var(--ck-amber-soft);
+  color: var(--ck-amber);
 }
 
-html[data-theme="dark"] {
-  .ck-pill--on {
-    color: #dfa6e9;
+/* Work-queue stat cards (Jira summary strip, Canny KPI cards). */
+.ck-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.ck-stat {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+  box-shadow: var(--ck-shadow);
+  color: var(--ck-ink);
+  text-decoration: none;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms,
+    transform 150ms;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--ck-accent-line);
+    box-shadow: var(--ck-shadow-hover);
+    transform: translateY(-1px);
   }
 
-  .ck-pill--warn {
+  &:focus-visible {
+    outline: 2px solid var(--ck-accent);
+    outline-offset: 2px;
+  }
+}
+
+.ck-stat__top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.ck-stat__label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--theme-elevation-700);
+}
+
+.ck-stat__value {
+  font-size: 36px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ck-stat__foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--ck-line);
+  font-size: 13px;
+  color: var(--ck-muted);
+}
+
+.ck-stat--hot .ck-stat__foot {
+  font-weight: 600;
+  color: var(--ck-ink);
+}
+
+.ck-stat__arrow {
+  margin-left: auto;
+  transition: transform 150ms;
+}
+
+.ck-stat:hover .ck-stat__arrow {
+  transform: translateX(3px);
+}
+
+/* Dashboard: main column plus a side rail. */
+.ck-dash__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (width >= 1180px) {
+  .ck-dash__layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+.ck-dash__main,
+.ck-dash__side {
+  display: grid;
+  gap: 24px;
+}
+
+/* Panels. */
+.ck-panel {
+  padding: 20px 22px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+  box-shadow: var(--ck-shadow);
+}
+
+.ck-panel--flush {
+  padding-bottom: 8px;
+}
+
+.ck-panel__head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.ck-panel__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.ck-panel__sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--ck-muted);
+}
+
+.ck-panel__count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ck-muted);
+  white-space: nowrap;
+}
+
+.ck-panel__note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--ck-muted);
+}
+
+.ck-panel__note svg {
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+.ck-empty {
+  margin: 0;
+  padding: 20px 0 12px;
+  font-size: 14px;
+  color: var(--ck-muted);
+}
+
+/* Money metrics side by side, divided (Asana insights, Whop stats). */
+.ck-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  border-top: 1px solid var(--ck-line);
+}
+
+.ck-metric {
+  display: grid;
+  gap: 6px;
+  padding: 18px 20px 4px 0;
+
+  & + & {
+    padding-left: 20px;
+    border-left: 1px solid var(--ck-line);
+  }
+}
+
+.ck-metric__label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ck-muted);
+}
+
+.ck-metric__value {
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bar chart (src/payload/components/BarChart.tsx). */
+.ck-chart {
+  margin: 8px 0 0;
+
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+}
+
+.ck-chart__base {
+  stroke: var(--ck-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.ck-chart__bar {
+  fill: var(--ck-accent);
+  fill-opacity: 0.28;
+  transition: fill-opacity 120ms;
+
+  &:hover {
+    fill-opacity: 0.6;
+  }
+}
+
+.ck-chart__bar--peak {
+  fill-opacity: 0.85;
+}
+
+.ck-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--ck-muted);
+}
+
+/* Row lists (page content, shortcuts). */
+.ck-rows {
+  display: grid;
+  gap: 2px;
+  margin: 0 -10px;
+  padding: 0;
+  list-style: none;
+}
+
+.ck-rows--compact {
+  margin-top: 12px;
+}
+
+.ck-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border-radius: var(--ck-radius-sm);
+  color: var(--ck-ink);
+  text-decoration: none;
+  transition: background-color 120ms;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ck-surface-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ck-accent);
+    outline-offset: -2px;
+  }
+}
+
+.ck-rows--compact .ck-row {
+  padding-block: 7px;
+
+  .ck-chip {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+}
+
+.ck-row__main {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ck-row__title {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.ck-row__meta {
+  font-size: 12.5px;
+  color: var(--ck-muted);
+}
+
+.ck-row__go {
+  flex-shrink: 0;
+  color: var(--ck-muted);
+  transition: transform 150ms;
+}
+
+.ck-row:hover .ck-row__go {
+  transform: translateX(2px);
+  color: var(--ck-ink);
+}
+
+/* Site status checklist. */
+.ck-progress {
+  height: 6px;
+  margin: -4px 0 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ck-accent);
+  }
+}
+
+.ck-status {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 14px;
+    border-bottom: 1px dashed var(--ck-line);
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+}
+
+.ck-status__label {
+  flex: 1;
+}
+
+.ck-status__value {
+  font-size: 13px;
+  color: var(--ck-muted);
+
+  &.is-on {
+    font-weight: 600;
+    color: var(--ck-green);
+  }
+}
+
+/* Activity feed grouped by day (Jira, Jobber). */
+.ck-feed {
+  display: grid;
+  gap: 14px;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.ck-feed__day {
+  margin: 0 0 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ck-muted);
+}
+
+.ck-feed__item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+
+  /* Timeline thread between avatars. */
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 40px;
+    bottom: -8px;
+    width: 1px;
+    background: var(--ck-line);
+  }
+}
+
+.ck-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ck-indigo);
+  color: var(--ck-cream);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ck-feed__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ck-feed__target {
+  color: var(--ck-muted);
+}
+
+.ck-feed__time {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: var(--ck-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================== Finance overview ============================== */
+.ck-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Segmented period control (Mixpanel, Stripe). */
+.ck-segmented {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--ck-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ck-line);
+
+  a {
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 550;
+    color: var(--theme-elevation-650);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--ck-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ck-accent);
+      outline-offset: 1px;
+    }
+  }
+
+  a.is-active {
+    background: var(--ck-surface);
+    color: var(--ck-ink);
+    box-shadow:
+      0 1px 2px rgb(20 20 70 / 10%),
+      inset 0 0 0 1px var(--ck-line);
+  }
+}
+
+.ck-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--ck-line);
+  border-radius: 11px;
+  background: var(--ck-surface);
+}
+
+.ck-range__icon {
+  color: var(--ck-muted);
+}
+
+.ck-range__field {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ck-muted);
+
+  input {
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--ck-line);
+    border-radius: 7px;
+    background: var(--theme-input-bg);
+    color: var(--theme-text);
+    font: inherit;
+    font-weight: 500;
+
+    &:focus {
+      border-color: var(--ck-accent);
+      box-shadow: 0 0 0 3px var(--ck-accent-soft);
+      outline: none;
+    }
+  }
+}
+
+.ck-range__sep {
+  color: var(--ck-muted);
+}
+
+/* Payment status strip (HoneyBook, Jira). */
+.ck-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+  box-shadow: var(--ck-shadow);
+}
+
+.ck-strip__item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px 20px;
+
+  & + & {
+    border-left: 1px solid var(--ck-line);
+  }
+
+  > span:last-child {
+    display: grid;
+    gap: 2px;
+  }
+}
+
+.ck-strip__value {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ck-strip__label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ck-strip__hint {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ck-muted);
+}
+
+.ck-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ck-section-head__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.ck-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.ck-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ck-kpi__top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ck-kpi__label {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ck-muted);
+}
+
+.ck-kpi__value {
+  margin: 2px 0 0;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ck-kpi__note {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 78%);
+
+  a {
+    color: #fff;
+  }
+}
+
+/* The USD-equivalent card is a flat indigo panel, like the site's bands. */
+.ck-kpi--feature {
+  border-color: transparent;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Cg fill='%23faf6ef' opacity='.07'%3E%3Cellipse rx='6' ry='9.5' transform='translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(60) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(120) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(180) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(240) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(300) translate(0 -9)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='%23d4b478' fill-opacity='.5'/%3E%3C/svg%3E")
+      right -70px bottom -90px / 260px no-repeat,
+    radial-gradient(120% 120% at 100% 0%, rgb(255 255 255 / 9%) 0%, transparent 55%),
+    var(--ck-indigo);
+  color: var(--ck-cream);
+
+  .ck-kpi__label {
+    color: rgb(255 255 255 / 80%);
+  }
+
+  .ck-kpi__top svg {
     color: var(--ck-gold);
   }
 }
 
-.ck-shortcuts {
+/* Net vs refunded share. */
+.ck-split {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+  margin: 14px 0 6px;
+
+  span {
+    border-radius: 999px;
+  }
+}
+
+.ck-split__net {
+  background: var(--ck-accent);
+}
+
+.ck-split__ref {
+  background: var(--ck-gold);
+}
+
+.ck-lines {
+  display: grid;
+  margin: 4px 0 0;
+}
+
+.ck-lines__row {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--ck-line);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  dt {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--theme-elevation-700);
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.is-strong {
+    font-weight: 650;
+
+    dt {
+      color: var(--ck-ink);
+    }
+  }
+}
+
+/* Settlement table (Xero). */
+.ck-table-wrap {
+  margin: 0 -22px;
+  overflow-x: auto;
+}
+
+.ck-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th,
+  td {
+    padding: 12px 22px;
+    text-align: left;
+    border-top: 1px solid var(--ck-line);
+    white-space: nowrap;
+  }
+
+  thead th {
+    background: var(--ck-surface-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ck-muted);
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.ck-table__rate {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--ck-surface-2);
+  font-size: 12px;
+}
+
+/* Export call-to-action (Stripe banner row). */
+.ck-export {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 18px;
+  align-items: center;
+}
 
-  .btn {
-    margin: 0;
+.ck-export__text {
+  flex: 1 1 360px;
+}
+
+.ck-export__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Finance page for people without finance access. */
+.ck-locked {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 460px;
+  margin: 10vh auto 0;
+  padding: 40px 32px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+  text-align: center;
+
+  .ck-btn {
+    margin-top: 12px;
   }
+}
+
+@media (width <= 720px) {
+  .ck-toolbar,
+  .ck-range {
+    width: 100%;
+  }
+
+  .ck-range__field {
+    flex: 1 1 140px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .ck-range__sep {
+    display: none;
+  }
+
+  .ck-metric + .ck-metric,
+  .ck-strip__item + .ck-strip__item {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--ck-line);
+  }
+
+  .ck-strip__item + .ck-strip__item {
+    padding-left: 20px;
+  }
+
+  .ck-head__actions,
+  .ck-head__actions .ck-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-stat,
+  .ck-stat__arrow,
+  .ck-row__go {
+    transition: none;
+  }
+
+  .ck-stat:hover {
+    transform: none;
+  }
+}
+
+.ck-auth-panel__title span {
+  display: block;
 }
 
 /* Comfort Kwaw mark in place of Payload's logo and icon. */

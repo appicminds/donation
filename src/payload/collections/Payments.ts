@@ -56,7 +56,7 @@ export const Payments: CollectionConfig = {
       index: true,
       options: PAYMENT_STATUSES.map((s) => ({ label: s.replace(/_/g, " "), value: s })),
       access: system,
-      admin: { position: "sidebar", readOnly: true },
+      admin: { position: "sidebar", readOnly: true, components: { Cell: "/payload/components/StatusCell#StatusCell" } },
     },
     { ...money("amountMinor", "Amount (minor units)"), required: true },
     {

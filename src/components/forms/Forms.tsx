@@ -19,13 +19,18 @@ function usePrefillFromQuery(labelledBy: string) {
     const params = new URLSearchParams(window.location.search);
     const form = document.querySelector<HTMLFormElement>(`form[aria-labelledby="${labelledBy}"]`);
     if (!form) return;
-    for (const key of ["name", "message"] as const) {
+    for (const key of ["name", "country", "relationship", "message"] as const) {
       const value = params.get(key)?.trim();
       const el = form.elements.namedItem(key);
       if (!value || !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || el.value) continue;
       const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")?.set;
       setter?.call(el, value.slice(0, el.maxLength > 0 ? el.maxLength : undefined));
       el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    // The home page card's "Remain anonymous" box: "off" when the visitor unticked it.
+    if (params.get("anonymous") === "off") {
+      const box = form.querySelector<HTMLInputElement>('input[type="checkbox"][name="anonymous"]');
+      if (box?.checked) box.click();
     }
   }, [labelledBy]);
 }

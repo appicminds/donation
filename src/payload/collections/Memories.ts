@@ -61,7 +61,7 @@ export const Memories: CollectionConfig = {
         { label: "Hidden from public view", value: "hidden" },
         { label: "Removed", value: "removed" },
       ],
-      admin: { position: "sidebar" },
+      admin: { position: "sidebar", components: { Cell: "/payload/components/StatusCell#StatusCell" } },
     },
     {
       name: "ipHash",
