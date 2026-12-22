@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { isMailOnly } from "@/payload/roles";
 
 /** Where the 2-step code screen sends people back to (it only accepts admin paths). */
 const VERIFY = "/admin/verify-totp?back=%2Fadmin%2Fwebmail";
+/** Everyone but Mail-only staff must set up 2-step before Webmail opens. */
+const SETUP = "/admin/setup-totp?back=%2Fadmin%2Fwebmail";
 
 export function LoginForm({ domain }: { domain: string | null }) {
   const [email, setEmail] = useState("");
@@ -32,7 +35,7 @@ export function LoginForm({ domain }: { domain: string | null }) {
         return;
       }
       // A full page load, so the new session cookie is used everywhere.
-      window.location.assign(data.user.hasTotp ? VERIFY : "/webmail/inbox");
+      window.location.assign(data.user.hasTotp ? VERIFY : isMailOnly(data.user.roles) ? "/webmail/inbox" : SETUP);
     } catch {
       setError("Could not reach the server. Try again.");
       setBusy(false);
