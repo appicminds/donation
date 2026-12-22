@@ -97,7 +97,7 @@ async function completeSignIn(payload: Payload, email: string, method: string) {
  * Unknown emails get a row with an unsendable code, so wrong guesses behave the same.
  */
 export async function requestDonorCode(_prev: FormState, form: FormData): Promise<FormState> {
-  if (!hasDatabase()) return { status: "error", message: "Donor accounts are not available yet." };
+  if (!hasDatabase()) return { status: "error", message: "Contributor accounts are not available yet." };
   if (form.get("website")) redirect("/account/code"); // bots: look like success, do nothing
   const blocked = await guard(form);
   if (blocked) return blocked;
@@ -180,7 +180,7 @@ export async function requestDonorCode(_prev: FormState, form: FormData): Promis
 
 /** Check an emailed code (A1-14): five tries, single use, 20 minutes. */
 export async function verifyDonorCode(_prev: FormState, form: FormData): Promise<FormState> {
-  if (!hasDatabase()) return { status: "error", message: "Donor accounts are not available yet." };
+  if (!hasDatabase()) return { status: "error", message: "Contributor accounts are not available yet." };
   const email = await pendingEmail();
   if (!email) redirect("/account?expired=1");
   const blocked = await guard(form);
@@ -253,7 +253,7 @@ export async function verifyDonorCode(_prev: FormState, form: FormData): Promise
 
 /** Email and password (A1-16). Failures never say which part was wrong. */
 export async function signInWithPassword(_prev: FormState, form: FormData): Promise<FormState> {
-  if (!hasDatabase()) return { status: "error", message: "Donor accounts are not available yet." };
+  if (!hasDatabase()) return { status: "error", message: "Contributor accounts are not available yet." };
   const blocked = await guard(form);
   if (blocked) return blocked;
 

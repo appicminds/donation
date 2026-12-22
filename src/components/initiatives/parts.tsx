@@ -19,7 +19,7 @@ export function Arrow() {
 type Photo = { src: string; width: number; height: number; alt: string };
 
 const BADGE: Record<Stage, string> = {
-  ongoing: "bg-[#f3eff8] text-navy",
+  ongoing: "bg-[#f3eff8] text-legacy",
   completed: "bg-[#dfffdb] text-[#328e27]",
   upcoming: "bg-[#faf6ef] text-[#7a5a1e]",
 };
@@ -38,7 +38,7 @@ export function StageBadge({ stage }: { stage: Stage }) {
       ) : (
         <span
           aria-hidden="true"
-          className={cn("size-2 rounded-full", stage === "ongoing" ? "bg-navy" : "border-[1.5px] border-[#7a5a1e]")}
+          className={cn("size-2 rounded-full", stage === "ongoing" ? "bg-legacy" : "border-[1.5px] border-[#7a5a1e]")}
         />
       )}
       {STAGE_LABELS[stage]}
@@ -93,12 +93,12 @@ export function WorkCard({
         </div>
         <div>
           <Heading className="font-editorial text-[30px] leading-[1.1] font-normal text-ink-deep">{title}</Heading>
-          {subtitle && <p className="mt-1 font-editorial text-xl text-navy italic">{subtitle}</p>}
+          {subtitle && <p className="mt-1 font-editorial text-xl text-legacy italic">{subtitle}</p>}
         </div>
         <p className="leading-[1.6] text-[#4e3e55]">{summary}</p>
         <Link
           href={href}
-          className="mt-auto border-b-[1.5px] border-[#c9a24a] pt-2 pb-1 text-[15px] font-semibold text-[#3b0f48] group-hover:text-navy after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-4"
+          className="mt-auto border-b-[1.5px] border-[#c9a24a] pt-2 pb-1 text-[15px] font-semibold text-[#3b0f48] group-hover:text-legacy after:absolute after:inset-0 after:content-[''] focus-visible:outline-offset-4"
         >
           {stage === "completed" ? "Read the story" : "Learn more"} <Arrow />
           <span className="sr-only">: {title}</span>
@@ -110,7 +110,7 @@ export function WorkCard({
 
 export function PreviewNotice({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="mb-8 rounded-lg bg-[#f3eff8] px-4 py-3 font-ui text-sm text-navy">
+    <p role="status" className="mb-8 rounded-lg bg-[#f3eff8] px-4 py-3 font-ui text-sm text-legacy">
       {children}
     </p>
   );
@@ -178,7 +178,7 @@ export function UpdatesList({
                 {u.project && projectHref && (
                   <>
                     {" · "}
-                    <Link className="underline underline-offset-4 hover:text-navy" href={projectHref(u.project.slug)}>
+                    <Link className="underline underline-offset-4 hover:text-legacy" href={projectHref(u.project.slug)}>
                       {u.project.title}
                     </Link>
                   </>
@@ -219,7 +219,7 @@ export function ReportsList({ reports }: { reports: PublicReport[] }) {
             {r.highlights.length > 0 && (
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {r.highlights.map((h, i) => (
-                  <div key={i} className="flex flex-col rounded-xl bg-navy p-4">
+                  <div key={i} className="flex flex-col rounded-xl bg-legacy p-4">
                     <dt className="text-sm text-[#faf6ef]">{h.label}</dt>
                     <dd className="order-first font-editorial text-4xl text-sand">{h.value}</dd>
                   </div>
@@ -230,7 +230,7 @@ export function ReportsList({ reports }: { reports: PublicReport[] }) {
             {r.document && (
               <a
                 href={r.document.url}
-                className="mt-auto self-start border-b-[1.5px] border-[#c9a24a] pt-2 pb-1 text-[15px] font-semibold text-[#3b0f48] hover:text-navy"
+                className="mt-auto self-start border-b-[1.5px] border-[#c9a24a] pt-2 pb-1 text-[15px] font-semibold text-[#3b0f48] hover:text-legacy"
               >
                 Download {r.document.title} (PDF
                 {fileSize(r.document.filesize) ? `, ${fileSize(r.document.filesize)}` : ""})
@@ -247,7 +247,7 @@ export function ReportsList({ reports }: { reports: PublicReport[] }) {
 export function LegacyContinues() {
   const c = initiativesPage.legacy;
   return (
-    <section aria-labelledby="legacy-continues" className="bg-navy py-16 font-ui text-white sm:py-24">
+    <section aria-labelledby="legacy-continues" className="bg-legacy py-16 font-ui text-white sm:py-24">
       <div className={cn(impactContainer, "mx-auto max-w-[1000px] text-center")}>
         <h2 id="legacy-continues" className="font-ui text-[13px] font-semibold tracking-[0.24em] text-sand uppercase">
           {c.eyebrow}

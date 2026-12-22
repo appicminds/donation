@@ -52,7 +52,7 @@ export function GalleryGrid({ photos, className }: { photos: GalleryPhoto[]; cla
                 }}
                 type="button"
                 onClick={() => open(i)}
-                className="group block w-full overflow-hidden rounded-2xl bg-plum shadow-md ring-1 ring-ink/10"
+                className="group block w-full overflow-hidden rounded-2xl bg-royal-deep shadow-md ring-1 ring-ink/10"
                 aria-haspopup="dialog"
               >
                 <Image

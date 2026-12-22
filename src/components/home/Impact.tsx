@@ -39,7 +39,7 @@ export function ImpactSection({
               className="font-editorial text-6xl leading-[0.94] font-normal text-[#0c082c] sm:text-7xl lg:text-[100.8px] lg:leading-[95px]"
             >
               <span className="block">{c.titleLine1}</span>
-              <span className="block text-navy italic">{c.titleLine2}</span>
+              <span className="block text-legacy italic">{c.titleLine2}</span>
             </h2>
           </div>
 
@@ -57,7 +57,7 @@ export function ImpactSection({
         </div>
 
         {stats.length > 0 && (
-          <div className="mt-16 rounded-[20px] bg-navy p-4">
+          <div className="mt-16 rounded-[20px] bg-legacy p-4">
             <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-xl sm:grid-cols-2 lg:grid-cols-4">
               {stats.map((s) => (
                 <div key={s.label} className="flex flex-col gap-3 px-9 py-10">

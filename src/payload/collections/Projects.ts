@@ -30,7 +30,11 @@ export const Projects: CollectionConfig = {
     defaultColumns: ["title", "initiative", "stage", "location", "_status", "updatedAt"],
     group: "Charitable work",
     description: "Each project belongs to one initiative and has its own page under it.",
-    livePreview: { url: async ({ data, req }) => previewUrl(await pathOf(req, data)), breakpoints },
+    livePreview: {
+      url: async ({ data, req }) => previewUrl(await pathOf(req, data)),
+      breakpoints,
+      openByDefault: true,
+    },
     preview: async (doc, { req }) => previewUrl(await pathOf(req, doc)),
   },
   versions: legacyVersions,

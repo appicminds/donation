@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { mainNav, site } from "@/content/site";
+import { accountLink, mainNav, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { ButtonLink } from "@/components/ui/Button";
 import { BrandMark } from "./BrandMark";
@@ -18,17 +18,16 @@ const mobileLink = (active: boolean) =>
     active ? "border-gold font-semibold text-white" : "border-transparent",
   );
 
-type LinkClass = string | ((active: boolean) => string);
+type ByActive<T> = T | ((active: boolean) => T);
+type NavLinkProps = { href: string; className: ByActive<string>; children: ByActive<ReactNode> };
+const resolve = <T,>(value: ByActive<T>, active: boolean) =>
+  typeof value === "function" ? (value as (active: boolean) => T)(active) : value;
 
-function NavLinkWithPath({ href, className, children }: { href: string; className: LinkClass; children: ReactNode }) {
+function NavLinkWithPath({ href, className, children }: NavLinkProps) {
   const active = isActive(usePathname() ?? "/", href);
   return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={typeof className === "function" ? className(active) : className}
-    >
-      {children}
+    <Link href={href} aria-current={active ? "page" : undefined} className={resolve(className, active)}>
+      {resolve(children, active)}
     </Link>
   );
 }
@@ -39,13 +38,13 @@ function NavLinkWithPath({ href, className, children }: { href: string; classNam
  * it inside its own Suspense boundary. The fallback is the same link, not
  * marked current. Only the links wait; the header and its menu state don't.
  */
-function NavLink(props: { href: string; className: LinkClass; children: ReactNode }) {
+function NavLink(props: NavLinkProps) {
   const { href, className, children } = props;
   return (
     <Suspense
       fallback={
-        <Link href={href} className={typeof className === "function" ? className(false) : className}>
-          {children}
+        <Link href={href} className={resolve(className, false)}>
+          {resolve(children, false)}
         </Link>
       }
     >
@@ -88,75 +87,77 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 print:hidden border-b border-white/10 bg-plum/90 backdrop-blur-md">
+    // Figma: the header sits on the hero's glow and light rays; the hero continues them below.
+    <header className="sticky top-0 z-50 bg-glow rays [--rays-size:auto_1056px] print:hidden">
       <Suspense fallback={null}>
         <CloseOnNavigate onNavigate={close} />
       </Suspense>
-      <div className="mx-auto flex max-w-site items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
-        <BrandMark />
+      <div className="relative border-b border-cream/16">
+        <div className="mx-auto flex max-w-figma items-center justify-between gap-6 px-4 py-[18px] sm:px-6 lg:px-10">
+          <BrandMark onClick={() => setOpen(false)} />
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-7">
-            {mainNav.map((item) => (
-              <li key={item.href}>
-                <NavLink
-                  href={item.href}
-                  className={(active) =>
-                    cn(
-                      "relative py-2 text-sm font-medium text-white/85 transition-colors hover:text-white",
-                      "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gold after:transition-transform",
-                      active ? "text-white after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-50",
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          {/* PRD addendum A1-17: donor sign-in from every page. */}
-          <NavLink
-            href="/account"
-            className="hidden min-h-11 items-center rounded-full px-4 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white md:inline-flex"
-          >
-            Donor login
-          </NavLink>
-          <div className="hidden md:block">
-            <ButtonLink href={site.primaryCta.href} variant="outline-light" className="px-4">
-              {site.primaryCta.label}
-            </ButtonLink>
-          </div>
-          <button
-            ref={toggleRef}
-            type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10 lg:hidden"
-            aria-expanded={open}
-            aria-controls={menuId}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
+          <div className="flex items-center gap-5">
+            {/* PRD addendum A1-17: contributor sign-in from every page. */}
+            <NavLink
+              href={accountLink.href}
+              className="hidden py-2.5 text-[15px] leading-[1.2] font-medium text-white transition-colors hover:text-gold md:inline-flex"
             >
-              {open ? (
-                <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
-              ) : (
-                <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-              )}
-            </svg>
-          </button>
+              {accountLink.label}
+            </NavLink>
+            <div className="hidden md:block">
+              <ButtonLink href={site.primaryCta.href} size="sm">
+                {site.primaryCta.label}
+              </ButtonLink>
+            </div>
+            <button
+              ref={toggleRef}
+              type="button"
+              className="inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10 lg:hidden"
+              aria-expanded={open}
+              aria-controls={menuId}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                {open ? (
+                  <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
+                ) : (
+                  <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 
-      <nav id={menuId} aria-label="Main" hidden={!open} className="border-t border-white/10 bg-plum lg:hidden">
+      <nav aria-label="Main" className="relative hidden border-b border-cream/16 lg:block">
+        <ul className="mx-auto flex h-[54px] max-w-figma items-center gap-1 px-6 xl:px-10">
+          {mainNav.map((item) => (
+            <li key={item.href} className="h-full">
+              <NavLink
+                href={item.href}
+                className={(active) =>
+                  cn(
+                    "flex h-full items-center border-b px-2 py-2.5 xl:px-4 text-[15px] leading-[1.2] font-medium whitespace-nowrap transition-colors",
+                    active ? "border-gold" : "border-transparent text-cream hover:border-cream/40",
+                  )
+                }
+              >
+                {(active) => <span className={active ? "text-gold-deep-gradient" : undefined}>{item.label}</span>}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav id={menuId} aria-label="Main" hidden={!open} className="relative border-b border-cream/16 lg:hidden">
         <ul className="mx-auto flex max-w-site flex-col px-4 py-3 sm:px-6">
           {mainNav.map((item) => (
             <li key={item.href}>
@@ -166,12 +167,12 @@ export function SiteHeader() {
             </li>
           ))}
           <li className="md:hidden">
-            <NavLink href="/account" className={mobileLink}>
-              Donor login
+            <NavLink href={accountLink.href} className={mobileLink}>
+              {accountLink.label}
             </NavLink>
           </li>
           <li className="pt-3 pb-1 md:hidden">
-            <ButtonLink href={site.primaryCta.href} className="w-full" arrow>
+            <ButtonLink href={site.primaryCta.href} className="w-full">
               {site.primaryCta.label}
             </ButtonLink>
           </li>

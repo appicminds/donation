@@ -1,68 +1,84 @@
 /*
- * Admin theme in the memorial's brand colours (see src/app/globals.css).
+ * Admin theme in the site's final colours (Figma node 23:1069, src/app/globals.css):
+ * deep indigo #252580, one flat gold #d4b478, cream on indigo, plum text on gold,
+ * and the site's ink #24082c, body #4e3e55 and mauve #5e4e63 text on light.
  * Payload's own styles live in `@layer payload-default`, so these unlayered
  * rules win without !important.
  *
  * Payload builds both themes from one neutral scale (dark mode reads it in
- * reverse), so retinting --color-base-* recolours every surface, border and
- * line of text: ivory and ink plum in light mode, deep plum in dark mode.
- * The anchors are the site's own: ivory #fbf7f2, muted text #5e4e63 and
- * #4e3e55, ink #32133d, plum #260b35.
+ * reverse). Each theme gets its own scale here: pale blue-white to ink in
+ * light mode, indigo surfaces with cream text in dark mode, like the site's
+ * indigo bands. Its blue "success" scale (toasts, toggles, published pills)
+ * becomes indigo the same way.
  */
 :root {
-  /* Neutrals: ivory to ink plum, from the site palette (src/app/globals.css). */
-  --color-base-0: #fffdfa;
-  --color-base-50: #f8f3ee;
-  --color-base-100: #f0e9e8;
-  --color-base-150: #e6dde1;
-  --color-base-200: #dacfd8;
-  --color-base-250: #cec2cf;
-  --color-base-300: #c2b4c6;
-  --color-base-350: #b4a6b9;
-  --color-base-400: #a798ac;
-  --color-base-450: #998a9f;
-  --color-base-500: #8c7d92;
-  --color-base-550: #7c6d82;
-  --color-base-600: #6d5d72;
+  /* Light neutrals: white and ivory #f3f8ff through mauve and body text to ink. */
+  --color-base-0: #ffffff;
+  --color-base-50: #f3f8ff;
+  --color-base-100: #eaeef6;
+  --color-base-150: #dfe2ec;
+  --color-base-200: #d2d3df;
+  --color-base-250: #c6c4d3;
+  --color-base-300: #b9b6c6;
+  --color-base-350: #aca7b8;
+  --color-base-400: #9f99ab;
+  --color-base-450: #928a9d;
+  --color-base-500: #857c90;
+  --color-base-550: #786c81;
+  --color-base-600: #6b5d72;
   --color-base-650: #5e4e63;
   --color-base-700: #4e3e55;
-  --color-base-750: #402949;
-  --color-base-800: #32133d;
-  --color-base-850: #26102f;
-  --color-base-900: #1b0a23;
-  --color-base-950: #120618;
-  --color-base-1000: #0a0310;
+  --color-base-750: #392340;
+  --color-base-800: #24082c;
+  --color-base-850: #1c0622;
+  --color-base-900: #150419;
+  --color-base-950: #0e0311;
+  --color-base-1000: #070108;
 
-  /* Payload's "success" scale (toasts, toggles, published pills) in brand violet. */
-  --color-success-50: #f8eefa;
-  --color-success-100: #f2e0f7;
-  --color-success-150: #ecd2f3;
-  --color-success-200: #e3c0ee;
-  --color-success-250: #dbade8;
-  --color-success-300: #d29be2;
-  --color-success-350: #b97dcc;
-  --color-success-400: #a060b6;
-  --color-success-450: #8843a0;
-  --color-success-500: #70228a;
-  --color-success-550: #671f80;
-  --color-success-600: #5f1c76;
-  --color-success-650: #561a6c;
-  --color-success-700: #4e1762;
-  --color-success-750: #451557;
-  --color-success-800: #3c124d;
-  --color-success-850: #341043;
-  --color-success-900: #290d35;
-  --color-success-950: #1e0a28;
+  /* Payload's "success" scale in brand indigo. */
+  --color-success-50: #eef0fb;
+  --color-success-100: #e2e4f8;
+  --color-success-150: #d6d8f4;
+  --color-success-200: #c6c8f0;
+  --color-success-250: #b6b9eb;
+  --color-success-300: #a6a9e6;
+  --color-success-350: #8288cd;
+  --color-success-400: #6067b3;
+  --color-success-450: #40479a;
+  --color-success-500: #252580;
+  --color-success-550: #222278;
+  --color-success-600: #202070;
+  --color-success-650: #1d1d68;
+  --color-success-700: #1b1b60;
+  --color-success-750: #181855;
+  --color-success-800: #15154a;
+  --color-success-850: #121240;
+  --color-success-900: #0f0f36;
+  --color-success-950: #0c0c2c;
 
-  --theme-overlay: rgb(27 10 35 / 55%);
+  --theme-overlay: rgb(14 14 48 / 55%);
 
-  --ck-plum: #260b35;
-  --ck-royal: #421052;
-  --ck-violet: #70228a;
-  --ck-violet-soft: rgb(112 34 138 / 9%);
-  --ck-violet-line: rgb(112 34 138 / 22%);
-  --ck-gold: #d8b45a;
-  --ck-gold-soft: rgb(216 180 90 / 18%);
+  /* Brand colours, the same in both themes (panels, gold details). */
+  --ck-indigo: #252580;
+  --ck-indigo-deep: #16164f;
+  --ck-gold: #d4b478;
+  --ck-gold-deep: #8a6420; /* Small gold text on light backgrounds (AA). */
+  --ck-plum: #24082c; /* Text on gold. */
+  --ck-cream: #faf6ef; /* Text on indigo. */
+  --ck-gold-text: var(--ck-gold-deep); /* Eyebrows and the logo's "Memorial Fund". */
+
+  /* Accent: charts, focus rings, progress, selected rows. */
+  --ck-accent: var(--ck-indigo);
+  --ck-accent-strong: #1b1b66;
+  --ck-accent-soft: rgb(37 37 128 / 8%);
+  --ck-accent-line: rgb(37 37 128 / 22%);
+  --ck-accent-text: var(--ck-indigo); /* Active nav, links, chips. */
+
+  /* Primary buttons: indigo with cream text on light, as on the site's white sections. */
+  --ck-button: var(--ck-indigo);
+  --ck-button-hover: #1b1b66;
+  --ck-on-button: var(--ck-cream);
+
   --ck-green: #17723e;
   --ck-green-soft: rgb(31 138 76 / 11%);
   --ck-amber: #a86a00;
@@ -78,22 +94,72 @@
   --ck-surface-2: var(--theme-elevation-50);
   --ck-radius: 14px;
   --ck-radius-sm: 9px;
-  --ck-shadow: 0 1px 2px rgb(38 11 53 / 4%), 0 1px 3px rgb(38 11 53 / 3%);
-  --ck-shadow-hover: 0 4px 14px rgb(38 11 53 / 8%);
+  --ck-shadow: 0 1px 2px rgb(20 20 70 / 5%), 0 1px 3px rgb(20 20 70 / 4%);
+  --ck-shadow-hover: 0 4px 14px rgb(20 20 70 / 9%);
   --style-radius-s: 8px;
   --style-radius-m: 10px;
 }
 
-/* Light mode, as on the site: an ivory page with white cards and fields. */
+/* Light mode, as on the site: a pale blue-white page with white cards and fields. */
 html:not([data-theme="dark"]) {
-  --theme-bg: #fbf7f2;
+  --theme-bg: #f3f8ff;
   --theme-input-bg: #fff;
   --ck-surface: #fff;
 }
 
+/* Dark mode, like the site's indigo bands: cream text, gold buttons with plum text. */
 html[data-theme="dark"] {
-  --ck-violet-soft: rgb(196 120 222 / 14%);
-  --ck-violet-line: rgb(196 120 222 / 30%);
+  --color-base-0: #ffffff;
+  --color-base-50: #faf6ef;
+  --color-base-100: #f1ecf0;
+  --color-base-150: #e3d5e8;
+  --color-base-200: #d9cce2;
+  --color-base-250: #cfc4dc;
+  --color-base-300: #c1b8d4;
+  --color-base-350: #b3abcc;
+  --color-base-400: #a59fc4;
+  --color-base-450: #958fba;
+  --color-base-500: #8580b0;
+  --color-base-550: #7673ab;
+  --color-base-600: #6866a6;
+  --color-base-650: #5958a6;
+  --color-base-700: #4a4aa6;
+  --color-base-750: #3a3a9a;
+  --color-base-800: #2e2e8e;
+  --color-base-850: #252580;
+  --color-base-900: #1e1e68;
+  --color-base-950: #151550;
+  --color-base-1000: #0b0b2b;
+
+  --color-success-50: #f2f3ff;
+  --color-success-100: #e5e7ff;
+  --color-success-150: #d9dbff;
+  --color-success-200: #ced0ff;
+  --color-success-250: #c3c6ff;
+  --color-success-300: #b8bbff;
+  --color-success-350: #b0b4fd;
+  --color-success-400: #a9adfa;
+  --color-success-450: #a1a5f8;
+  --color-success-500: #9a9ef5;
+  --color-success-550: #898eea;
+  --color-success-600: #797edf;
+  --color-success-650: #696ed3;
+  --color-success-700: #5a5ec8;
+  --color-success-750: #4c4fb5;
+  --color-success-800: #3f41a2;
+  --color-success-850: #33338f;
+  --color-success-900: #2c2c7f;
+  --color-success-950: #26266f;
+
+  --ck-accent: #aeb2ff;
+  --ck-accent-strong: #c9cbff;
+  --ck-accent-soft: rgb(174 178 255 / 14%);
+  --ck-accent-line: rgb(174 178 255 / 30%);
+  --ck-accent-text: var(--ck-gold);
+  --ck-gold-text: var(--ck-gold);
+  --ck-button: var(--ck-gold);
+  --ck-button-hover: #e0c690;
+  --ck-on-button: var(--ck-plum);
   --ck-green: #5fd08f;
   --ck-green-soft: rgb(95 208 143 / 13%);
   --ck-amber: #f0c060;
@@ -102,8 +168,8 @@ html[data-theme="dark"] {
   --ck-red-soft: rgb(255 138 122 / 13%);
   --ck-blue: #8fb0ff;
   --ck-blue-soft: rgb(143 176 255 / 14%);
-  --ck-shadow: 0 1px 2px rgb(0 0 0 / 30%);
-  --ck-shadow-hover: 0 6px 18px rgb(0 0 0 / 35%);
+  --ck-shadow: 0 1px 2px rgb(0 0 20 / 30%);
+  --ck-shadow-hover: 0 6px 18px rgb(0 0 20 / 35%);
 }
 
 /* ============================== Payload chrome ============================== */
@@ -114,12 +180,12 @@ html[data-theme="dark"] {
 }
 
 .btn--style-primary {
-  --bg-color: var(--ck-violet);
-  --hover-bg: var(--ck-royal);
-  --color: #fff;
-  --hover-color: #fff;
+  --bg-color: var(--ck-button);
+  --hover-bg: var(--ck-button-hover);
+  --color: var(--ck-on-button);
+  --hover-color: var(--ck-on-button);
 
-  box-shadow: 0 1px 2px rgb(38 11 53 / 18%);
+  box-shadow: 0 1px 2px rgb(20 20 70 / 18%);
 }
 
 /* Inputs: a violet focus ring instead of the default grey. */
@@ -127,8 +193,8 @@ html[data-theme="dark"] {
 .field-type textarea:focus,
 .field-type .rs__control--is-focused,
 .search-filter__input:focus {
-  border-color: var(--ck-violet);
-  box-shadow: 0 0 0 3px var(--ck-violet-soft);
+  border-color: var(--ck-accent);
+  box-shadow: 0 0 0 3px var(--ck-accent-soft);
   outline: none;
 }
 
@@ -174,15 +240,15 @@ html[data-theme="dark"] {
   &.active,
   &:has(.nav__link-indicator) {
     padding-left: 10px;
-    background: var(--ck-violet-soft);
-    color: var(--ck-violet);
+    background: var(--ck-accent-soft);
+    color: var(--ck-accent);
     font-weight: 600;
   }
 }
 
 html[data-theme="dark"] .nav__link.active,
 html[data-theme="dark"] .nav__link:has(.nav__link-indicator) {
-  color: #e7b8f3;
+  color: var(--ck-accent-text);
 }
 
 .nav__link-indicator {
@@ -294,41 +360,13 @@ html[data-theme="dark"] .nav__link:has(.nav__link-indicator) {
 }
 
 .ck-status-badge--info {
-  background: var(--ck-violet-soft);
-  color: var(--ck-violet);
+  background: var(--ck-accent-soft);
+  color: var(--ck-accent);
 }
 
 .ck-status-badge--neutral {
   background: var(--theme-elevation-100);
   color: var(--theme-elevation-650);
-}
-
-html[data-theme="dark"] .ck-status-badge--info {
-  color: #e7b8f3;
-}
-
-/* ================================ Brand marks ================================ */
-.ck-admin-logo {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.ck-admin-logo__name {
-  font-family: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--theme-text);
-}
-
-.ck-admin-logo__sub {
-  margin-top: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ck-gold);
 }
 
 /*
@@ -356,22 +394,9 @@ html[data-theme="dark"] .ck-status-badge--info {
   justify-content: flex-start;
   margin-bottom: 36px;
 
-  svg {
+  .ckmf-logo {
     width: 40px;
     height: 40px;
-  }
-
-  .ck-admin-logo {
-    gap: 12px;
-  }
-
-  .ck-admin-logo__name {
-    font-size: 21px;
-  }
-
-  .ck-admin-logo__sub {
-    margin-top: 2px;
-    font-size: 10px;
   }
 }
 
@@ -380,9 +405,9 @@ html[data-theme="dark"] .ck-status-badge--info {
 
   h1 {
     margin: 0;
-    font-family: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
+    font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
     font-size: 44px;
-    font-weight: 600;
+    font-weight: 400;
     line-height: 1;
     letter-spacing: -0.01em;
   }
@@ -415,7 +440,7 @@ html[data-theme="dark"] .ck-status-badge--info {
     border: 1px solid var(--theme-elevation-150);
     border-radius: var(--ck-radius-sm);
     background: var(--ck-surface);
-    box-shadow: 0 1px 2px rgb(38 11 53 / 5%);
+    box-shadow: 0 1px 2px rgb(20 20 70 / 5%);
     font-size: 15px;
 
     &:hover {
@@ -429,7 +454,7 @@ html[data-theme="dark"] .ck-status-badge--info {
   margin-top: -6px;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--ck-violet);
+  color: var(--ck-accent);
   text-decoration: none;
 
   &:hover {
@@ -438,7 +463,7 @@ html[data-theme="dark"] .ck-status-badge--info {
 }
 
 html[data-theme="dark"] .template-minimal a[href*="forgot"] {
-  color: #e7b8f3;
+  color: var(--ck-accent-text);
 }
 
 .template-minimal .btn--style-primary {
@@ -516,16 +541,16 @@ html[data-theme="dark"] .template-minimal a[href*="forgot"] {
     margin-bottom: 10px;
     border-radius: 18px;
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2370228a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23252580' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")
         center / 28px no-repeat,
-      var(--ck-violet-soft);
-    box-shadow: inset 0 0 0 1px var(--ck-violet-line);
+      var(--ck-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--ck-accent-line);
   }
 
   h1 {
-    font-family: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
+    font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
     font-size: 40px;
-    font-weight: 600;
+    font-weight: 400;
     line-height: 1.05;
   }
 
@@ -555,7 +580,7 @@ html[data-theme="dark"] .template-minimal a[href*="forgot"] {
     border: 1.5px solid var(--theme-elevation-150);
     border-radius: 12px;
     background: var(--ck-surface);
-    box-shadow: 0 1px 2px rgb(38 11 53 / 6%);
+    box-shadow: 0 1px 2px rgb(20 20 70 / 6%);
     font-size: 26px;
     font-weight: 650;
     color: var(--ck-ink);
@@ -573,9 +598,9 @@ html[data-theme="dark"] .template-minimal a[href*="forgot"] {
     }
 
     &:focus {
-      border-color: var(--ck-violet);
+      border-color: var(--ck-accent);
       background: var(--ck-surface);
-      box-shadow: 0 0 0 4px var(--ck-violet-soft);
+      box-shadow: 0 0 0 4px var(--ck-accent-soft);
     }
 
     /* While the code is being checked. */
@@ -589,7 +614,10 @@ html[data-theme="dark"] .template-minimal a[href*="forgot"] {
 
 html[data-theme="dark"] .template-minimal:has(input[autocomplete="one-time-code"]) {
   .template-minimal__wrap::before {
-    filter: brightness(1.9) saturate(0.7);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4b478' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")
+        center / 28px no-repeat,
+      var(--ck-accent-soft);
   }
 
   input[maxlength="1"] {
@@ -618,7 +646,7 @@ html[data-theme="dark"] .template-minimal:has(input[autocomplete="one-time-code"
 
 @keyframes ck-otp-pulse {
   50% {
-    border-color: var(--ck-violet-line);
+    border-color: var(--ck-accent-line);
   }
 }
 
@@ -639,11 +667,11 @@ html[data-theme="dark"] .template-minimal:has(input[autocomplete="one-time-code"
   margin-top: 4px;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--ck-violet);
+  color: var(--ck-accent);
 }
 
 html[data-theme="dark"] .template-minimal:has(input[autocomplete="one-time-code"]) button:not([type="submit"]) {
-  color: #e7b8f3;
+  color: var(--ck-accent-text);
 }
 
 .template-minimal:has(input[autocomplete="one-time-code"]) code {
@@ -707,8 +735,8 @@ body:has(input[autocomplete="one-time-code"]) .ck-auth-otp-help {
     width: 48vw;
     overflow: hidden;
     border-radius: 28px;
-    background: var(--ck-plum);
-    color: #fff;
+    background: var(--ck-indigo);
+    color: var(--ck-cream);
   }
 
   .ck-auth-panel__img {
@@ -720,8 +748,19 @@ body:has(input[autocomplete="one-time-code"]) .ck-auth-otp-help {
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(to bottom, rgb(38 11 53 / 55%) 0%, transparent 22%),
-      linear-gradient(to top, var(--ck-plum) 0%, rgb(38 11 53 / 92%) 26%, rgb(38 11 53 / 35%) 55%, transparent 72%);
+      linear-gradient(to bottom, rgb(22 22 79 / 55%) 0%, transparent 22%),
+      linear-gradient(
+        to top,
+        var(--ck-indigo-deep) 0%,
+        rgb(22 22 79 / 92%) 26%,
+        rgb(22 22 79 / 35%) 55%,
+        transparent 72%
+      );
+  }
+
+  .ck-auth-panel__mark {
+    width: 28px;
+    height: 28px;
   }
 
   .ck-auth-panel__top {
@@ -731,9 +770,9 @@ body:has(input[autocomplete="one-time-code"]) .ck-auth-otp-help {
     display: flex;
     gap: 10px;
     align-items: center;
-    font-family: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
+    font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
     font-size: 19px;
-    font-weight: 600;
+    font-weight: 400;
   }
 
   .ck-auth-panel__body {
@@ -756,9 +795,9 @@ body:has(input[autocomplete="one-time-code"]) .ck-auth-otp-help {
 
   .ck-auth-panel__title {
     margin: 0;
-    font-family: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
+    font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
     font-size: clamp(40px, 3.7vw, 58px);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.02;
   }
 
@@ -845,20 +884,14 @@ body:has(input[autocomplete="one-time-code"]) .ck-auth-otp-help {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ck-gold);
-}
-
-/* The brand gold is too light for small text on white; darken it in the light theme. */
-html[data-theme="light"] .ck-head__eyebrow,
-html[data-theme="light"] .ck-admin-logo__sub {
-  color: #8a671f;
+  color: var(--ck-gold-text);
 }
 
 .ck-head__title {
   margin: 0;
-  font-family: var(--font-cormorant, "Cormorant Garamond"), Georgia, serif;
+  font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
   font-size: clamp(34px, 3vw, 44px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.01em;
 }
@@ -898,7 +931,7 @@ html[data-theme="light"] .ck-admin-logo__sub {
     box-shadow 120ms;
 
   &:focus-visible {
-    outline: 2px solid var(--ck-violet);
+    outline: 2px solid var(--ck-accent);
     outline-offset: 2px;
   }
 }
@@ -910,12 +943,12 @@ html[data-theme="light"] .ck-admin-logo__sub {
 }
 
 .ck-btn--primary {
-  background: var(--ck-violet);
-  color: #fff;
-  box-shadow: 0 1px 2px rgb(38 11 53 / 20%);
+  background: var(--ck-button);
+  color: var(--ck-on-button);
+  box-shadow: 0 1px 2px rgb(20 20 70 / 20%);
 
   &:hover {
-    background: var(--ck-royal);
+    background: var(--ck-button-hover);
   }
 }
 
@@ -938,12 +971,12 @@ html[data-theme="light"] .ck-admin-logo__sub {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--ck-violet-soft);
-  color: var(--ck-violet);
+  background: var(--ck-accent-soft);
+  color: var(--ck-accent);
 }
 
 html[data-theme="dark"] .ck-chip {
-  color: #e7b8f3;
+  color: var(--ck-accent-text);
 }
 
 .ck-chip--muted {
@@ -978,7 +1011,7 @@ html[data-theme="dark"] .ck-chip--muted {
 }
 
 .ck-chip--brand {
-  background: var(--ck-violet-soft);
+  background: var(--ck-accent-soft);
 }
 
 /* Status dots. */
@@ -1002,7 +1035,7 @@ html[data-theme="dark"] .ck-chip--muted {
 }
 
 .ck-dot--net {
-  background: var(--ck-violet);
+  background: var(--ck-accent);
 }
 
 .ck-dot--ref {
@@ -1073,13 +1106,13 @@ html[data-theme="dark"] .ck-chip--muted {
 
   &:hover,
   &:focus-visible {
-    border-color: var(--ck-violet-line);
+    border-color: var(--ck-accent-line);
     box-shadow: var(--ck-shadow-hover);
     transform: translateY(-1px);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ck-violet);
+    outline: 2px solid var(--ck-accent);
     outline-offset: 2px;
   }
 }
@@ -1258,7 +1291,7 @@ html[data-theme="dark"] .ck-chip--muted {
 }
 
 .ck-chart__bar {
-  fill: var(--ck-violet);
+  fill: var(--ck-accent);
   fill-opacity: 0.28;
   transition: fill-opacity 120ms;
 
@@ -1269,10 +1302,6 @@ html[data-theme="dark"] .ck-chip--muted {
 
 .ck-chart__bar--peak {
   fill-opacity: 0.85;
-}
-
-html[data-theme="dark"] .ck-chart__bar {
-  fill: #c06ad8;
 }
 
 .ck-chart__axis {
@@ -1312,7 +1341,7 @@ html[data-theme="dark"] .ck-chart__bar {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--ck-violet);
+    outline: 2px solid var(--ck-accent);
     outline-offset: -2px;
   }
 }
@@ -1368,7 +1397,7 @@ html[data-theme="dark"] .ck-chart__bar {
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--ck-violet), #b25fd0);
+    background: var(--ck-accent);
   }
 }
 
@@ -1453,8 +1482,8 @@ html[data-theme="dark"] .ck-chart__bar {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(140deg, var(--ck-violet), var(--ck-royal));
-  color: #fff;
+  background: var(--ck-indigo);
+  color: var(--ck-cream);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1512,7 +1541,7 @@ html[data-theme="dark"] .ck-chart__bar {
     }
 
     &:focus-visible {
-      outline: 2px solid var(--ck-violet);
+      outline: 2px solid var(--ck-accent);
       outline-offset: 1px;
     }
   }
@@ -1521,7 +1550,7 @@ html[data-theme="dark"] .ck-chart__bar {
     background: var(--ck-surface);
     color: var(--ck-ink);
     box-shadow:
-      0 1px 2px rgb(38 11 53 / 10%),
+      0 1px 2px rgb(20 20 70 / 10%),
       inset 0 0 0 1px var(--ck-line);
   }
 }
@@ -1560,8 +1589,8 @@ html[data-theme="dark"] .ck-chart__bar {
     font-weight: 500;
 
     &:focus {
-      border-color: var(--ck-violet);
-      box-shadow: 0 0 0 3px var(--ck-violet-soft);
+      border-color: var(--ck-accent);
+      box-shadow: 0 0 0 3px var(--ck-accent-soft);
       outline: none;
     }
   }
@@ -1673,15 +1702,15 @@ html[data-theme="dark"] .ck-chart__bar {
   }
 }
 
-/* The USD-equivalent card carries the brand gradient, like the site's hero. */
+/* The USD-equivalent card is a flat indigo panel, like the site's bands. */
 .ck-kpi--feature {
   border-color: transparent;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Cg fill='%23f3d7fa' opacity='.09'%3E%3Cellipse rx='6' ry='9.5' transform='translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(60) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(120) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(180) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(240) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(300) translate(0 -9)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='%23d8b45a' fill-opacity='.45'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Cg fill='%23faf6ef' opacity='.07'%3E%3Cellipse rx='6' ry='9.5' transform='translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(60) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(120) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(180) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(240) translate(0 -9)'/%3E%3Cellipse rx='6' ry='9.5' transform='rotate(300) translate(0 -9)'/%3E%3C/g%3E%3Ccircle r='3.4' fill='%23d4b478' fill-opacity='.5'/%3E%3C/svg%3E")
       right -70px bottom -90px / 260px no-repeat,
-    radial-gradient(120% 120% at 100% 0%, rgb(178 95 208 / 50%) 0%, transparent 55%),
-    linear-gradient(160deg, var(--ck-royal) 0%, var(--ck-plum) 80%);
-  color: #fff;
+    radial-gradient(120% 120% at 100% 0%, rgb(255 255 255 / 9%) 0%, transparent 55%),
+    var(--ck-indigo);
+  color: var(--ck-cream);
 
   .ck-kpi__label {
     color: rgb(255 255 255 / 80%);
@@ -1705,7 +1734,7 @@ html[data-theme="dark"] .ck-chart__bar {
 }
 
 .ck-split__net {
-  background: var(--ck-violet);
+  background: var(--ck-accent);
 }
 
 .ck-split__ref {
@@ -1882,4 +1911,17 @@ html[data-theme="dark"] .ck-chart__bar {
 
 .ck-auth-panel__title span {
   display: block;
+}
+
+/* Comfort Kwaw mark in place of Payload's logo and icon. */
+.ckmf-icon {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.ckmf-logo {
+  width: 48px;
+  height: 48px;
+  flex: none;
 }

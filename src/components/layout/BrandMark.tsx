@@ -1,34 +1,53 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
+import type { MouseEvent } from "react";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
 
-function Bloom({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 40 40" className={className}>
-      <defs>
-        <radialGradient id="bloom" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#f3d7fa" />
-          <stop offset="0.6" stopColor="#b25fd0" />
-          <stop offset="1" stopColor="#70228a" />
-        </radialGradient>
-      </defs>
-      <g transform="translate(20 20)">
-        {[0, 60, 120, 180, 240, 300].map((deg) => (
-          <ellipse key={deg} transform={`rotate(${deg}) translate(0 -9)`} rx="6" ry="9.5" fill="url(#bloom)" />
-        ))}
-        <circle r="3.4" fill="#d8b45a" />
-      </g>
-    </svg>
-  );
-}
+/**
+ * Figma brand lockup, linking to the home page from every page. Header: 34px
+ * flower icon, 23px serif with a gold italic "Memorial Fund". Footer: 28px
+ * serif with a gold-gradient italic, no icon.
+ *
+ * On the home page itself a plain click scrolls back to the top (a link to
+ * the current page would otherwise do nothing) and drops any #fragment.
+ */
+export function BrandMark({
+  className,
+  variant = "header",
+  onClick,
+}: {
+  className?: string;
+  variant?: "header" | "footer";
+  onClick?: () => void;
+}) {
+  const header = variant === "header";
 
-export function BrandMark({ className }: { className?: string }) {
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.();
+    const plain = e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+    // Read at click time, not while rendering: pages with variable addresses can't know it up front.
+    if (window.location.pathname !== "/" || !plain) return;
+    e.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (window.location.hash || window.location.search) window.history.replaceState(null, "", "/");
+  };
+
   return (
-    <Link href="/" className={cn("group flex items-center gap-3 text-white", className)}>
-      <Bloom className="size-10 shrink-0 transition-transform duration-500 group-hover:rotate-12" />
-      <span className="font-display text-lg leading-[1.05] font-semibold whitespace-nowrap sm:text-xl">
-        Comfort Kwaw
-        <span className="block">Memorial Fund</span>
+    <Link href="/" onClick={handleClick} className={cn("group flex items-center gap-3 text-white", className)}>
+      {header && (
+        <Image src="/images/figma/logo-icon.svg" alt="" width={34} height={34} unoptimized className="shrink-0" />
+      )}
+      <span
+        className={cn(
+          "font-display whitespace-nowrap",
+          header ? "text-[20px] leading-[23px] min-[400px]:text-[23px]" : "text-[28px] leading-[30.8px] text-cream",
+        )}
+      >
+        Comfort Kwaw <em className={cn("italic", header ? "text-gold" : "text-gold-gradient")}>Memorial Fund</em>
       </span>
       <span className="sr-only">: {site.name} home</span>
     </Link>

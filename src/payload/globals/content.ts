@@ -8,8 +8,8 @@ import { home, impactStats, legacyPage } from "@/content/copy";
 
 /**
  * Editable page copy with draft → publish and version history (PRD §12.4).
- * Defaults are the PRD-sourced strings, so a fresh database shows the same
- * site as the static fallback.
+ * Defaults are the client's approved copy (client notes), so a fresh database
+ * shows the same site as the static fallback.
  */
 const text = (name: string, defaultValue: string, opts: { long?: boolean; description?: string } = {}): Field => {
   const base = {
@@ -109,17 +109,17 @@ export const HomepageContent = contentGlobal("homepage", "Homepage", "/", [
     ],
     "Hidden from visitors until “Impact section approved” is switched on in Site settings. Live Preview always shows it. The cards are the first three initiatives (Charitable work → Initiatives).",
   ),
-  section("remembering", "Section 2 — Remembering Comfort", [
+  section("remembering", "Section 2 — A Life of Love", [
     text("eyebrow", home.remembering.eyebrow),
-    text("title", home.remembering.title, { description: "Concept headline. Family approval required." }),
+    text("title", home.remembering.title),
     text("body", home.remembering.body, { long: true }),
   ]),
-  section("legacy", "Section 3 — Her Eternal Legacy", [
+  section("legacy", "Section 3 — The Legacy She Left Behind", [
     text("eyebrow", home.legacy.eyebrow),
-    text("title", home.legacy.title, { description: "Concept headline. Family approval required." }),
+    text("title", home.legacy.title),
     text("body", home.legacy.body, { long: true }),
   ]),
-  section("purpose", "Section 4 — The Purpose Behind Her Legacy", [
+  section("purpose", "Section 4 — Purpose of Contributions", [
     text("eyebrow", home.purpose.eyebrow),
     text("title", home.purpose.title),
     text("body", home.purpose.body, {
@@ -128,32 +128,32 @@ export const HomepageContent = contentGlobal("homepage", "Homepage", "/", [
         "Hidden until “Purpose section approved” is switched on in Site settings. Use only wording approved by the family, counsel and the payment processor.",
     }),
   ]),
-  section("honor", "Section 5 — Honor Her Memory", [
+  section("honor", "Section 5 — Honor Her Legacy", [
     text("title", home.honor.title),
     text("body", home.honor.body, { long: true }),
   ]),
-  section("memories", "Section 6 — Memories & Messages", [
+  section("memories", "Section 6 — Memories That Live Forever", [
     text("title", home.memories.title),
     text("body", home.memories.body, { long: true }),
     text("empty", home.memories.empty),
   ]),
-  section("gallery", "Section 7 — Photo Gallery", [
+  section("gallery", "Section 7 — A Life Remembered Through Moments", [
     text("title", home.gallery.title),
     text("body", home.gallery.body, { long: true }),
     text("empty", home.gallery.empty),
   ]),
-  section("finalCta", "Section 8 — Final call to action", [
+  section("finalCta", "Section 8 — Forever Loved. Forever Remembered.", [
     text("title", home.finalCta.title),
     text("body", home.finalCta.body, { long: true }),
   ]),
 ]);
 
-export const LegacyContent = contentGlobal("legacy-page", "Her Eternal Legacy page", "/legacy", [
+export const LegacyContent = contentGlobal("legacy-page", "Her Legacy page", "/legacy", [
   text("title", legacyPage.title),
   text("opening", legacyPage.opening, { long: true }),
   text("story", legacyPage.story, {
     long: true,
-    description: "Family-approved biography only. Never invent facts or dates.",
+    description: "Not shown on the page any more: Her Legacy now lists her values (client notes §3).",
   }),
   text("closing", legacyPage.closing, { long: true }),
 ]);

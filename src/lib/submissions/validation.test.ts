@@ -10,6 +10,7 @@ describe("memory validation", () => {
         message: "She was kind.",
         name: undefined,
         relationship: undefined,
+        country: undefined,
         email: undefined,
         publicConsent: false,
         showName: false,
@@ -26,10 +27,14 @@ describe("memory validation", () => {
   });
 
   it("treats consent as opt-in only", () => {
-    const unticked = parse(memorySchema, { message: "m", showName: "nope" });
-    expect(unticked.ok && unticked.data.showName).toBe(false);
-    const ticked = parse(memorySchema, { message: "m", publicConsent: "on" });
-    expect(ticked.ok && ticked.data.publicConsent).toBe(true);
+    const tampered = parse(memorySchema, { message: "m", anonymous: "nope" });
+    expect(tampered.ok && tampered.data.showName).toBe(false);
+    const ticked = parse(memorySchema, { message: "m", anonymous: "on" });
+    expect(ticked.ok && ticked.data.showName).toBe(false);
+    const unticked = parse(memorySchema, { message: "m", anonymous: "off" });
+    expect(unticked.ok && unticked.data.showName).toBe(true);
+    const consent = parse(memorySchema, { message: "m", publicConsent: "on" });
+    expect(consent.ok && consent.data.publicConsent).toBe(true);
   });
 
   it("rejects malformed emails", () => {
@@ -55,6 +60,7 @@ describe("contact validation", () => {
     const r = parse(contactSchema, { email: "", topic: "spam", message: "" });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["email", "message", "topic"]);
-    expect(parse(contactSchema, { email: "a@b.co", topic: "payment", message: "Help" }).ok).toBe(true);
+    expect(parse(contactSchema, { email: "a@b.co", topic: "contributions", message: "Help" }).ok).toBe(true);
+    expect(parse(contactSchema, { email: "a@b.co", topic: "payment", message: "Help" }).ok).toBe(false);
   });
 });

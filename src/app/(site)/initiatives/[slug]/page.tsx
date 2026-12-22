@@ -60,7 +60,7 @@ async function Initiative({ params }: Props) {
             </PreviewNotice>
           )}
           <nav aria-label="Breadcrumb" className="text-sm text-[#5e4e63]">
-            <Link href="/initiatives" className="underline underline-offset-4 hover:text-navy">
+            <Link href="/initiatives" className="underline underline-offset-4 hover:text-legacy">
               {initiativesPage.title}
             </Link>
           </nav>
@@ -75,7 +75,7 @@ async function Initiative({ params }: Props) {
                 className="font-editorial text-5xl leading-[1] font-normal text-[#0c082c] sm:text-7xl lg:text-[84px]"
               >
                 {i.name}
-                {i.subtitle && <span className="mt-3 block text-[0.55em] text-navy italic">{i.subtitle}</span>}
+                {i.subtitle && <span className="mt-3 block text-[0.55em] text-legacy italic">{i.subtitle}</span>}
               </h1>
               <p className="text-lg leading-[1.7] text-[#4e3e55] sm:text-[19px]">{i.summary}</p>
               <Link

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { auditCollectionChange, auditCollectionDelete } from "../audit";
+import { TOPIC_LABELS } from "@/lib/submissions/validation";
 import { hasRole, isSuperAdmin } from "../roles";
 
 /** Contact form submissions (PRD §8.3, §13). Visible to support staff only. */
@@ -24,11 +25,8 @@ export const ContactMessages: CollectionConfig = {
       name: "topic",
       type: "select",
       required: true,
-      options: [
-        { label: "Memorial message", value: "memorial" },
-        { label: "Payment assistance", value: "payment" },
-        { label: "General inquiry", value: "general" },
-      ],
+      // Client notes §15. "memorial" and "payment" are retired but kept for older messages.
+      options: Object.entries(TOPIC_LABELS).map(([value, label]) => ({ label, value })),
       access: { update: () => false },
     },
     { name: "message", type: "textarea", required: true, maxLength: 5000, access: { update: () => false } },

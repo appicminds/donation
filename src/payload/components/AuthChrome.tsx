@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { home, legacyPage } from "@/content/copy";
+import { Bloom } from "@/components/layout/Bloom";
 import { portrait } from "@/content/site";
-import { Bloom } from "./Graphics";
 import { Icon } from "./icons";
 import { OtpLabels } from "./OtpLabels";
 
@@ -22,7 +22,7 @@ export function AuthChrome() {
         <Image src={portrait.src} alt="" fill sizes="46vw" className="ck-auth-panel__img" />
         <div className="ck-auth-panel__shade" />
         <div className="ck-auth-panel__top">
-          <Bloom size={28} id="ck-bloom-panel" />
+          <Bloom className="ck-auth-panel__mark" />
           <span>Comfort Kwaw Memorial Fund</span>
         </div>
         <div className="ck-auth-panel__body">

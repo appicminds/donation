@@ -9,8 +9,13 @@
 export const site = {
   name: "Comfort Kwaw Memorial Fund",
   shortName: "Comfort Kwaw",
-  tagline: "Forever Comfort — An Eternal Legacy",
-  primaryCta: { label: "Honor Comfort Kwaw", href: "/honor" },
+  /** Client notes §16: footer lines. */
+  tagline: "A Life of Love. A Legacy That Lives On.",
+  established: "Established in loving memory of Comfort Kwaw.",
+  motto: ["Remember Her", "Celebrate Her", "Continue Her Legacy"],
+  footerStatement: "Forever Loved. Forever Remembered.",
+  /** Client brief §9: the main action button throughout the site. */
+  primaryCta: { label: "Honor Her Legacy", href: "/honor" },
   /** Verified support email. PRD §7.9: do not publish a placeholder address. */
   supportEmail: null as string | null,
   /** Only verified official profiles (PRD §7.9). */
@@ -21,24 +26,40 @@ export const site = {
 
 export type NavItem = { label: string; href: string };
 
-/** Global navigation labels from the source brief (PRD §5). */
+/** Recommended website navigation (client notes). */
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "Her Eternal Legacy", href: "/legacy" },
-  { label: "Honor Comfort", href: "/honor" },
-  { label: "Memories", href: "/memories" },
+  { label: "Her Life & Story", href: "/her-life" },
+  { label: "Her Legacy", href: "/legacy" },
+  { label: "The Memorial Fund", href: "/memorial-fund" },
+  { label: "Tributes & Memories", href: "/tributes" },
+  { label: "Memorial Gallery", href: "/gallery" },
+  { label: "Contact Us", href: "/contact" },
+];
+
+/** Footer links (client notes §16). */
+export const footerNav: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Her Story", href: "/her-life" },
+  { label: "Her Legacy", href: "/legacy" },
+  { label: "Memorial Fund", href: "/memorial-fund" },
+  { label: "Tributes", href: "/tributes" },
   { label: "Gallery", href: "/gallery" },
+  { label: "Contribute", href: "/honor" },
   { label: "Contact", href: "/contact" },
 ];
 
-/** Footer legal links (PRD §5.1, §7.9). */
+/** Footer legal links (client notes §16). */
 export const legalNav: NavItem[] = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Use", href: "/terms" },
-  { label: "Payment Information", href: "/payment-information" },
+  { label: "Contribution Policy", href: "/contribution-policy" },
+  // Not in the client list; kept so the accessibility statement stays reachable from every page.
   { label: "Accessibility", href: "/accessibility" },
-  { label: "Donor account", href: "/account" },
 ];
+
+/** Contributor sign-in (PRD addendum A1-17): reachable from every page. */
+export const accountLink: NavItem = { label: "Contributor sign-in", href: "/account" };
 
 export const portrait = {
   src: "/images/comfort-portrait.webp",

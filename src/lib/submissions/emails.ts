@@ -1,4 +1,5 @@
 import type { Payload } from "payload";
+import { TOPIC_LABELS } from "./validation";
 
 /**
  * Transactional emails for submissions (PRD §10.3). The tone is warm and
@@ -118,13 +119,11 @@ export async function sendContactEmails(payload: Payload, opts: { visitorEmail: 
   );
   const staff = await staffRecipients(payload);
   if (staff.length) {
-    const label = { memorial: "Memorial message", payment: "Payment assistance", general: "General inquiry" }[
-      opts.topic
-    ];
+    const label = TOPIC_LABELS[opts.topic];
     await send(
       payload,
       staff,
-      `New contact message: ${label ?? "General inquiry"}`,
+      `New contact message: ${label ?? "General inquiries"}`,
       layout("A new contact message has arrived", [
         `Topic: ${label ?? opts.topic}.`,
         `Read and reply here: ${adminUrl("/collections/contact-messages?where[status][equals]=new")}`,

@@ -16,7 +16,7 @@ type Props = { searchParams: Promise<{ token?: string }> };
 export default function VerifyPage({ searchParams }: Props) {
   return (
     <>
-      <PageHero eyebrow="Donor account" title="Welcome back" />
+      <PageHero eyebrow="Contributor account" title="Welcome back" />
       <div className="mx-auto max-w-xl px-4 py-14 text-center sm:py-20">
         <Suspense fallback={null}>
           <Continue searchParams={searchParams} />
@@ -30,7 +30,7 @@ async function Continue({ searchParams }: Props) {
   const { token = "" } = await searchParams;
   return (
     <form action={confirmDonorLink} className="space-y-6">
-      <p className="text-lg text-ink/85">Press continue to sign in to your donor account.</p>
+      <p className="text-lg text-ink/85">Press continue to sign in to your contributor account.</p>
       <input type="hidden" name="token" value={token} />
       <Button type="submit" arrow>
         Continue to your account

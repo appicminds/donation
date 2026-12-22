@@ -30,6 +30,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "country": {
+          "name": "country",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "message": {
           "name": "message",
           "type": "varchar",
@@ -4868,6 +4874,36 @@
           "primaryKey": false,
           "notNull": false
         },
+        "personal_email": {
+          "name": "personal_email",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mailbox_local_part": {
+          "name": "mailbox_local_part",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mailbox_display_name": {
+          "name": "mailbox_display_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mailbox_signature": {
+          "name": "mailbox_signature",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mailbox_catch_all": {
+          "name": "mailbox_catch_all",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
         "totp_secret": {
           "name": "totp_secret",
           "type": "varchar",
@@ -4939,6 +4975,36 @@
         }
       },
       "indexes": {
+        "users_personal_email_idx": {
+          "name": "users_personal_email_idx",
+          "columns": [
+            {
+              "expression": "personal_email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_mailbox_mailbox_local_part_idx": {
+          "name": "users_mailbox_mailbox_local_part_idx",
+          "columns": [
+            {
+              "expression": "mailbox_local_part",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "users_updated_at_idx": {
           "name": "users_updated_at_idx",
           "columns": [
@@ -5166,6 +5232,879 @@
           "onUpdate": "no action"
         }
       },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mail_threads": {
+      "name": "mail_threads",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject": {
+          "name": "subject",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "normalized_subject": {
+          "name": "normalized_subject",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "participants": {
+          "name": "participants",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "snippet": {
+          "name": "snippet",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_message_at": {
+          "name": "last_message_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message_count": {
+          "name": "message_count",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "unread_count": {
+          "name": "unread_count",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "folder": {
+          "name": "folder",
+          "type": "enum_mail_threads_folder",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'inbox'"
+        },
+        "starred": {
+          "name": "starred",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "has_sent": {
+          "name": "has_sent",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "has_attachments": {
+          "name": "has_attachments",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "mail_threads_owner_idx": {
+          "name": "mail_threads_owner_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_threads_normalized_subject_idx": {
+          "name": "mail_threads_normalized_subject_idx",
+          "columns": [
+            {
+              "expression": "normalized_subject",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_threads_last_message_at_idx": {
+          "name": "mail_threads_last_message_at_idx",
+          "columns": [
+            {
+              "expression": "last_message_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_threads_folder_idx": {
+          "name": "mail_threads_folder_idx",
+          "columns": [
+            {
+              "expression": "folder",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_threads_starred_idx": {
+          "name": "mail_threads_starred_idx",
+          "columns": [
+            {
+              "expression": "starred",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_threads_has_sent_idx": {
+          "name": "mail_threads_has_sent_idx",
+          "columns": [
+            {
+              "expression": "has_sent",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_threads_updated_at_idx": {
+          "name": "mail_threads_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_threads_created_at_idx": {
+          "name": "mail_threads_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mail_threads_owner_id_users_id_fk": {
+          "name": "mail_threads_owner_id_users_id_fk",
+          "tableFrom": "mail_threads",
+          "tableTo": "users",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mail_messages": {
+      "name": "mail_messages",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "thread_id": {
+          "name": "thread_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "direction": {
+          "name": "direction",
+          "type": "enum_mail_messages_direction",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "read": {
+          "name": "read",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "from_name": {
+          "name": "from_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "from_email": {
+          "name": "from_email",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "to": {
+          "name": "to",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cc": {
+          "name": "cc",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bcc": {
+          "name": "bcc",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reply_to": {
+          "name": "reply_to",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subject": {
+          "name": "subject",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "snippet": {
+          "name": "snippet",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "text": {
+          "name": "text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "html": {
+          "name": "html",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message_id_header": {
+          "name": "message_id_header",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "in_reply_to": {
+          "name": "in_reply_to",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "references": {
+          "name": "references",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resend_email_id": {
+          "name": "resend_email_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "enum_mail_messages_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'received'"
+        },
+        "status_detail": {
+          "name": "status_detail",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "opened_at": {
+          "name": "opened_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spam_verdict": {
+          "name": "spam_verdict",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "mail_messages_owner_idx": {
+          "name": "mail_messages_owner_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_messages_thread_idx": {
+          "name": "mail_messages_thread_idx",
+          "columns": [
+            {
+              "expression": "thread_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_messages_from_email_idx": {
+          "name": "mail_messages_from_email_idx",
+          "columns": [
+            {
+              "expression": "from_email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_messages_message_id_header_idx": {
+          "name": "mail_messages_message_id_header_idx",
+          "columns": [
+            {
+              "expression": "message_id_header",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_messages_resend_email_id_idx": {
+          "name": "mail_messages_resend_email_id_idx",
+          "columns": [
+            {
+              "expression": "resend_email_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_messages_sent_at_idx": {
+          "name": "mail_messages_sent_at_idx",
+          "columns": [
+            {
+              "expression": "sent_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_messages_updated_at_idx": {
+          "name": "mail_messages_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_messages_created_at_idx": {
+          "name": "mail_messages_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mail_messages_owner_id_users_id_fk": {
+          "name": "mail_messages_owner_id_users_id_fk",
+          "tableFrom": "mail_messages",
+          "tableTo": "users",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "mail_messages_thread_id_mail_threads_id_fk": {
+          "name": "mail_messages_thread_id_mail_threads_id_fk",
+          "tableFrom": "mail_messages",
+          "tableTo": "mail_threads",
+          "columnsFrom": [
+            "thread_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mail_attachments": {
+      "name": "mail_attachments",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "message_id": {
+          "name": "message_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "filename": {
+          "name": "filename",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_type": {
+          "name": "content_type",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "size": {
+          "name": "size",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "storage_key": {
+          "name": "storage_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_id": {
+          "name": "content_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inline": {
+          "name": "inline",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "mail_attachments_owner_idx": {
+          "name": "mail_attachments_owner_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_attachments_message_idx": {
+          "name": "mail_attachments_message_idx",
+          "columns": [
+            {
+              "expression": "message_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_attachments_storage_key_idx": {
+          "name": "mail_attachments_storage_key_idx",
+          "columns": [
+            {
+              "expression": "storage_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_attachments_updated_at_idx": {
+          "name": "mail_attachments_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_attachments_created_at_idx": {
+          "name": "mail_attachments_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mail_attachments_owner_id_users_id_fk": {
+          "name": "mail_attachments_owner_id_users_id_fk",
+          "tableFrom": "mail_attachments",
+          "tableTo": "users",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "mail_attachments_message_id_mail_messages_id_fk": {
+          "name": "mail_attachments_message_id_mail_messages_id_fk",
+          "tableFrom": "mail_attachments",
+          "tableTo": "mail_messages",
+          "columnsFrom": [
+            "message_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mail_events": {
+      "name": "mail_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "webhook_id": {
+          "name": "webhook_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resend_email_id": {
+          "name": "resend_email_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "mail_events_webhook_id_idx": {
+          "name": "mail_events_webhook_id_idx",
+          "columns": [
+            {
+              "expression": "webhook_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_events_resend_email_id_idx": {
+          "name": "mail_events_resend_email_id_idx",
+          "columns": [
+            {
+              "expression": "resend_email_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_events_updated_at_idx": {
+          "name": "mail_events_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mail_events_created_at_idx": {
+          "name": "mail_events_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -5453,6 +6392,30 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false
+        },
+        "mail_threads_id": {
+          "name": "mail_threads_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mail_messages_id": {
+          "name": "mail_messages_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mail_attachments_id": {
+          "name": "mail_attachments_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mail_events_id": {
+          "name": "mail_events_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -5725,6 +6688,66 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "payload_locked_documents_rels_mail_threads_id_idx": {
+          "name": "payload_locked_documents_rels_mail_threads_id_idx",
+          "columns": [
+            {
+              "expression": "mail_threads_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_mail_messages_id_idx": {
+          "name": "payload_locked_documents_rels_mail_messages_id_idx",
+          "columns": [
+            {
+              "expression": "mail_messages_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_mail_attachments_id_idx": {
+          "name": "payload_locked_documents_rels_mail_attachments_id_idx",
+          "columns": [
+            {
+              "expression": "mail_attachments_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_mail_events_id_idx": {
+          "name": "payload_locked_documents_rels_mail_events_id_idx",
+          "columns": [
+            {
+              "expression": "mail_events_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -5929,6 +6952,58 @@
           "tableTo": "audit_logs",
           "columnsFrom": [
             "audit_logs_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_mail_threads_fk": {
+          "name": "payload_locked_documents_rels_mail_threads_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "mail_threads",
+          "columnsFrom": [
+            "mail_threads_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_mail_messages_fk": {
+          "name": "payload_locked_documents_rels_mail_messages_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "mail_messages",
+          "columnsFrom": [
+            "mail_messages_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_mail_attachments_fk": {
+          "name": "payload_locked_documents_rels_mail_attachments_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "mail_attachments",
+          "columnsFrom": [
+            "mail_attachments_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_mail_events_fk": {
+          "name": "payload_locked_documents_rels_mail_events_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "mail_events",
+          "columnsFrom": [
+            "mail_events_id"
           ],
           "columnsTo": [
             "id"
@@ -6413,14 +7488,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'A Life of Grace, Love and Kindness'"
+          "default": "'A Life of Love. A Legacy That Lives On.'"
         },
         "remembering_body": {
           "name": "remembering_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Comfort Kwaw will forever be remembered with love and gratitude. Through the memories shared by family, friends, and all those whose lives she touched, her light continues to shine.'"
+          "default": "'Comfort Kwaw was a loving mother, a teacher, a giver and a source of strength to those around her. Her kindness, wisdom and generosity touched many lives, and her teachings continue to live within those who knew and loved her.'"
         },
         "legacy_eyebrow": {
           "name": "legacy_eyebrow",
@@ -6434,63 +7509,63 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'A Legacy That Continues to Inspire'"
+          "default": "'The Legacy She Left Behind'"
         },
         "legacy_body": {
           "name": "legacy_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Comfort Kwaw was deeply loved and will always hold a special place in the hearts of her family and those who knew her. We remember her with gratitude, honor her with love, and cherish the moments that made her life so meaningful.'"
+          "default": "'This platform is dedicated to celebrating her life, preserving her memory and carrying forward the values she lived by. Though she is no longer physically with us, her love remains, her teachings endure, and her legacy continues.'"
         },
         "purpose_eyebrow": {
           "name": "purpose_eyebrow",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'The Purpose Behind Her Legacy'"
+          "default": "'Purpose of Contributions'"
         },
         "purpose_title": {
           "name": "purpose_title",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Turning Love Into Hope'"
+          "default": "'How Contributions Support Her Legacy'"
         },
         "purpose_body": {
           "name": "purpose_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'In remembering Comfort, her family hopes to create something meaningful beyond memories. Her legacy inspires a commitment to helping deserving individuals and families facing difficult medical circumstances, so that others may find hope and support when they need it most.'"
+          "default": "'Contributions to the Comfort Kwaw Memorial Fund are intended to support the preservation of her memory and the development of memorial initiatives approved by the family. The family is committed to responsible administration of contributions in accordance with the fund’s established purposes.'"
         },
         "honor_title": {
           "name": "honor_title",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Honor Her Memory'"
+          "default": "'Honor Her Legacy'"
         },
         "honor_body": {
           "name": "honor_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Honor the memory of Comfort Kwaw with a heartfelt gift. Every expression of love and remembrance is deeply appreciated.'"
+          "default": "'Every contribution is an expression of remembrance. There is no obligation to contribute. Your prayers, memories, words of encouragement and expressions of love are equally appreciated.'"
         },
         "memories_title": {
           "name": "memories_title",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Memories & Messages'"
+          "default": "'Memories That Live Forever'"
         },
         "memories_body": {
           "name": "memories_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Share a cherished memory, a kind word, or a heartfelt message as we remember Comfort together.'"
+          "default": "'Every person who knew Comfort Kwaw carries a unique memory of her. We invite family, friends, former students, colleagues and loved ones to share their personal memories and tributes.'"
         },
         "memories_empty": {
           "name": "memories_empty",
@@ -6504,14 +7579,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Photo Gallery'"
+          "default": "'A Life Remembered Through Moments'"
         },
         "gallery_body": {
           "name": "gallery_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'A collection of meaningful moments celebrating the life of Comfort Kwaw.'"
+          "default": "'Every photograph tells a story. Every memory holds a part of her life.'"
         },
         "gallery_empty": {
           "name": "gallery_empty",
@@ -6525,14 +7600,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Forever Comfort. Forever Loved.'"
+          "default": "'Forever Loved. Forever Remembered.'"
         },
         "final_cta_body": {
           "name": "final_cta_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Join us in remembering a remarkable woman whose love will always remain with us.'"
+          "default": "'Gone from our sight, but forever in our hearts.'"
         },
         "_status": {
           "name": "_status",
@@ -6757,14 +7832,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'A Life of Grace, Love and Kindness'"
+          "default": "'A Life of Love. A Legacy That Lives On.'"
         },
         "version_remembering_body": {
           "name": "version_remembering_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Comfort Kwaw will forever be remembered with love and gratitude. Through the memories shared by family, friends, and all those whose lives she touched, her light continues to shine.'"
+          "default": "'Comfort Kwaw was a loving mother, a teacher, a giver and a source of strength to those around her. Her kindness, wisdom and generosity touched many lives, and her teachings continue to live within those who knew and loved her.'"
         },
         "version_legacy_eyebrow": {
           "name": "version_legacy_eyebrow",
@@ -6778,63 +7853,63 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'A Legacy That Continues to Inspire'"
+          "default": "'The Legacy She Left Behind'"
         },
         "version_legacy_body": {
           "name": "version_legacy_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Comfort Kwaw was deeply loved and will always hold a special place in the hearts of her family and those who knew her. We remember her with gratitude, honor her with love, and cherish the moments that made her life so meaningful.'"
+          "default": "'This platform is dedicated to celebrating her life, preserving her memory and carrying forward the values she lived by. Though she is no longer physically with us, her love remains, her teachings endure, and her legacy continues.'"
         },
         "version_purpose_eyebrow": {
           "name": "version_purpose_eyebrow",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'The Purpose Behind Her Legacy'"
+          "default": "'Purpose of Contributions'"
         },
         "version_purpose_title": {
           "name": "version_purpose_title",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Turning Love Into Hope'"
+          "default": "'How Contributions Support Her Legacy'"
         },
         "version_purpose_body": {
           "name": "version_purpose_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'In remembering Comfort, her family hopes to create something meaningful beyond memories. Her legacy inspires a commitment to helping deserving individuals and families facing difficult medical circumstances, so that others may find hope and support when they need it most.'"
+          "default": "'Contributions to the Comfort Kwaw Memorial Fund are intended to support the preservation of her memory and the development of memorial initiatives approved by the family. The family is committed to responsible administration of contributions in accordance with the fund’s established purposes.'"
         },
         "version_honor_title": {
           "name": "version_honor_title",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Honor Her Memory'"
+          "default": "'Honor Her Legacy'"
         },
         "version_honor_body": {
           "name": "version_honor_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Honor the memory of Comfort Kwaw with a heartfelt gift. Every expression of love and remembrance is deeply appreciated.'"
+          "default": "'Every contribution is an expression of remembrance. There is no obligation to contribute. Your prayers, memories, words of encouragement and expressions of love are equally appreciated.'"
         },
         "version_memories_title": {
           "name": "version_memories_title",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Memories & Messages'"
+          "default": "'Memories That Live Forever'"
         },
         "version_memories_body": {
           "name": "version_memories_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Share a cherished memory, a kind word, or a heartfelt message as we remember Comfort together.'"
+          "default": "'Every person who knew Comfort Kwaw carries a unique memory of her. We invite family, friends, former students, colleagues and loved ones to share their personal memories and tributes.'"
         },
         "version_memories_empty": {
           "name": "version_memories_empty",
@@ -6848,14 +7923,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Photo Gallery'"
+          "default": "'A Life Remembered Through Moments'"
         },
         "version_gallery_body": {
           "name": "version_gallery_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'A collection of meaningful moments celebrating the life of Comfort Kwaw.'"
+          "default": "'Every photograph tells a story. Every memory holds a part of her life.'"
         },
         "version_gallery_empty": {
           "name": "version_gallery_empty",
@@ -6869,14 +7944,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Forever Comfort. Forever Loved.'"
+          "default": "'Forever Loved. Forever Remembered.'"
         },
         "version_final_cta_body": {
           "name": "version_final_cta_body",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Join us in remembering a remarkable woman whose love will always remain with us.'"
+          "default": "'Gone from our sight, but forever in our hearts.'"
         },
         "version__status": {
           "name": "version__status",
@@ -7024,14 +8099,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Her Eternal Legacy'"
+          "default": "'The Legacy She Left Behind'"
         },
         "opening": {
           "name": "opening",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'A life of love, faith, and grace. A memory treasured forever.'"
+          "default": "'Comfort Kwaw’s greatest legacy lives in the hearts of those she loved, the people she taught and the lives she influenced.'"
         },
         "story": {
           "name": "story",
@@ -7045,7 +8120,7 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Though we miss her presence, the love she shared remains part of us. Forever Comfort. Forever loved. Forever remembered.'"
+          "default": "'These values remain the foundation of the legacy we seek to preserve and carry forward in her name.'"
         },
         "_status": {
           "name": "_status",
@@ -7107,14 +8182,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Her Eternal Legacy'"
+          "default": "'The Legacy She Left Behind'"
         },
         "version_opening": {
           "name": "version_opening",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'A life of love, faith, and grace. A memory treasured forever.'"
+          "default": "'Comfort Kwaw’s greatest legacy lives in the hearts of those she loved, the people she taught and the lives she influenced.'"
         },
         "version_story": {
           "name": "version_story",
@@ -7128,7 +8203,7 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Though we miss her presence, the love she shared remains part of us. Forever Comfort. Forever loved. Forever remembered.'"
+          "default": "'These values remain the foundation of the legacy we seek to preserve and carry forward in her name.'"
         },
         "version__status": {
           "name": "version__status",
@@ -7670,9 +8745,13 @@
       "name": "enum_contact_messages_topic",
       "schema": "public",
       "values": [
+        "contributions",
+        "international",
+        "tributes",
+        "initiatives",
+        "general",
         "memorial",
-        "payment",
-        "general"
+        "payment"
       ]
     },
     "public.enum_contact_messages_status": {
@@ -7741,7 +8820,43 @@
         "legal_approver",
         "moderator",
         "finance",
-        "support"
+        "support",
+        "mail"
+      ]
+    },
+    "public.enum_mail_threads_folder": {
+      "name": "enum_mail_threads_folder",
+      "schema": "public",
+      "values": [
+        "inbox",
+        "sent",
+        "drafts",
+        "archive",
+        "spam",
+        "trash"
+      ]
+    },
+    "public.enum_mail_messages_direction": {
+      "name": "enum_mail_messages_direction",
+      "schema": "public",
+      "values": [
+        "in",
+        "out"
+      ]
+    },
+    "public.enum_mail_messages_status": {
+      "name": "enum_mail_messages_status",
+      "schema": "public",
+      "values": [
+        "received",
+        "draft",
+        "queued",
+        "sent",
+        "delivered",
+        "delayed",
+        "bounced",
+        "complained",
+        "failed"
       ]
     },
     "public.enum_homepage_status": {
@@ -7787,6 +8902,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "28159bb7-0d43-4c41-ae0f-57d4c879c567",
+  "id": "dc0497c4-cff8-4c5e-8bf3-3c4207ca27c1",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
