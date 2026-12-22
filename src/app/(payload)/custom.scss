@@ -156,10 +156,11 @@ html[data-theme="dark"] {
   --color-success-900: #2c2c7f;
   --color-success-950: #26266f;
 
-  --ck-accent: var(--ck-gold);
-  --ck-accent-strong: #e6cd9c;
-  --ck-accent-soft: rgb(212 180 120 / 13%);
-  --ck-accent-line: rgb(212 180 120 / 32%);
+  /* Blue accent (the brand indigo, lightened to read on black): links, focus rings, charts, selected rows. */
+  --ck-accent: #8f93f7;
+  --ck-accent-strong: #b3b6fa;
+  --ck-accent-soft: rgb(143 147 247 / 14%);
+  --ck-accent-line: rgb(143 147 247 / 32%);
   --ck-accent-text: var(--ck-gold);
   --ck-gold-text: var(--ck-gold);
   --ck-button: var(--ck-gold);
@@ -399,9 +400,9 @@ html[data-theme="dark"] .nav__link:has(.nav__link-indicator) {
   justify-content: flex-start;
   margin-bottom: 36px;
 
-  .ckmf-logo {
-    width: 40px;
-    height: 40px;
+  .ck-brand__icon {
+    width: 34px;
+    height: 34px;
   }
 }
 
@@ -776,8 +777,13 @@ body:has(input[autocomplete="one-time-code"]) .ck-auth-otp-help {
     gap: 10px;
     align-items: center;
     font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
-    font-size: 19px;
+    font-size: 21px;
     font-weight: 400;
+
+    em {
+      font-style: italic;
+      color: var(--ck-gold);
+    }
   }
 
   .ck-auth-panel__body {
@@ -1925,8 +1931,29 @@ html[data-theme="dark"] .ck-chip--muted {
   display: block;
 }
 
-.ckmf-logo {
-  width: 48px;
-  height: 48px;
+/* Brand lockup, as in the site header: icon, serif name, italic gold "Memorial Fund". */
+.ck-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.ck-brand__icon {
   flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.ck-brand__text {
+  font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
+  font-size: 26px;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--theme-elevation-1000);
+
+  em {
+    font-style: italic;
+    color: var(--ck-gold-text);
+  }
 }

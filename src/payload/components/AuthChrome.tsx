@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { home, legacyPage } from "@/content/copy";
-import { Bloom } from "@/components/layout/Bloom";
 import { portrait } from "@/content/site";
 import { Icon } from "./icons";
 import { OtpLabels } from "./OtpLabels";
@@ -22,8 +21,11 @@ export function AuthChrome() {
         <Image src={portrait.src} alt="" fill sizes="46vw" className="ck-auth-panel__img" />
         <div className="ck-auth-panel__shade" />
         <div className="ck-auth-panel__top">
-          <Bloom className="ck-auth-panel__mark" />
-          <span>Comfort Kwaw Memorial Fund</span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size SVG */}
+          <img src="/images/figma/logo-icon.svg" alt="" width={28} height={28} className="ck-auth-panel__mark" />
+          <span>
+            Comfort Kwaw <em>Memorial Fund</em>
+          </span>
         </div>
         <div className="ck-auth-panel__body">
           <p className="ck-auth-panel__eyebrow">{legacyPage.title}</p>

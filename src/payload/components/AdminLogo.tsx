@@ -1,32 +1,17 @@
-import { Bloom } from "@/components/layout/Bloom";
-
-/** Comfort Kwaw mark on the admin login, forgot-password and reset screens (replaces Payload's logo). Links to the public home page. */
+/**
+ * The site's brand lockup (Figma header, src/components/layout/BrandMark.tsx) on the admin
+ * login, forgot-password and reset screens: the flower icon, "Comfort Kwaw" in Instrument
+ * Serif and an italic gold "Memorial Fund". Links to the public home page.
+ */
 export function AdminLogo() {
   return (
     // A plain <a>: a full page load leaves the admin app (its own root layout) cleanly for the public site.
     // eslint-disable-next-line @next/next/no-html-link-for-pages
-    <a
-      href="/"
-      aria-label="Comfort Kwaw Memorial Fund home"
-      style={{ display: "flex", alignItems: "center", gap: 14, textDecoration: "none" }}
-    >
-      <Bloom className="ckmf-logo" />
-      <span style={{ fontFamily: "Georgia, 'Times New Roman', serif", lineHeight: 1.1 }}>
-        <span style={{ display: "block", fontSize: 24, fontWeight: 600, color: "var(--theme-elevation-1000)" }}>
-          Comfort Kwaw
-        </span>
-        <span
-          style={{
-            display: "block",
-            fontSize: 13,
-            letterSpacing: ".18em",
-            textTransform: "uppercase",
-            // Gold, as on the site's lockup; deep gold on light backgrounds (custom.scss).
-            color: "var(--ck-gold-text)",
-          }}
-        >
-          Memorial Fund
-        </span>
+    <a href="/" aria-label="Comfort Kwaw Memorial Fund home" className="ck-brand">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a fixed 34px SVG; no optimisation needed */}
+      <img src="/images/figma/logo-icon.svg" alt="" width={34} height={34} className="ck-brand__icon" />
+      <span className="ck-brand__text">
+        Comfort Kwaw <em>Memorial Fund</em>
       </span>
     </a>
   );
