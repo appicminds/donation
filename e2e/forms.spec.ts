@@ -41,6 +41,13 @@ async function cleanup() {
   ]);
 }
 
+/** The memory form opens in a pop-up from the Tributes page's share strip. */
+async function openMemoryForm(page: Page) {
+  await page.goto("/tributes");
+  await page.getByRole("button", { name: "Share Your Memory" }).click();
+  return page.getByRole("dialog", { name: "Share Your Memory" }).getByRole("form", { name: "Share Your Memory" });
+}
+
 /** The server rejects forms submitted faster than a person could (3 s). */
 const humanPause = (page: Page) => page.waitForTimeout(3200);
 
@@ -52,8 +59,7 @@ async function testImage(): Promise<Buffer> {
 }
 
 test("memory form validates, then stores a pending, private submission", async ({ page }) => {
-  await page.goto("/tributes");
-  const form = page.getByRole("form", { name: "Share Your Memory" });
+  const form = await openMemoryForm(page);
   await expect(form.getByRole("button", { name: "Submit Memory" })).toBeEnabled();
   await humanPause(page);
 
@@ -86,8 +92,7 @@ test("memory form validates, then stores a pending, private submission", async (
 test("memory with a photograph needs the rights confirmation, then stores a private, cleaned image", async ({
   page,
 }) => {
-  await page.goto("/tributes");
-  const form = page.getByRole("form", { name: "Share Your Memory" });
+  const form = await openMemoryForm(page);
   await humanPause(page);
   await form.getByLabel("Your name").fill(`${MARK} Kofi`);
   await form.getByLabel("Your message").fill(`${MARK} With photo.`);

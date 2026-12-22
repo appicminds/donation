@@ -84,8 +84,7 @@ function Sprig({ className }: { className: string }) {
 /** Figma "Her Life & Story" (node 18:239): story excerpt beside the garden photograph. */
 export function HerLifeSection({ c, photo }: { c: HomeCopy["remembering"]; photo: Photo }) {
   const p = herLifePage;
-  // The design quotes the first two paragraphs of her story and its closing line.
-  const excerpt = [p.story[0], p.story[1], p.story[5]];
+  const excerpt = p.homeExcerpt;
   return (
     <section aria-labelledby="her-life-title" className="relative overflow-hidden bg-ivory py-[100px]">
       {/* Faint dove, mirrored, 404 × 407 at 12% opacity. */}

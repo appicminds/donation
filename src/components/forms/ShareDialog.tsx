@@ -1,15 +1,28 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { PhotoForm } from "@/components/forms/Forms";
+import { useEffect, useRef, type ReactNode } from "react";
+import { MemoryForm, PhotoForm } from "@/components/forms/Forms";
 import { Button } from "@/components/ui/Button";
 
 /**
- * "Share Your Photos" button and the photo form in a modal. The native
- * <dialog> traps focus and closes on Escape; focus returns to the button.
- * A link to /gallery#share opens it straight away.
+ * A button that opens a submission form in a modal. The native <dialog>
+ * traps focus and closes on Escape; focus returns to the button. A link to
+ * the page with #share opens it straight away.
  */
-export function SharePhotoDialog({ label }: { label: string }) {
+function ShareDialog({
+  label,
+  title,
+  titleId,
+  intro,
+  children,
+}: {
+  label: string;
+  title: string;
+  /** Id of the dialog heading; the form inside is labelled by it. */
+  titleId: string;
+  intro: ReactNode;
+  children: ReactNode;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -41,7 +54,7 @@ export function SharePhotoDialog({ label }: { label: string }) {
       </Button>
       <dialog
         ref={dialogRef}
-        aria-labelledby="share-photo-title"
+        aria-labelledby={titleId}
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
@@ -65,18 +78,46 @@ export function SharePhotoDialog({ label }: { label: string }) {
               <path d="M5 5l10 10M15 5 5 15" strokeLinecap="round" />
             </svg>
           </button>
-          <h2 id="share-photo-title" className="pr-10 text-3xl text-ink sm:text-4xl">
-            Share a Photograph
+          <h2 id={titleId} className="pr-10 text-3xl text-ink sm:text-4xl">
+            {title}
           </h2>
-          <p className="mt-3 text-ink/80">
-            Photographs are reviewed by the family before they appear. Please share only photographs you have permission
-            to post.
-          </p>
-          <div className="mt-8">
-            <PhotoForm />
-          </div>
+          <p className="mt-3 text-ink/80">{intro}</p>
+          <div className="mt-8">{children}</div>
         </div>
       </dialog>
     </>
+  );
+}
+
+/** "Share Your Photos": the gallery's photo form in a pop-up. */
+export function SharePhotoDialog({ label }: { label: string }) {
+  return (
+    <ShareDialog
+      label={label}
+      title="Share a Photograph"
+      titleId="share-photo-title"
+      intro="Photographs are reviewed by the family before they appear. Please share only photographs you have permission to post."
+    >
+      <PhotoForm />
+    </ShareDialog>
+  );
+}
+
+/** "Share Your Memory": the tribute form in a pop-up. */
+export function ShareMemoryDialog({
+  label,
+  title,
+  intro,
+  photosEnabled,
+}: {
+  label: string;
+  title: string;
+  intro: string;
+  photosEnabled: boolean;
+}) {
+  return (
+    <ShareDialog label={label} title={title} titleId="share-title" intro={intro}>
+      <MemoryForm photosEnabled={photosEnabled} />
+    </ShareDialog>
   );
 }
