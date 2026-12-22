@@ -86,12 +86,22 @@ test.describe("homepage sections", () => {
   test("honor picker carries currency and amount to the Honor page", async ({ page }) => {
     await page.goto("/");
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Legacy" }) });
-    await section.getByText("GBP (£)").click();
+    await section.getByLabel("Currency").selectOption("GBP");
     await section.getByText("£250").click();
     await section.getByRole("link", { name: "Honor Her Legacy" }).click();
     await expect(page).toHaveURL(/\/honor\?currency=GBP&amount=250$/);
     await expect(page.getByRole("radio", { name: "£250", exact: true })).toBeChecked();
     await expect(page.getByText("GBP · One-time contribution")).toBeVisible();
+  });
+
+  test("honor picker switches to the visitor's own currency", async ({ browser }) => {
+    const context = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": "NG" } });
+    const page = await context.newPage();
+    await page.goto("/");
+    const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Legacy" }) });
+    await expect(section.getByLabel("Currency")).toHaveValue("NGN");
+    await expect(section.getByRole("radio", { name: "₦20,000", exact: true })).toBeChecked();
+    await context.close();
   });
 });
 
@@ -99,7 +109,7 @@ test.describe("Honor page", () => {
   test("switching currency updates amounts and summary", async ({ page }) => {
     await page.goto("/honor");
     await expect(page.getByRole("radio", { name: "$50", exact: true })).toBeChecked();
-    await page.getByText("GBP (£)").click();
+    await page.getByLabel("Choose your currency").selectOption("GBP");
     await expect(page.getByRole("radio", { name: "£50", exact: true })).toBeChecked();
     await expect(page.getByLabel("Enter your amount (GBP)")).toBeVisible();
     await expect(page.getByText("GBP · One-time contribution")).toBeVisible();
@@ -117,8 +127,25 @@ test.describe("Honor page", () => {
   });
 
   test("ignores tampered prefill values", async ({ page }) => {
-    await page.goto("/honor?currency=EUR&amount=-5");
+    await page.goto("/honor?currency=XYZ&amount=-5");
     await expect(page.getByRole("radio", { name: "$50", exact: true })).toBeChecked();
+  });
+
+  test("preselects the visitor's own currency, which they can change", async ({ browser }) => {
+    // On Vercel the edge sets this header from the visitor's IP address.
+    const context = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": "GH" } });
+    const page = await context.newPage();
+    await page.goto("/honor");
+    const select = page.getByLabel("Choose your currency");
+    await expect(select).toHaveValue("GHS");
+    await expect(page.getByLabel("Enter your amount (GHS)")).toBeVisible();
+    await select.selectOption("EUR");
+    await expect(page.getByRole("radio", { name: "€50", exact: true })).toBeChecked();
+    await expect(page.getByText("EUR · One-time contribution")).toBeVisible();
+    // A currency in the link wins over the location.
+    await page.goto("/honor?currency=USD&amount=100");
+    await expect(select).toHaveValue("USD");
+    await context.close();
   });
 
   test("shows either the not-open notice or the secure checkout, never both", async ({ page }) => {

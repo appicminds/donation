@@ -1,5 +1,6 @@
 import { APIError, type PayloadRequest } from "payload";
 import type { Payment } from "@/payload-types";
+import { formatMoney, minorExponent, toMinor } from "@/lib/money";
 import { stripe } from "./stripe";
 
 type RefundRequest = { amount?: number | null; reason?: string | null; confirm?: boolean | null };
@@ -16,8 +17,13 @@ export async function issueRefund(req: PayloadRequest, payment: Payment, request
     throw new APIError("Only successful payments can be refunded.", 400);
   }
 
-  const amountMinor = Math.round(Number(request.amount) * 100);
+  // The amount is entered in major units of the charge currency: ¥500 is 500 minor units, $5 is 500.
+  const raw = Number(request.amount);
+  const amountMinor = Number.isFinite(raw) ? toMinor(raw, payment.currency) : NaN;
   if (!Number.isInteger(amountMinor) || amountMinor <= 0) throw new APIError("Enter a refund amount above zero.", 400);
+  if (minorExponent(payment.currency) === 3 && amountMinor % 10 !== 0) {
+    throw new APIError(`Refunds in ${payment.currency} can have at most two decimal places.`, 400);
+  }
 
   const { docs: existing } = await req.payload.find({
     collection: "refunds",
@@ -33,7 +39,7 @@ export async function issueRefund(req: PayloadRequest, payment: Payment, request
   const remaining = payment.amountMinor - Math.max(committed, payment.refundedMinor ?? 0);
   if (amountMinor > remaining) {
     throw new APIError(
-      `The most that can still be refunded is ${(remaining / 100).toFixed(2)} ${payment.currency}.`,
+      `The most that can still be refunded is ${formatMoney({ amountMinor: remaining, currency: payment.currency })} ${payment.currency}.`,
       400,
     );
   }

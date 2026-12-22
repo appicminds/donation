@@ -51,9 +51,10 @@ export default async function ContributionPolicyPage() {
 
       <h2>Currencies and fees</h2>
       <p>
-        Payments are accepted in{" "}
-        {currencies.includes("GBP") ? "US Dollars (USD) or British Pounds (GBP)" : "US Dollars (USD)"}. One-time
-        payments only. The fund adds no fees to the amount you choose. {paymentCopy.fxNote}
+        {currencies.length > 1
+          ? "Payments are accepted in US Dollars (USD) and in every other currency our payment processor, Stripe, supports. Your local currency is suggested from your location, and you can choose another."
+          : "Payments are accepted in US Dollars (USD)."}{" "}
+        One-time payments only. The fund adds no fees to the amount you choose. {paymentCopy.fxNote}
       </p>
 
       <h2>Tax status</h2>

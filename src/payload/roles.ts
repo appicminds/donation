@@ -30,6 +30,15 @@ export function isSuperAdmin(user: MaybeUser): boolean {
   return Boolean(user?.roles?.includes("super_admin"));
 }
 
+/**
+ * Staff whose only role is Mail. For them, 2-step verification is optional in
+ * Webmail. Anyone holding any other role (super admin included) must pass
+ * 2-step for Webmail too, as the admin requires (PRD §4.1).
+ */
+export function isMailOnly(roles: readonly string[] | null | undefined): boolean {
+  return Boolean(roles?.length) && roles!.every((r) => r === "mail");
+}
+
 export function isStaff(user: MaybeUser): boolean {
   return (user?.roles?.length ?? 0) > 0;
 }

@@ -4,16 +4,18 @@ import { connection } from "next/server";
 import type { Payload } from "payload";
 import { hasDatabase, payloadClient } from "@/lib/cms";
 import type { User } from "@/payload-types";
-import { hasRole } from "@/payload/roles";
+import { hasRole, isMailOnly } from "@/payload/roles";
 
 export type MailSession =
   | { ok: true; payload: Payload; user: User; twoStepOn: boolean }
-  | { ok: false; reason: "not-configured" | "signed-out" | "needs-2fa" | "no-role" };
+  | { ok: false; reason: "not-configured" | "signed-out" | "needs-2fa" | "needs-2fa-setup" | "no-role" };
 
 /**
  * The signed-in staff member for /webmail: same login as /admin, plus the Mail role.
- * 2-step verification is optional for Webmail (the admin panel still requires it):
- * someone who has turned it on must enter their code; someone who hasn't, doesn't.
+ * 2-step verification is optional only for staff whose sole role is Mail: if they
+ * have turned it on they must enter their code, otherwise their password is enough.
+ * Everyone else (super admins, and Mail plus any other role) must have set up 2-step
+ * and entered their code, as in the admin (PRD §4.1).
  * Every page, action and download calls this.
  */
 export async function getMailSession(): Promise<MailSession> {
@@ -25,6 +27,7 @@ export async function getMailSession(): Promise<MailSession> {
   const u = user as User & { _strategy?: string; hasTotp?: boolean };
   if (!hasRole(u, "mail")) return { ok: false, reason: "no-role" };
   const twoStepOn = Boolean(u.hasTotp);
+  if (!twoStepOn && !isMailOnly(u.roles)) return { ok: false, reason: "needs-2fa-setup" };
   if (twoStepOn && u._strategy !== "totp") return { ok: false, reason: "needs-2fa" };
   return { ok: true, payload, user: u, twoStepOn };
 }

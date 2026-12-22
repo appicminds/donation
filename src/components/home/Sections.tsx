@@ -302,6 +302,7 @@ export function HonorSection({
 }) {
   // The design sets the body's first sentence as an italic serif line.
   const [lead, rest] = splitTitle(c.body, "sentence");
+  const picker = { currencies, ctaLabel: c.cta, limits, note: honorPage.anonymous };
   return (
     <section aria-labelledby="honor-title" className={cn("bg-white pb-32", padTop && "pt-[100px]")}>
       <div className={container}>
@@ -334,7 +335,7 @@ export function HonorSection({
             </div>
           </div>
           <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
-            <HomeHonorPicker currencies={currencies} ctaLabel={c.cta} limits={limits} note={honorPage.anonymous} />
+            <HomeHonorPicker {...picker} />
           </div>
         </div>
       </div>
@@ -439,57 +440,83 @@ export function MemoriesSection({ c, memories }: { c: HomeCopy["memories"]; memo
               {text}
             </p>
           ))}
+
+          {/* Three recent tributes, side by side in the space beside the form. */}
+          {memories.length > 0 && (
+            <div className="relative z-10 w-full pt-4">
+              <ul className="grid gap-3 sm:grid-cols-3">
+                {memories.slice(0, 3).map((m) => (
+                  <li key={m.id} className="flex">
+                    <MemoryCard memory={m} compact />
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/tributes"
+                className="mt-4 inline-flex min-h-11 items-center font-semibold text-royal underline-offset-4 hover:underline"
+              >
+                Read all memories
+              </Link>
+            </div>
+          )}
         </div>
 
         <HomeMemoryStarter ctaLabel={c.cta.label} action={c.cta.href} note={memoriesPage.review} />
       </div>
-
-      {memories.length > 0 && (
-        <div className={cn(container, "pt-14")}>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {memories.slice(0, 4).map((m) => (
-              <li key={m.id}>
-                <MemoryCard memory={m} />
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/tributes"
-            className="mt-6 inline-flex min-h-11 items-center font-semibold text-royal underline-offset-4 hover:underline"
-          >
-            Read all memories
-          </Link>
-        </div>
-      )}
 
       <Sprig className="top-[827.64px] left-[-32px] hidden sm:block" />
     </section>
   );
 }
 
-/** One approved message. Name and connection only if the visitor opted in. */
-export function MemoryCard({ memory }: { memory: PublicMemory }) {
+/**
+ * One approved message. Name and connection only if the visitor opted in.
+ * `compact`: the small card beside the home page form (square photo, the first
+ * lines of the message; the full text is on the Tributes page).
+ */
+export function MemoryCard({ memory, compact = false }: { memory: PublicMemory; compact?: boolean }) {
   return (
-    <figure className="h-full rounded-2xl bg-white p-6 shadow-sm ring-1 ring-ink/5">
+    <figure
+      className={cn("rounded-2xl bg-white shadow-sm ring-1 ring-ink/5", compact ? "flex w-full flex-col p-3" : "p-6")}
+    >
       {memory.photo && (
         <Image
           src={memory.photo.src}
           alt={memory.photo.alt}
           width={memory.photo.width}
           height={memory.photo.height}
-          sizes="(min-width: 1024px) 24rem, 90vw"
-          className="mb-4 aspect-[4/3] w-full rounded-xl object-cover"
+          sizes={compact ? "(min-width: 640px) 12rem, 90vw" : "(min-width: 1024px) 24rem, 90vw"}
+          // Built-in photos (the sample tributes) are already web-sized: serve them as they are,
+          // so they never depend on the image optimiser. Uploaded photos are still optimised.
+          unoptimized={memory.photo.src.startsWith("/images/")}
+          className={cn(
+            "w-full rounded-xl object-cover",
+            compact ? "mb-3 aspect-square object-top" : "mb-4 aspect-[4/3]",
+          )}
         />
       )}
-      <span aria-hidden="true" className="font-display text-4xl leading-none text-gold">
+      <span aria-hidden="true" className={cn("font-display leading-none text-gold", compact ? "text-3xl" : "text-4xl")}>
         “
       </span>
-      <blockquote className="-mt-2 whitespace-pre-line text-ink/85">{memory.message}</blockquote>
+      <blockquote
+        className={cn(
+          "-mt-2 whitespace-pre-line text-ink/85",
+          compact && "line-clamp-4 min-h-[5.8em] text-[14px] leading-[1.45]",
+        )}
+      >
+        {memory.message}
+      </blockquote>
       {memory.name && (
-        <figcaption className="mt-4 text-sm font-semibold text-violet">
+        <figcaption className={cn("font-semibold text-violet", compact ? "mt-auto pt-2 text-xs" : "mt-4 text-sm")}>
           — {memory.name}
-          {memory.relationship && <span className="font-normal text-ink/70">, {memory.relationship}</span>}
-          {memory.country && <span className="font-normal text-ink/70">, {memory.country}</span>}
+          {compact ? (
+            memory.relationship && <span className="block font-normal text-ink/70">{memory.relationship}</span>
+          ) : (
+            <>
+              {memory.relationship && <span className="font-normal text-ink/70">, {memory.relationship}</span>}
+              {memory.country && <span className="font-normal text-ink/70">, {memory.country}</span>}
+            </>
+          )}
         </figcaption>
       )}
     </figure>

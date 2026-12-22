@@ -1,15 +1,29 @@
+import { minorExponent } from "@/lib/currencies";
+
 /**
  * Finance reporting (PRD §12.2, §13.1). Pure functions over payment rows.
  *
  * Rules:
- *  - Original charge amounts stay in their own currency; USD and GBP are never summed.
+ *  - Original charge amounts stay in their own currency; currencies are never summed.
  *  - Fees and net come from Stripe's balance transactions, in the *settlement*
  *    currency (which can differ from both), and are reported per settlement currency.
- *  - A USD-equivalent total is shown only with an explicit, documented rate.
+ *  - A USD-equivalent total is shown only when every payment has a documented
+ *    rate: the admin's GBP rate, or Stripe's own conversion for a payment that
+ *    settled in USD. Otherwise it is "not calculated", never a guess.
  */
 
+/** Always reported, even with no payments; any other charge currency appears once it has payments. */
 export const CHARGE_CURRENCIES = ["USD", "GBP"] as const;
-export type ChargeCurrency = (typeof CHARGE_CURRENCIES)[number];
+/** ISO code of the currency a payment was charged in. */
+export type ChargeCurrency = string;
+
+/** USD and GBP first, then the others A–Z. */
+export function chargeCurrencies(rows: readonly { currency: string }[]): string[] {
+  const others = [...new Set(rows.map((r) => r.currency))].filter(
+    (c) => !(CHARGE_CURRENCIES as readonly string[]).includes(c),
+  );
+  return [...CHARGE_CURRENCIES, ...others.sort()];
+}
 
 export type PaymentRow = {
   receiptRef: string;
@@ -60,7 +74,13 @@ export type FinanceSummary = {
   pendingCount: number;
   unsuccessfulCount: number;
   supporters: number;
-  usdEquivalent: { totalMinor: number; basis: FxBasis } | null;
+  usdEquivalent: {
+    totalMinor: number;
+    /** The admin's GBP rate, when GBP payments used it. */
+    basis: FxBasis | null;
+    /** Payments converted with Stripe's own rate (they settled in USD). */
+    stripeConverted: number;
+  } | null;
 };
 
 export type DateRange = { from?: string; to?: string };
@@ -75,7 +95,7 @@ export function inRange(row: { createdAt: string }, range: DateRange): boolean {
 
 export function summarise(rows: readonly PaymentRow[], fx: FxBasis | null): FinanceSummary {
   const byCurrency = Object.fromEntries(
-    CHARGE_CURRENCIES.map((c) => [
+    chargeCurrencies(rows).map((c) => [
       c,
       {
         currency: c,
@@ -93,6 +113,10 @@ export function summarise(rows: readonly PaymentRow[], fx: FxBasis | null): Fina
   let pendingCount = 0;
   let unsuccessfulCount = 0;
   let awaitingSettlement = 0;
+  // USD equivalent, less refunds: built per payment, abandoned if any payment has no documented rate.
+  let usdMinor: number | null = 0;
+  let usedGbpRate = false;
+  let stripeConverted = 0;
 
   for (const r of rows) {
     if (PENDING.has(r.status)) pendingCount += 1;
@@ -110,6 +134,18 @@ export function summarise(rows: readonly PaymentRow[], fx: FxBasis | null): Fina
       t.disputedMinor += r.amountMinor;
     }
     if (r.donorEmail) supporters.add(r.donorEmail.trim().toLowerCase());
+
+    if (usdMinor !== null) {
+      const kept = r.amountMinor - refunded;
+      if (r.currency === "USD") usdMinor += kept;
+      else if (r.currency === "GBP" && fx && fx.gbpToUsd > 0) {
+        usdMinor += Math.round(kept * fx.gbpToUsd);
+        usedGbpRate = true;
+      } else if (r.settlementCurrency?.toUpperCase() === "USD" && r.grossMinor != null && r.amountMinor > 0) {
+        usdMinor += Math.round((r.grossMinor * kept) / r.amountMinor);
+        stripeConverted += 1;
+      } else usdMinor = null;
+    }
 
     if (r.settlementCurrency && r.feeMinor != null && r.netMinor != null) {
       const s = settlement.get(r.settlementCurrency) ?? {
@@ -130,12 +166,7 @@ export function summarise(rows: readonly PaymentRow[], fx: FxBasis | null): Fina
   }
 
   const usdEquivalent =
-    fx && fx.gbpToUsd > 0
-      ? {
-          totalMinor: byCurrency.USD.netOfRefundsMinor + Math.round(byCurrency.GBP.netOfRefundsMinor * fx.gbpToUsd),
-          basis: fx,
-        }
-      : null;
+    usdMinor !== null ? { totalMinor: usdMinor, basis: usedGbpRate ? fx : null, stripeConverted } : null;
 
   return {
     byCurrency,
@@ -148,10 +179,13 @@ export function summarise(rows: readonly PaymentRow[], fx: FxBasis | null): Fina
   };
 }
 
-/** Minor units → "1234.56" (exact, no float rounding), for exports. */
-export function minorToDecimal(minor: number | null | undefined): string {
+/** Minor units → "1234.56" (exact, no float rounding), for exports. JPY has no decimals, KWD three. */
+export function minorToDecimal(minor: number | null | undefined, currency = "USD"): string {
   if (minor == null) return "";
+  const exp = minorExponent(currency.toUpperCase());
   const sign = minor < 0 ? "-" : "";
   const abs = Math.abs(Math.trunc(minor));
-  return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
+  if (exp === 0) return `${sign}${abs}`;
+  const unit = 10 ** exp;
+  return `${sign}${Math.floor(abs / unit)}.${String(abs % unit).padStart(exp, "0")}`;
 }

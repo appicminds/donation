@@ -10,8 +10,8 @@ const TOTP_VIEWS = new Set(["/admin/setup-totp", "/admin/verify-totp"]);
  */
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
-  // Right after choosing a password from an emailed link. Mail staff go to Webmail,
-  // where 2-step is optional. Others set up 2-step, then land on the dashboard rather
+  // Right after choosing a password from an emailed link. Mail-only staff go to Webmail,
+  // where 2-step is optional for them. Others set up 2-step, then land on the dashboard rather
   // than the used link ("Already logged in").
   if (TOTP_VIEWS.has(pathname) && searchParams.get("back")?.startsWith("/admin/reset/")) {
     const target = afterResetTarget(request.cookies.get("payload-token")?.value);

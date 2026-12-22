@@ -11,7 +11,7 @@ import { loadDashboard, type ActivityRow, type DashboardData } from "./load";
 /** Launch switches as staff read them, in the order they matter. */
 const FLAG_LABELS: { key: keyof DashboardData["flags"]; label: string }[] = [
   { key: "paymentsEnabled", label: "Payments" },
-  { key: "gbpEnabled", label: "GBP currency" },
+  { key: "multiCurrencyEnabled", label: "Local currencies" },
   { key: "recurringEnabled", label: "Monthly honoring" },
   { key: "missionCopyApproved", label: "Purpose section" },
   { key: "impactSectionEnabled", label: "Impact section" },

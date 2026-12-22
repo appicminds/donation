@@ -50,7 +50,11 @@ export const SiteSettings: GlobalConfig = {
           label: "Payments switch-on requested by",
           admin: { readOnly: true, description: "Waiting for a second super administrator to confirm." },
         },
-        flag("gbpEnabled", "GBP enabled", "Offer British Pounds alongside US Dollars (needs processor approval)."),
+        flag(
+          "multiCurrencyEnabled",
+          "Local currencies enabled",
+          "Offer every currency Stripe accepts for the fund's account, preselecting the visitor's own from their location. Off: US Dollars only.",
+        ),
         flag("recurringEnabled", "Monthly honoring enabled", "Keep off until legal and processor approval (PRD §9.5)."),
         flag(
           "missionCopyApproved",

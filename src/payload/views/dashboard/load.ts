@@ -10,7 +10,7 @@ export type ContentPage = { label: string; href: string; draft: boolean; updated
 export type ActivityRow = { id: string | number; who: string; verb: string; target: string; when: string };
 export type FinanceSnapshot = {
   monthLabel: string;
-  byCurrency: { currency: "USD" | "GBP"; netMinor: number; count: number; days: SeriesBucket[] }[];
+  byCurrency: { currency: string; netMinor: number; count: number; days: SeriesBucket[] }[];
 };
 
 export type DashboardData = {
@@ -151,11 +151,11 @@ async function financeSnapshot(req: PayloadRequest): Promise<FinanceSnapshot> {
   const series = seriesByCurrency(payments, range);
   return {
     monthLabel: new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }),
-    byCurrency: (["USD", "GBP"] as const).map((currency) => ({
-      currency,
-      netMinor: summary.byCurrency[currency].netOfRefundsMinor,
-      count: summary.byCurrency[currency].successfulCount,
-      days: series[currency].buckets,
+    byCurrency: Object.values(summary.byCurrency).map((t) => ({
+      currency: t.currency,
+      netMinor: t.netOfRefundsMinor,
+      count: t.successfulCount,
+      days: series[t.currency]?.buckets ?? [],
     })),
   };
 }

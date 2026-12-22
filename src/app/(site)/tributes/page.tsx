@@ -47,7 +47,7 @@ export default async function TributesPage() {
         {approved.length > 0 ? (
           <ul className="mt-8 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>li]:mb-5 [&>li]:break-inside-avoid">
             {approved.map((m) => (
-              <li key={m.id}>
+              <li key={m.id} className="mb-5 break-inside-avoid">
                 <MemoryCard memory={m} />
               </li>
             ))}

@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig, type FieldAccess } from "payload";
 import { auditCollectionChange } from "../audit";
 import { hasRole } from "../roles";
+import { isCurrency } from "@/lib/money";
 import { PAYMENT_STATUSES } from "@/lib/payments/rules";
 import { financeExport } from "../endpoints/financeExport";
 
@@ -61,9 +62,11 @@ export const Payments: CollectionConfig = {
     { ...money("amountMinor", "Amount (minor units)"), required: true },
     {
       name: "currency",
-      type: "select",
+      // ISO code of the charge currency; any currency Stripe accepted (see lib/currencies.ts).
+      type: "text",
       required: true,
-      options: ["USD", "GBP"],
+      index: true,
+      validate: (v: unknown) => (isCurrency(v) ? true : "Unsupported currency code."),
       access: system,
       admin: { readOnly: true },
     },
@@ -161,7 +164,7 @@ export const Payments: CollectionConfig = {
       label: "Issue a refund",
       admin: {
         description:
-          "Finance only. Enter an amount in major units (e.g. 25.00) and save. The refund is sent to Stripe and recorded under Refunds.",
+          "Finance only. Enter an amount in the payment's own currency (e.g. 25.00, or 500 for yen) and save. The refund is sent to Stripe and recorded under Refunds.",
         condition: (data) => ["succeeded", "partially_refunded", "disputed"].includes(data?.status),
       },
       fields: [

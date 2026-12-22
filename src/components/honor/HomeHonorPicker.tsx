@@ -1,14 +1,20 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { CUSTOM_AMOUNT_LIMITS, isValidAmount, type AmountLimits } from "@/lib/honor";
-import { DEFAULT_CURRENCY, formatMoney, toMinor, type Currency } from "@/lib/money";
+import {
+  currencySymbol,
+  DEFAULT_CURRENCY,
+  formatMoney,
+  limitsFor,
+  presetAmounts,
+  toMinor,
+  type Currency,
+} from "@/lib/money";
 import { cn } from "@/lib/cn";
-import { CurrencyToggle } from "./CurrencyToggle";
+import { CurrencySelect } from "./CurrencySelect";
 import { PresetAmounts } from "./PresetAmounts";
-
-const SYMBOL: Record<Currency, string> = { USD: "$", GBP: "£" };
 
 /**
  * Homepage Section 5 "Make a gift" card. It only pre-selects the Honor page
@@ -20,21 +26,50 @@ export function HomeHonorPicker({
   ctaLabel,
   limits = CUSTOM_AMOUNT_LIMITS,
   note,
+  localCurrency = null,
 }: {
   currencies: readonly Currency[];
   ctaLabel: string;
   limits?: AmountLimits;
   note?: string;
+  /** The visitor's own currency, from their location. */
+  localCurrency?: Currency | null;
 }) {
-  const [currency, setCurrency] = useState<Currency>(DEFAULT_CURRENCY);
-  const [preset, setPreset] = useState<number | null>(50);
+  const [currency, setCurrency] = useState<Currency>(
+    localCurrency && currencies.includes(localCurrency) ? localCurrency : DEFAULT_CURRENCY,
+  );
+  const [preset, setPreset] = useState<number | null>(() => presetAmounts(currency)[1] ?? null);
+  const range = limitsFor(currency, limits);
+  const symbol = currencySymbol(currency);
+  const fmt = (major: number) => formatMoney({ amountMinor: toMinor(major, currency), currency });
   const [custom, setCustom] = useState("");
+  const [local, setLocal] = useState<Currency | null>(localCurrency);
+  // The page is static, so the visitor's own currency is looked up after it loads,
+  // and applied only if they have not already chosen.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (localCurrency || currencies.length < 2) return;
+    const ctrl = new AbortController();
+    fetch("/api/visitor-currency", { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { currency?: Currency | null } | null) => {
+        const c = d?.currency;
+        if (!c || !currencies.includes(c)) return;
+        setLocal(c);
+        if (touched.current) return;
+        setCurrency(c);
+        setPreset(presetAmounts(c)[1] ?? null);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [currencies, localCurrency]);
   const inputId = useId();
   const errorId = useId();
 
   // The Honor page prefill accepts whole amounts only.
-  const customAmount = /^\d{1,6}$/.test(custom.trim()) ? Number(custom.trim()) : null;
-  const customInvalid = custom.trim() !== "" && (customAmount === null || !isValidAmount(customAmount, limits));
+  const customAmount = /^\d{1,9}$/.test(custom.trim()) ? Number(custom.trim()) : null;
+  const customInvalid =
+    custom.trim() !== "" && (customAmount === null || !isValidAmount(customAmount, range, currency));
   const amount = custom.trim() ? (customInvalid ? null : customAmount) : preset;
 
   const params = new URLSearchParams({ currency });
@@ -45,10 +80,17 @@ export function HomeHonorPicker({
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h3 className="font-display text-[42px] leading-[1.3] text-ink">Make a gift</h3>
-        <CurrencyToggle
+        <CurrencySelect
           value={currency}
-          onChange={setCurrency}
+          onChange={(c) => {
+            touched.current = true;
+            const i = preset === null ? -1 : presetAmounts(currency).indexOf(preset);
+            setCurrency(c);
+            setPreset(presetAmounts(c)[i >= 0 ? i : 1] ?? null);
+            setCustom("");
+          }}
           currencies={currencies}
+          local={local}
           label="Currency"
           hideLabel
           tone="home"
@@ -59,6 +101,7 @@ export function HomeHonorPicker({
         currency={currency}
         value={custom.trim() ? null : preset}
         onChange={(a) => {
+          touched.current = true;
           setPreset(a);
           setCustom("");
         }}
@@ -79,7 +122,7 @@ export function HomeHonorPicker({
           )}
         >
           <span aria-hidden="true" className="text-[20px] leading-[1.2] font-semibold text-violet">
-            {SYMBOL[currency]}
+            {symbol}
           </span>
           <input
             id={inputId}
@@ -88,7 +131,10 @@ export function HomeHonorPicker({
             autoComplete="off"
             placeholder="Amount"
             value={custom}
-            onChange={(e) => setCustom(e.target.value)}
+            onChange={(e) => {
+              touched.current = true;
+              setCustom(e.target.value);
+            }}
             aria-invalid={customInvalid || undefined}
             aria-describedby={customInvalid ? errorId : undefined}
             className="min-w-0 flex-1 bg-transparent px-0.5 text-[19px] font-medium text-ink placeholder:text-[#757575]/50 focus:outline-none"
@@ -96,9 +142,7 @@ export function HomeHonorPicker({
         </div>
         {customInvalid && (
           <p id={errorId} className="text-sm text-red-800">
-            Please enter a whole amount between {SYMBOL[currency]}
-            {limits.min.toLocaleString("en-US")} and {SYMBOL[currency]}
-            {limits.max.toLocaleString("en-US")}.
+            Please enter a whole amount between {fmt(range.min)} and {fmt(range.max)}.
           </p>
         )}
       </div>
@@ -109,9 +153,7 @@ export function HomeHonorPicker({
           className="flex min-h-[52px] flex-wrap items-end gap-1 pt-3 pb-1 text-[17px] leading-[1.2] text-body"
         >
           Your gift in memory of Comfort:
-          <span className="font-display text-[30px] leading-none text-ink">
-            {amount !== null ? formatMoney({ amountMinor: toMinor(amount), currency }) : "—"}
-          </span>
+          <span className="font-display text-[30px] leading-none text-ink">{amount !== null ? fmt(amount) : "—"}</span>
         </p>
         <ButtonLink href={`/honor?${params}`} arrow size="block">
           {ctaLabel}

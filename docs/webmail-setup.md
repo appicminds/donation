@@ -1,6 +1,6 @@
 # Webmail setup (comfortkwawmemorialfund.org/webmail)
 
-Webmail gives each staff member their own address, such as `ama@comfortkwawmemorialfund.org`. They read, send and reply at `/webmail`, signing in with their domain address and password (a 2-step code is optional for Webmail). Resend sends the mail and receives it: Resend accepts incoming mail for the domain and passes each message to the site through a webhook.
+Webmail gives each staff member their own address, such as `ama@comfortkwawmemorialfund.org`. They read, send and reply at `/webmail`, signing in with their domain address and password (a 2-step code is optional for staff whose only role is Mail; super admins and anyone with another role must use 2-step for Webmail too, as in the admin). Resend sends the mail and receives it: Resend accepts incoming mail for the domain and passes each message to the site through a webhook.
 
 Do the steps in order. Each one is done once.
 

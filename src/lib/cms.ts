@@ -4,10 +4,12 @@ import { draftMode } from "next/headers";
 import { home as homeFallback, impactStats as statsFallback, legacyPage as legacyFallback } from "@/content/copy";
 import { flags as flagFallback } from "@/content/flags";
 import { galleryPhotos as galleryFallback, type GalleryPhoto } from "@/content/gallery";
+import { sampleMemories, showSampleMemories } from "@/content/sampleMemories";
 import { site } from "@/content/site";
 import { localFileSrc } from "@/lib/files";
 import { CUSTOM_AMOUNT_LIMITS } from "@/lib/honor";
-import type { Currency } from "@/lib/money";
+import { SUPPORTED_CURRENCIES, type Currency } from "@/lib/money";
+import { getStripeCurrencies } from "@/lib/payments/currencies";
 import { isSlug, paragraphs, type Stage } from "@/lib/initiatives";
 import type { Where } from "payload";
 import type { Document, ImpactReport, Initiative, Media, Project, ProjectUpdate } from "@/payload-types";
@@ -82,7 +84,7 @@ const DEFAULT_TAX_STATEMENT =
 
 const settingsFallback: SiteSettings = {
   flags: { ...flagFallback },
-  currencies: flagFallback.gbpEnabled ? ["USD", "GBP"] : ["USD"],
+  currencies: flagFallback.multiCurrencyEnabled ? SUPPORTED_CURRENCIES : ["USD"],
   customAmount: { ...CUSTOM_AMOUNT_LIMITS },
   supportEmail: site.supportEmail,
   disclosures: {
@@ -108,7 +110,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     const flags = { ...stored, photoSubmissionsEnabled: stored.photoSubmissionsEnabled && !photoStorageMissing };
     return {
       flags,
-      currencies: flags.gbpEnabled ? ["USD", "GBP"] : ["USD"],
+      currencies: flags.multiCurrencyEnabled ? await getStripeCurrencies() : ["USD"],
       customAmount: { min: s.customAmountMin ?? 1, max: s.customAmountMax ?? CUSTOM_AMOUNT_LIMITS.max },
       supportEmail: s.supportEmail || null,
       disclosures: {
@@ -180,7 +182,7 @@ function publicPhoto(photo: unknown): PublicMemory["photo"] {
 export async function getApprovedMemories(limit = 24): Promise<PublicMemory[]> {
   "use cache";
   cacheTag(CMS_TAG);
-  return withFallback<PublicMemory[]>([], async () => {
+  const approved = await withFallback<PublicMemory[]>([], async () => {
     const payload = await payloadClient();
     const { docs } = await payload.find({
       collection: "memories",
@@ -199,6 +201,8 @@ export async function getApprovedMemories(limit = 24): Promise<PublicMemory[]> {
       photo: publicPhoto(m.photo),
     }));
   });
+  // Placeholder tributes for previewing the design: previews, or SHOW_SAMPLE_MEMORIES=1 only.
+  return showSampleMemories() ? [...approved, ...sampleMemories].slice(0, limit) : approved;
 }
 
 export type GallerySections = {

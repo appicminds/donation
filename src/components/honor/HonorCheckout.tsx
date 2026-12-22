@@ -4,16 +4,18 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 // "pure" defers loading Stripe.js until checkout reaches the payment step.
 import type { Stripe as StripeJs } from "@stripe/stripe-js";
 import { loadStripe } from "@stripe/stripe-js/pure";
-import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { CheckboxField, TextArea, TextField } from "@/components/forms/fields";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { initiativesPage, paymentCopy } from "@/content/copy";
-import type { AmountLimits } from "@/lib/honor";
-import { formatMoney, toMinor, type Currency } from "@/lib/money";
+import { cn } from "@/lib/cn";
+import { parseHonorPrefill, type AmountLimits } from "@/lib/honor";
+import { DEFAULT_CURRENCY, formatMoney, toMinor, type Currency } from "@/lib/money";
 import { startHonor } from "@/lib/payments/actions";
-import { HonorForm, type AmountSelection } from "./HonorForm";
+import { defaultPreset, HonorForm, type AmountSelection } from "./HonorForm";
 
 export type Disclosures = {
   legalRecipient: string | null;
@@ -39,6 +41,7 @@ export function HonorCheckout({
   limits,
   disclosures,
   initiative = null,
+  localCurrency = null,
 }: {
   currencies: readonly Currency[];
   paymentsEnabled: boolean;
@@ -46,12 +49,20 @@ export function HonorCheckout({
   disclosures: Disclosures;
   /** From "Support this initiative" on an initiative page. */
   initiative?: { slug: string; name: string } | null;
+  /** The visitor's own currency, from their location; preselected unless the URL names one. */
+  localCurrency?: Currency | null;
 }) {
   const [step, setStep] = useState(0);
   const [preferred, setPreferred] = useState(initiative);
   const [selection, setSelection] = useState<AmountSelection | null>(null);
   const [details, setDetails] = useState<Details>({ name: "", email: "", note: "", showName: false });
   const [session, setSession] = useState<Session | null>(null);
+  // The amount shown in the summary while choosing; seeded like HonorForm so the server render matches.
+  const searchParams = useSearchParams();
+  const [live, setLive] = useState<{ currency: Currency; amount: number | null }>(() => {
+    const p = parseHonorPrefill(searchParams, currencies, limits, localCurrency ?? DEFAULT_CURRENCY);
+    return { currency: p.currency, amount: p.amount ?? defaultPreset(p.currency) };
+  });
   // One key per checkout attempt: resubmitting resumes the same payment instead of charging twice.
   // Created lazily on first submit (not during prerender).
   const attemptKey = useRef<string | null>(null);
@@ -63,121 +74,185 @@ export function HonorCheckout({
 
   const canPay = paymentsEnabled && Boolean(PK);
 
+  const summary = step === 0 ? live : (selection ?? live);
+
   return (
     <div>
-      {canPay && (
-        <ol className="mb-8 flex flex-wrap gap-x-6 gap-y-2 text-sm" aria-label="Checkout progress">
-          {STEPS.map((label, i) => (
-            <li
-              key={label}
-              aria-current={i === step ? "step" : undefined}
-              className={i === step ? "font-semibold text-violet" : i < step ? "text-ink/80" : "text-ink/75"}
-            >
-              <span aria-hidden="true">{i + 1}. </span>
-              {label}
-            </li>
-          ))}
-        </ol>
-      )}
+      {canPay && <Steps current={step} />}
 
-      {preferred && canPay && (
-        <div className="mb-8 rounded-2xl bg-ivory p-5 text-ink ring-1 ring-gold/40" role="note">
-          <p>{initiativesPage.support.checkoutNote(preferred.name)}</p>
+      {/* Figma node 94:4148: the step card beside the indigo "Your honor" panel, 32px apart. */}
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1 rounded-[20px] border border-card-line bg-white p-6 sm:p-12">
+          {preferred && canPay && (
+            <div className="mb-8 rounded-2xl bg-ivory p-5 text-ink ring-1 ring-gold/40" role="note">
+              <p>{initiativesPage.support.checkoutNote(preferred.name)}</p>
+              {step === 0 && (
+                <button
+                  type="button"
+                  className="mt-2 text-sm text-violet underline underline-offset-4"
+                  onClick={() => setPreferred(null)}
+                >
+                  {initiativesPage.support.remove}
+                </button>
+              )}
+            </div>
+          )}
+
           {step === 0 && (
-            <button
-              type="button"
-              className="mt-2 text-sm text-violet underline underline-offset-4"
-              onClick={() => setPreferred(null)}
+            <>
+              {paymentsEnabled && !PK && (
+                <Notice className="mb-6" title="Payments are temporarily unavailable">
+                  Please try again later.
+                </Notice>
+              )}
+              <HonorForm
+                localCurrency={localCurrency}
+                onAmountChange={setLive}
+                currencies={currencies}
+                paymentsEnabled={canPay}
+                limits={limits}
+                initial={selection}
+                onContinue={(s) => {
+                  // A different amount is a different payment: never reuse the earlier attempt's key.
+                  if (s.currency !== selection?.currency || s.amount !== selection?.amount) {
+                    setSession(null);
+                    attemptKey.current = null;
+                  }
+                  setSelection(s);
+                  setStep(1);
+                }}
+              />
+            </>
+          )}
+
+          {step === 1 && selection && (
+            <DetailsStep
+              headingRef={headingRef}
+              selection={selection}
+              details={details}
+              onBack={() => setStep(0)}
+              onSubmit={async (d) => {
+                setDetails(d);
+                const result = await startHonor({
+                  currency: selection.currency,
+                  amount: String(selection.amount),
+                  name: d.name,
+                  email: d.email,
+                  note: d.note,
+                  showName: d.showName,
+                  idempotencyKey: (attemptKey.current ??= crypto.randomUUID()),
+                  initiative: preferred?.slug,
+                });
+                if (!result.ok) {
+                  // Nothing reached Stripe (validation, rate limit or a start-up error): the next try is a
+                  // fresh attempt. Only a real duplicate keeps its key, so a paid attempt is never repeated.
+                  if (!result.duplicate) attemptKey.current = null;
+                  return result;
+                }
+                setSession(result);
+                setStep(2);
+                return null;
+              }}
+            />
+          )}
+
+          {step === 2 && session && (
+            <Elements
+              stripe={getStripe()}
+              options={{
+                clientSecret: session.clientSecret,
+                appearance: {
+                  theme: "stripe",
+                  variables: {
+                    colorPrimary: "#70228a",
+                    colorText: "#32133d",
+                    colorDanger: "#991b1b",
+                    borderRadius: "12px",
+                    fontFamily: "Inter, system-ui, sans-serif",
+                  },
+                },
+              }}
             >
-              {initiativesPage.support.remove}
-            </button>
+              <PayStep
+                headingRef={headingRef}
+                session={session}
+                details={details}
+                disclosures={disclosures}
+                onBack={() => setStep(1)}
+              />
+            </Elements>
           )}
         </div>
-      )}
-
-      {step === 0 && (
-        <>
-          {paymentsEnabled && !PK && (
-            <Notice className="mb-6" title="Payments are temporarily unavailable">
-              Please try again later.
-            </Notice>
-          )}
-          <HonorForm
-            currencies={currencies}
-            paymentsEnabled={canPay}
-            limits={limits}
-            initial={selection}
-            onContinue={(s) => {
-              // A different amount is a different payment: never reuse the earlier attempt's key.
-              if (s.currency !== selection?.currency || s.amount !== selection?.amount) {
-                setSession(null);
-                attemptKey.current = null;
-              }
-              setSelection(s);
-              setStep(1);
-            }}
-          />
-        </>
-      )}
-
-      {step === 1 && selection && (
-        <DetailsStep
-          headingRef={headingRef}
-          selection={selection}
-          details={details}
-          onBack={() => setStep(0)}
-          onSubmit={async (d) => {
-            setDetails(d);
-            const result = await startHonor({
-              currency: selection.currency,
-              amount: String(selection.amount),
-              name: d.name,
-              email: d.email,
-              note: d.note,
-              showName: d.showName,
-              idempotencyKey: (attemptKey.current ??= crypto.randomUUID()),
-              initiative: preferred?.slug,
-            });
-            if (!result.ok) {
-              // Nothing reached Stripe (validation, rate limit or a start-up error): the next try is a
-              // fresh attempt. Only a real duplicate keeps its key, so a paid attempt is never repeated.
-              if (!result.duplicate) attemptKey.current = null;
-              return result;
-            }
-            setSession(result);
-            setStep(2);
-            return null;
-          }}
-        />
-      )}
-
-      {step === 2 && session && (
-        <Elements
-          stripe={getStripe()}
-          options={{
-            clientSecret: session.clientSecret,
-            appearance: {
-              theme: "stripe",
-              variables: {
-                colorPrimary: "#70228a",
-                colorText: "#32133d",
-                colorDanger: "#991b1b",
-                borderRadius: "12px",
-                fontFamily: "Inter, system-ui, sans-serif",
-              },
-            },
-          }}
-        >
-          <PayStep
-            headingRef={headingRef}
-            session={session}
-            details={details}
-            disclosures={disclosures}
-            onBack={() => setStep(1)}
-          />
-        </Elements>
-      )}
+        <HonorSummary currency={summary.currency} amount={summary.amount} />
+      </div>
     </div>
+  );
+}
+
+/** Figma node 94:4295: numbered steps joined by hairlines; the current step is filled indigo. */
+function Steps({ current }: { current: number }) {
+  return (
+    <ol className="mb-8 flex items-center gap-3" aria-label="Checkout progress">
+      {STEPS.map((label, i) => (
+        <Fragment key={label}>
+          {i > 0 && <li aria-hidden="true" className="h-px min-w-4 flex-1 bg-[#b3bedd]" />}
+          <li aria-current={i === current ? "step" : undefined} className="flex shrink-0 items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "flex size-[34px] items-center justify-center rounded-full text-sm",
+                i <= current
+                  ? "bg-royal font-semibold text-white"
+                  : "border-[1.5px] border-[#b3bedd] font-medium text-soft-muted",
+              )}
+            >
+              {i + 1}
+            </span>
+            <span
+              className={cn(
+                "text-base leading-[1.2] sm:text-[18px]",
+                i === current ? "font-semibold text-royal" : "font-medium text-soft-muted",
+                i !== current && "max-sm:sr-only",
+              )}
+            >
+              {label}
+            </span>
+          </li>
+        </Fragment>
+      ))}
+    </ol>
+  );
+}
+
+/** Figma node 94:4190, "Your honor": the chosen amount on indigo, beside the checkout. */
+function HonorSummary({ currency, amount }: { currency: Currency; amount: number | null }) {
+  return (
+    <aside
+      aria-label="Your honor"
+      aria-live="polite"
+      className="flex flex-col gap-[22px] rounded-[20px] bg-royal p-8 text-white sm:p-10 lg:w-[468px] lg:shrink-0"
+    >
+      <div className="flex items-center gap-4">
+        <div className="relative size-[68px] shrink-0 overflow-hidden rounded-full border-2 border-gold">
+          <Image
+            src="/images/figma/honor/honor-avatar.jpg"
+            alt=""
+            width={1028}
+            height={773}
+            sizes="129px"
+            className="absolute top-[0.18%] left-[-46.61%] h-[142.35%] w-[189.32%] max-w-none"
+          />
+        </div>
+        <p className="eyebrow-figma tracking-[0.28em] text-gold-pale">Your Honor</p>
+      </div>
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-ivory/18 pb-5">
+        <span className="font-display text-[clamp(3.5rem,6vw,5.5rem)] leading-[0.9] italic">
+          {amount !== null ? formatMoney({ amountMinor: toMinor(amount, currency), currency }) : "—"}
+        </span>
+        <span className="text-base text-periwinkle">{currency} · One-time contribution</span>
+      </p>
+      <p className="text-[15px] leading-6 text-periwinkle">{paymentCopy.fxNote}</p>
+    </aside>
   );
 }
 
@@ -232,7 +307,8 @@ function DetailsStep({
       <p className="text-ink/80">
         Honoring with{" "}
         <strong>
-          {formatMoney({ amountMinor: toMinor(selection.amount), currency: selection.currency })} {selection.currency}
+          {formatMoney({ amountMinor: toMinor(selection.amount, selection.currency), currency: selection.currency })}{" "}
+          {selection.currency}
         </strong>
         .{" "}
         <button type="button" onClick={onBack} className="text-violet underline underline-offset-4">
