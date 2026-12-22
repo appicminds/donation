@@ -1,21 +1,23 @@
 import type { CollectionSlug, PayloadRequest, Where } from "payload";
 import { loadFinance } from "@/lib/finance/load";
+import { seriesByCurrency, type SeriesBucket } from "@/lib/finance/series";
 import { getSiteSettings, type SiteSettings } from "@/lib/cms";
 import { stripeTestMode } from "@/lib/payments/stripe";
 import { isVerifiedFinance } from "../../endpoints/financeExport";
 
 export type AttentionItem = { key: string; label: string; count: number; href: string; done: string };
-export type DraftPage = { label: string; href: string };
-export type ActivityRow = { id: string | number; who: string; what: string; when: string };
+export type ContentPage = { label: string; href: string; draft: boolean; updatedAt?: string };
+export type ActivityRow = { id: string | number; who: string; verb: string; target: string; when: string };
 export type FinanceSnapshot = {
   monthLabel: string;
-  byCurrency: { currency: "USD" | "GBP"; netMinor: number; count: number }[];
+  byCurrency: { currency: "USD" | "GBP"; netMinor: number; count: number; days: SeriesBucket[] }[];
 };
 
 export type DashboardData = {
   name: string;
   attention: AttentionItem[];
-  drafts: DraftPage[] | null;
+  /** Editable pages and whether each has unpublished changes; null when the user may not see them. */
+  pages: ContentPage[] | null;
   flags: SiteSettings["flags"];
   stripeMode: "test" | "live" | "none";
   finance: FinanceSnapshot | null;
@@ -73,6 +75,21 @@ export function describeEntity(entity: string): string {
   return kind === "global" ? `${nice} (page or settings)` : nice;
 }
 
+/** Audit actions as past-tense verbs for the activity feed. */
+const VERBS: Record<string, string> = {
+  create: "created",
+  update: "updated",
+  delete: "deleted",
+  login: "signed in",
+  export: "exported",
+};
+
+export function describeAction(action: string, entity: string): { verb: string; target: string } {
+  const verb = VERBS[action] ?? action.replace(/[_-]/g, " ");
+  // A sign-in is about the person, not the users collection.
+  return { verb, target: action === "login" ? "" : describeEntity(entity) };
+}
+
 export async function loadDashboard(req: PayloadRequest): Promise<DashboardData> {
   const { payload, user } = req;
 
@@ -91,24 +108,24 @@ export async function loadDashboard(req: PayloadRequest): Promise<DashboardData>
       const doc = await asUser(() =>
         payload.findGlobal({ slug: p.slug, draft: true, req, overrideAccess: false, depth: 0 }),
       );
-      return doc ? { ...p, draft: (doc as { _status?: string })._status === "draft" } : null;
+      if (!doc) return null;
+      const { _status, updatedAt } = doc as { _status?: string; updatedAt?: string };
+      return { label: p.label, href: `/admin/globals/${p.slug}`, draft: _status === "draft", updatedAt };
     }),
   );
   const visiblePages = pageStates.filter((p) => p !== null);
-  const drafts = visiblePages.length
-    ? visiblePages.filter((p) => p.draft).map((p) => ({ label: p.label, href: `/admin/globals/${p.slug}` }))
-    : null;
+  const pages = visiblePages.length ? visiblePages : null;
 
   const finance = (await isVerifiedFinance(req)) ? await financeSnapshot(req) : null;
 
   const audit = await asUser(() =>
-    payload.find({ collection: "audit-logs", sort: "-createdAt", limit: 6, depth: 0, req, overrideAccess: false }),
+    payload.find({ collection: "audit-logs", sort: "-createdAt", limit: 8, depth: 0, req, overrideAccess: false }),
   );
   const activity = audit
     ? audit.docs.map((d) => ({
         id: d.id,
         who: d.actorLabel || "System",
-        what: `${d.action} · ${describeEntity(d.entity)}`,
+        ...describeAction(d.action, d.entity),
         when: d.createdAt,
       }))
     : null;
@@ -119,7 +136,7 @@ export async function loadDashboard(req: PayloadRequest): Promise<DashboardData>
   return {
     name: (user as { name?: string | null } | null)?.name || user?.email || "",
     attention,
-    drafts,
+    pages,
     flags: settings.flags,
     stripeMode: !key ? "none" : stripeTestMode() ? "test" : "live",
     finance,
@@ -129,13 +146,16 @@ export async function loadDashboard(req: PayloadRequest): Promise<DashboardData>
 
 async function financeSnapshot(req: PayloadRequest): Promise<FinanceSnapshot> {
   const today = new Date().toISOString().slice(0, 10);
-  const { summary } = await loadFinance(req.payload, { from: `${today.slice(0, 8)}01`, to: today });
+  const range = { from: `${today.slice(0, 8)}01`, to: today };
+  const { summary, payments } = await loadFinance(req.payload, range);
+  const series = seriesByCurrency(payments, range);
   return {
     monthLabel: new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }),
     byCurrency: (["USD", "GBP"] as const).map((currency) => ({
       currency,
       netMinor: summary.byCurrency[currency].netOfRefundsMinor,
       count: summary.byCurrency[currency].successfulCount,
+      days: series[currency].buckets,
     })),
   };
 }

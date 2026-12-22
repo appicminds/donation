@@ -124,7 +124,7 @@ export const Media: CollectionConfig = {
         // Editors upload; only moderators/publishers decide what becomes public.
         update: ({ req }) => hasRole(req.user, "moderator", "publisher"),
       },
-      admin: { position: "sidebar" },
+      admin: { position: "sidebar", components: { Cell: "/payload/components/StatusCell#StatusCell" } },
     },
     {
       name: "showInGallery",
