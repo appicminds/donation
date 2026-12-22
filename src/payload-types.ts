@@ -548,7 +548,7 @@ export interface Payment {
     | 'refunded'
     | 'disputed';
   amountMinor: number;
-  currency: 'USD' | 'GBP';
+  currency: string;
   frequency?: 'one_time' | null;
   donorEmail?: string | null;
   donorName?: string | null;
@@ -584,7 +584,7 @@ export interface Payment {
   disputeReason?: string | null;
   disputeEvidenceDueBy?: string | null;
   /**
-   * Finance only. Enter an amount in major units (e.g. 25.00) and save. The refund is sent to Stripe and recorded under Refunds.
+   * Finance only. Enter an amount in the payment's own currency (e.g. 25.00, or 500 for yen) and save. The refund is sent to Stripe and recorded under Refunds.
    */
   refundRequest?: {
     amount?: number | null;
@@ -1552,9 +1552,9 @@ export interface SiteSetting {
    */
   paymentsEnableRequestedBy?: (number | null) | User;
   /**
-   * Offer British Pounds alongside US Dollars (needs processor approval).
+   * Offer every currency Stripe accepts for the fund's account, preselecting the visitor's own from their location. Off: US Dollars only.
    */
-  gbpEnabled?: boolean | null;
+  multiCurrencyEnabled?: boolean | null;
   /**
    * Keep off until legal and processor approval (PRD §9.5).
    */
@@ -1712,7 +1712,7 @@ export interface LegacyPageSelect<T extends boolean = true> {
 export interface SiteSettingsSelect<T extends boolean = true> {
   paymentsEnabled?: T;
   paymentsEnableRequestedBy?: T;
-  gbpEnabled?: T;
+  multiCurrencyEnabled?: T;
   recurringEnabled?: T;
   missionCopyApproved?: T;
   impactSectionEnabled?: T;

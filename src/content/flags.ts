@@ -6,8 +6,8 @@
 export const flags = {
   /** Gates B–D: legal, processor and production approvals recorded. */
   paymentsEnabled: false,
-  /** GBP as a second currency, pending processor approval. */
-  gbpEnabled: true,
+  /** Every currency Stripe accepts, defaulting to the visitor's own. Off: US Dollars only. */
+  multiCurrencyEnabled: true,
   /** Monthly honoring stays OFF until legal and processor approval (PRD §9.5). */
   recurringEnabled: false,
   /** "The Purpose Behind Her Legacy" wording, approved by family, counsel and processor (PRD §7.4). */

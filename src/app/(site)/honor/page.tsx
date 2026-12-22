@@ -6,6 +6,7 @@ import { HonorCheckout } from "@/components/honor/HonorCheckout";
 import { AccentTitle } from "@/components/ui/AccentTitle";
 import { honorPage } from "@/content/copy";
 import { cn } from "@/lib/cn";
+import { visitorCurrency } from "@/lib/geo";
 import { getSiteSettings, getSupportableInitiative, type SiteSettings } from "@/lib/cms";
 
 export const metadata: Metadata = { title: "Honor Her Legacy", description: honorPage.intro[0] };
@@ -142,7 +143,7 @@ export default async function HonorPage({ searchParams }: PageProps<"/honor">) {
                     width={PAYMENT_ICONS[i % PAYMENT_ICONS.length].width}
                     height={28}
                     unoptimized
-                    className="h-7 w-auto shrink-0"
+                    className="h-7 shrink-0"
                   />
                   <span className="text-base leading-[1.2] font-semibold text-heading">{o}</span>
                 </li>
@@ -223,7 +224,10 @@ async function Checkout({
   searchParams: PageProps<"/honor">["searchParams"];
 }) {
   const raw = (await searchParams).initiative;
-  const initiative = await getSupportableInitiative(typeof raw === "string" ? raw : null);
+  const [initiative, localCurrency] = await Promise.all([
+    getSupportableInitiative(typeof raw === "string" ? raw : null),
+    visitorCurrency(settings.currencies),
+  ]);
   return (
     <HonorCheckout
       currencies={settings.currencies}
@@ -231,6 +235,7 @@ async function Checkout({
       limits={settings.customAmount}
       disclosures={settings.disclosures}
       initiative={initiative}
+      localCurrency={localCurrency}
     />
   );
 }

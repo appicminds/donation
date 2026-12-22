@@ -8,7 +8,8 @@ import { sampleMemories, showSampleMemories } from "@/content/sampleMemories";
 import { site } from "@/content/site";
 import { localFileSrc } from "@/lib/files";
 import { CUSTOM_AMOUNT_LIMITS } from "@/lib/honor";
-import type { Currency } from "@/lib/money";
+import { SUPPORTED_CURRENCIES, type Currency } from "@/lib/money";
+import { getStripeCurrencies } from "@/lib/payments/currencies";
 import { isSlug, paragraphs, type Stage } from "@/lib/initiatives";
 import type { Where } from "payload";
 import type { Document, ImpactReport, Initiative, Media, Project, ProjectUpdate } from "@/payload-types";
@@ -83,7 +84,7 @@ const DEFAULT_TAX_STATEMENT =
 
 const settingsFallback: SiteSettings = {
   flags: { ...flagFallback },
-  currencies: flagFallback.gbpEnabled ? ["USD", "GBP"] : ["USD"],
+  currencies: flagFallback.multiCurrencyEnabled ? SUPPORTED_CURRENCIES : ["USD"],
   customAmount: { ...CUSTOM_AMOUNT_LIMITS },
   supportEmail: site.supportEmail,
   disclosures: {
@@ -109,7 +110,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     const flags = { ...stored, photoSubmissionsEnabled: stored.photoSubmissionsEnabled && !photoStorageMissing };
     return {
       flags,
-      currencies: flags.gbpEnabled ? ["USD", "GBP"] : ["USD"],
+      currencies: flags.multiCurrencyEnabled ? await getStripeCurrencies() : ["USD"],
       customAmount: { min: s.customAmountMin ?? 1, max: s.customAmountMax ?? CUSTOM_AMOUNT_LIMITS.max },
       supportEmail: s.supportEmail || null,
       disclosures: {

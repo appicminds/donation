@@ -303,6 +303,7 @@ export function HonorSection({
 }) {
   // The design sets the body's first sentence as an italic serif line.
   const [lead, rest] = splitTitle(c.body, "sentence");
+  const picker = { currencies, ctaLabel: c.cta, limits, note: honorPage.anonymous };
   return (
     <section aria-labelledby="honor-title" className={cn("bg-white pb-32", padTop && "pt-[100px]")}>
       <div className={container}>
@@ -335,7 +336,7 @@ export function HonorSection({
             </div>
           </div>
           <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
-            <HomeHonorPicker currencies={currencies} ctaLabel={c.cta} limits={limits} note={honorPage.anonymous} />
+            <HomeHonorPicker {...picker} />
           </div>
         </div>
       </div>

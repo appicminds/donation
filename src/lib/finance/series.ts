@@ -1,4 +1,4 @@
-import { CHARGE_CURRENCIES, COLLECTED, type ChargeCurrency, type PaymentRow } from "./report";
+import { chargeCurrencies, COLLECTED, type ChargeCurrency, type PaymentRow } from "./report";
 
 export type SeriesBucket = { key: string; label: string; valueMinor: number };
 export type CurrencySeries = { unit: "day" | "month"; buckets: SeriesBucket[] };
@@ -53,7 +53,7 @@ export function seriesByCurrency(
   }
 
   const out = {} as Record<ChargeCurrency, CurrencySeries>;
-  for (const currency of CHARGE_CURRENCIES) {
+  for (const currency of chargeCurrencies(collected)) {
     const buckets = keys.map((k) => ({ ...k }));
     const index = new Map(buckets.map((b, i) => [b.key, i]));
     for (const r of collected) {

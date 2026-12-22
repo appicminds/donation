@@ -58,7 +58,7 @@ export async function FinanceDashboard({ initPageResult, params, searchParams }:
   const money = (minor: number, code: string) => {
     // Stripe reports settlement currencies in lower case ("usd").
     const currency = code.toUpperCase();
-    const text = formatMoney({ amountMinor: minor, currency: currency as "USD" });
+    const text = formatMoney({ amountMinor: minor, currency });
     // Symbols like $ and £ need the code for clarity; formats like "AED 227.28" already include it.
     return text.includes(currency) ? text : `${text} ${currency}`;
   };
@@ -71,7 +71,7 @@ export async function FinanceDashboard({ initPageResult, params, searchParams }:
     { label: "All time", from: undefined, to: undefined },
   ];
   const activePreset = presets.find((p) => p.from === range.from && p.to === range.to);
-  const totalSuccessful = summary.byCurrency.USD.successfulCount + summary.byCurrency.GBP.successfulCount;
+  const totalSuccessful = Object.values(summary.byCurrency).reduce((n, t) => n + t.successfulCount, 0);
 
   return template(
     <>
@@ -171,8 +171,8 @@ export async function FinanceDashboard({ initPageResult, params, searchParams }:
           </h2>
         </div>
         <div className="ck-cards">
-          {(["USD", "GBP"] as const).map((c) => {
-            const t = summary.byCurrency[c];
+          {Object.values(summary.byCurrency).map((t) => {
+            const c = t.currency;
             const refundedShare = t.grossMinor ? Math.min(100, (t.refundedMinor / t.grossMinor) * 100) : 0;
             return (
               <article key={c} className="ck-panel ck-kpi">
@@ -211,14 +211,18 @@ export async function FinanceDashboard({ initPageResult, params, searchParams }:
             </p>
             {summary.usdEquivalent ? (
               <p className="ck-kpi__note">
-                Less refunds, at 1 GBP = {summary.usdEquivalent.basis.gbpToUsd} USD (
-                {summary.usdEquivalent.basis.source}, {summary.usdEquivalent.basis.asOf}). A reporting view only: no
-                payment was converted.
+                Less refunds
+                {summary.usdEquivalent.basis &&
+                  `, at 1 GBP = ${summary.usdEquivalent.basis.gbpToUsd} USD (${summary.usdEquivalent.basis.source}, ${summary.usdEquivalent.basis.asOf})`}
+                {summary.usdEquivalent.stripeConverted > 0 &&
+                  `; ${summary.usdEquivalent.stripeConverted} payment(s) at Stripe's own rate, as settled in USD`}
+                . A reporting view only: no payment was converted.
               </p>
             ) : (
               <p className="ck-kpi__note">
-                Set the reporting rate, its source and date in{" "}
-                <Link href="/admin/globals/site-settings">Site settings</Link>.
+                Some payments have no documented USD rate yet: those in GBP need the reporting rate, its source and date
+                in <Link href="/admin/globals/site-settings">Site settings</Link>; others are counted once Stripe
+                settles them in USD.
               </p>
             )}
           </article>
@@ -298,8 +302,9 @@ export async function FinanceDashboard({ initPageResult, params, searchParams }:
             Export for the accountant
           </h2>
           <p className="ck-panel__sub">
-            {payments.length} payment(s) in this range. Exports include separate USD and GBP columns, settlement
-            figures, Stripe references and the reporting rate. Each export is recorded in the audit log.
+            {payments.length} payment(s) in this range. Exports include each amount in its charge currency (and USD and
+            GBP columns), settlement figures, Stripe references and the reporting rate. Each export is recorded in the
+            audit log.
           </p>
         </div>
         <div className="ck-export__actions">

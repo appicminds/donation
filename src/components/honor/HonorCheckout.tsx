@@ -13,9 +13,9 @@ import { Notice } from "@/components/ui/Notice";
 import { initiativesPage, paymentCopy } from "@/content/copy";
 import { cn } from "@/lib/cn";
 import { parseHonorPrefill, type AmountLimits } from "@/lib/honor";
-import { formatMoney, toMinor, type Currency } from "@/lib/money";
+import { DEFAULT_CURRENCY, formatMoney, toMinor, type Currency } from "@/lib/money";
 import { startHonor } from "@/lib/payments/actions";
-import { HonorForm, type AmountSelection } from "./HonorForm";
+import { defaultPreset, HonorForm, type AmountSelection } from "./HonorForm";
 
 export type Disclosures = {
   legalRecipient: string | null;
@@ -41,6 +41,7 @@ export function HonorCheckout({
   limits,
   disclosures,
   initiative = null,
+  localCurrency = null,
 }: {
   currencies: readonly Currency[];
   paymentsEnabled: boolean;
@@ -48,6 +49,8 @@ export function HonorCheckout({
   disclosures: Disclosures;
   /** From "Support this initiative" on an initiative page. */
   initiative?: { slug: string; name: string } | null;
+  /** The visitor's own currency, from their location; preselected unless the URL names one. */
+  localCurrency?: Currency | null;
 }) {
   const [step, setStep] = useState(0);
   const [preferred, setPreferred] = useState(initiative);
@@ -57,8 +60,8 @@ export function HonorCheckout({
   // The amount shown in the summary while choosing; seeded like HonorForm so the server render matches.
   const searchParams = useSearchParams();
   const [live, setLive] = useState<{ currency: Currency; amount: number | null }>(() => {
-    const p = parseHonorPrefill(searchParams, currencies, limits);
-    return { currency: p.currency, amount: p.amount ?? 50 };
+    const p = parseHonorPrefill(searchParams, currencies, limits, localCurrency ?? DEFAULT_CURRENCY);
+    return { currency: p.currency, amount: p.amount ?? defaultPreset(p.currency) };
   });
   // One key per checkout attempt: resubmitting resumes the same payment instead of charging twice.
   // Created lazily on first submit (not during prerender).
@@ -103,6 +106,7 @@ export function HonorCheckout({
                 </Notice>
               )}
               <HonorForm
+                localCurrency={localCurrency}
                 onAmountChange={setLive}
                 currencies={currencies}
                 paymentsEnabled={canPay}
@@ -243,7 +247,7 @@ function HonorSummary({ currency, amount }: { currency: Currency; amount: number
       </div>
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-ivory/18 pb-5">
         <span className="font-display text-[clamp(3.5rem,6vw,5.5rem)] leading-[0.9] italic">
-          {amount !== null ? formatMoney({ amountMinor: toMinor(amount), currency }) : "—"}
+          {amount !== null ? formatMoney({ amountMinor: toMinor(amount, currency), currency }) : "—"}
         </span>
         <span className="text-base text-periwinkle">{currency} · One-time contribution</span>
       </p>
@@ -303,7 +307,8 @@ function DetailsStep({
       <p className="text-ink/80">
         Honoring with{" "}
         <strong>
-          {formatMoney({ amountMinor: toMinor(selection.amount), currency: selection.currency })} {selection.currency}
+          {formatMoney({ amountMinor: toMinor(selection.amount, selection.currency), currency: selection.currency })}{" "}
+          {selection.currency}
         </strong>
         .{" "}
         <button type="button" onClick={onBack} className="text-violet underline underline-offset-4">

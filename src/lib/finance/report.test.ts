@@ -73,7 +73,37 @@ describe("summarise", () => {
     expect(s.usdEquivalent).toEqual({
       totalMinor: 12500 + 6250,
       basis: { gbpToUsd: 1.25, source: "ECB reference rate", asOf: "2026-11-20" },
+      stripeConverted: 0,
     });
+  });
+});
+
+describe("other charge currencies", () => {
+  it("reports each currency that has payments, after USD and GBP", () => {
+    const s = summarise(
+      [row({ currency: "NGN", amountMinor: 2500000 }), row({ currency: "EUR", amountMinor: 5000 })],
+      null,
+    );
+    expect(Object.keys(s.byCurrency)).toEqual(["USD", "GBP", "EUR", "NGN"]);
+    expect(s.byCurrency.NGN.grossMinor).toBe(2500000);
+  });
+
+  it("converts to USD with Stripe's own rate only where the payment settled in USD", () => {
+    const settled = row({
+      currency: "NGN",
+      amountMinor: 2500000,
+      refundedMinor: 500000,
+      settlementCurrency: "USD",
+      grossMinor: 1600,
+      feeMinor: 100,
+      netMinor: 1500,
+    });
+    expect(summarise([row({}), settled], null).usdEquivalent).toEqual({
+      totalMinor: 5000 + 1280,
+      basis: null,
+      stripeConverted: 1,
+    });
+    expect(summarise([settled, row({ currency: "EUR" })], null).usdEquivalent).toBeNull();
   });
 });
 
@@ -91,5 +121,7 @@ describe("helpers", () => {
     expect(minorToDecimal(5)).toBe("0.05");
     expect(minorToDecimal(-250)).toBe("-2.50");
     expect(minorToDecimal(null)).toBe("");
+    expect(minorToDecimal(5000, "JPY")).toBe("5000");
+    expect(minorToDecimal(1500, "KWD")).toBe("1.500");
   });
 });

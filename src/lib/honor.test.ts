@@ -13,6 +13,17 @@ describe("parseHonorPrefill", () => {
     expect(parseHonorPrefill(q("currency=gbp&amount=250"), both)).toEqual({ currency: "GBP", amount: 250 });
   });
 
+  it("uses the visitor's own currency when the URL names none", () => {
+    expect(parseHonorPrefill(q(""), ["USD", "GHS"], undefined, "GHS")).toEqual({ currency: "GHS", amount: null });
+    expect(parseHonorPrefill(q("currency=USD"), ["USD", "GHS"], undefined, "GHS").currency).toBe("USD");
+    expect(parseHonorPrefill(q(""), ["USD"], undefined, "GHS").currency).toBe("USD");
+  });
+
+  it("checks the amount against that currency's limits", () => {
+    expect(parseHonorPrefill(q("currency=NGN&amount=50000"), ["USD", "NGN"]).amount).toBe(50000);
+    expect(parseHonorPrefill(q("currency=NGN&amount=50"), ["USD", "NGN"]).amount).toBeNull();
+  });
+
   it("falls back to USD when the currency is unsupported or disabled", () => {
     expect(parseHonorPrefill(q("currency=EUR&amount=50"), both).currency).toBe("USD");
     expect(parseHonorPrefill(q("currency=GBP&amount=50"), ["USD"]).currency).toBe("USD");
@@ -32,6 +43,8 @@ describe("amount rules", () => {
     expect(isValidAmount(0)).toBe(false);
     expect(isValidAmount(10_001)).toBe(false);
     expect(isValidAmount(1.234)).toBe(false);
+    expect(isValidAmount(500.5, { min: 1, max: 100_000 }, "JPY")).toBe(false);
+    expect(isValidAmount(500, { min: 1, max: 100_000 }, "JPY")).toBe(true);
   });
 
   it("recognises presets", () => {

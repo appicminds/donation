@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { getSiteSettings, getSupportableInitiative, hasDatabase, payloadClient } from "@/lib/cms";
+import type { Currency } from "@/lib/money";
 import { clientIp, hashIp } from "@/lib/submissions/antiabuse";
 import { missingDisclosures } from "@/payload/rules";
 import { newAccessToken, newReceiptRef, tokensMatch, validateHonorAmount, type PaymentStatus } from "./rules";
@@ -22,7 +23,7 @@ export type StartHonorInput = {
 };
 
 export type StartHonorResult =
-  | { ok: true; clientSecret: string; receiptRef: string; token: string; amountMinor: number; currency: "USD" | "GBP" }
+  | { ok: true; clientSecret: string; receiptRef: string; token: string; amountMinor: number; currency: Currency }
   | { ok: false; message: string; errors?: Record<string, string>; duplicate?: true };
 
 const UNAVAILABLE = "Online contributions are not open yet. Thank you for your patience and kindness.";
@@ -187,7 +188,7 @@ export type HonorStatus = {
   receiptRef: string;
   status: PaymentStatus;
   amountMinor: number;
-  currency: "USD" | "GBP";
+  currency: Currency;
   refundedMinor: number;
   createdAt: string;
   succeededAt: string | null;
@@ -216,7 +217,7 @@ export async function getHonorStatus(receiptRef: string, token: string): Promise
     receiptRef: p.receiptRef,
     status: p.status,
     amountMinor: p.amountMinor,
-    currency: p.currency,
+    currency: p.currency as Currency,
     refundedMinor: p.refundedMinor ?? 0,
     createdAt: p.createdAt,
     succeededAt: p.succeededAt ?? null,
