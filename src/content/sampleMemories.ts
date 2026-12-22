@@ -2,20 +2,22 @@ import type { PublicMemory } from "@/lib/cms";
 import { galleryPhotos } from "./gallery";
 
 /**
- * PLACEHOLDER TRIBUTES, for previewing the design only. They are not real
- * messages. PLAN.md rules out invented testimonials on the live site, so they
- * never show by default in production:
- *  - on Vercel preview deployments they show automatically;
- *  - anywhere else, only when SHOW_SAMPLE_MEMORIES=1 is set (for example on a
- *    test site); SHOW_SAMPLE_MEMORIES=0 hides them on previews too.
- * Real tributes, approved in the admin, are always listed first.
+ * PLACEHOLDER TRIBUTES, not real messages. The client asked to show them on
+ * the live site until real tributes come in; each card carries a "Sample" tag
+ * (MemoryCard) so visitors can tell them apart.
+ *  - shown by default everywhere, after any real (approved) tributes;
+ *  - hidden in CI, so the tests see only real data;
+ *  - SHOW_SAMPLE_MEMORIES=0 hides them, SHOW_SAMPLE_MEMORIES=1 forces them on.
  * Delete this file and its one use in `getApprovedMemories` once real tributes are in.
  */
 export function showSampleMemories(env: Record<string, string | undefined> = process.env): boolean {
   if (env.SHOW_SAMPLE_MEMORIES === "1") return true;
   if (env.SHOW_SAMPLE_MEMORIES === "0") return false;
-  return env.VERCEL_ENV === "preview";
+  return !env.CI;
 }
+
+/** True for a placeholder tribute (their ids cannot clash with database ids). */
+export const isSampleMemory = (id: string) => id.startsWith("sample-");
 
 const photo = (id: string) => {
   const p = galleryPhotos.find((g) => g.id === id);

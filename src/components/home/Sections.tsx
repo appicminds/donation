@@ -9,6 +9,7 @@ import type { GalleryPhoto } from "@/content/gallery";
 import { portrait, site } from "@/content/site";
 import type { AmountLimits } from "@/lib/honor";
 import { cn } from "@/lib/cn";
+import { isSampleMemory } from "@/content/sampleMemories";
 import type { HomeCopy, LegacyCopy, PublicMemory } from "@/lib/cms";
 import type { Currency } from "@/lib/money";
 import { HomeMemoryStarter } from "./HomeMemoryStarter";
@@ -495,9 +496,19 @@ export function MemoryCard({ memory, compact = false }: { memory: PublicMemory; 
           )}
         />
       )}
-      <span aria-hidden="true" className={cn("font-display leading-none text-gold", compact ? "text-3xl" : "text-4xl")}>
-        “
-      </span>
+      <div className="flex items-start justify-between gap-2">
+        <span
+          aria-hidden="true"
+          className={cn("font-display leading-none text-gold", compact ? "text-3xl" : "text-4xl")}
+        >
+          “
+        </span>
+        {isSampleMemory(memory.id) && (
+          <span className="mt-1 rounded-full bg-royal/[0.07] px-2 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-ink/70 uppercase">
+            Sample
+          </span>
+        )}
+      </div>
       <blockquote
         className={cn(
           "-mt-2 whitespace-pre-line text-ink/85",

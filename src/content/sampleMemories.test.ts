@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { sampleMemories, showSampleMemories } from "./sampleMemories";
 
 describe("showSampleMemories", () => {
-  it("is off by default, including production and CI", () => {
-    expect(showSampleMemories({})).toBe(false);
-    expect(showSampleMemories({ VERCEL_ENV: "production" })).toBe(false);
-    expect(showSampleMemories({ CI: "true", NODE_ENV: "production" })).toBe(false);
-  });
-  it("is on for Vercel preview deployments", () => {
+  it("is on by default, including the live site", () => {
+    expect(showSampleMemories({})).toBe(true);
+    expect(showSampleMemories({ NODE_ENV: "production" })).toBe(true);
     expect(showSampleMemories({ VERCEL_ENV: "preview" })).toBe(true);
+  });
+  it("is off in CI", () => {
+    expect(showSampleMemories({ CI: "true", NODE_ENV: "production" })).toBe(false);
   });
   it("follows SHOW_SAMPLE_MEMORIES when it is set", () => {
     expect(showSampleMemories({ SHOW_SAMPLE_MEMORIES: "1", VERCEL_ENV: "production" })).toBe(true);

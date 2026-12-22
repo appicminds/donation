@@ -201,7 +201,7 @@ export async function getApprovedMemories(limit = 24): Promise<PublicMemory[]> {
       photo: publicPhoto(m.photo),
     }));
   });
-  // Placeholder tributes for previewing the design: previews, or SHOW_SAMPLE_MEMORIES=1 only.
+  // Placeholder tributes after the real ones, until real tributes come in (not in CI; SHOW_SAMPLE_MEMORIES=0 hides them).
   return showSampleMemories() ? [...approved, ...sampleMemories].slice(0, limit) : approved;
 }
 
