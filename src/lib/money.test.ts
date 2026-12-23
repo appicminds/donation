@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   allowsDecimals,
+  DEFAULT_CURRENCY,
   formatMoney,
   fromMinor,
   isCurrency,
   limitsFor,
   minorExponent,
   niceRound,
+  OFFERED_CURRENCIES,
   presetAmounts,
   sumMoney,
   toMinor,
@@ -26,10 +28,15 @@ describe("money", () => {
     expect(() => formatMoney({ amountMinor: 10.5, currency: "USD" })).toThrow();
   });
 
-  it("converts to minor units without float drift (USD by default)", () => {
+  it("converts to minor units without float drift (GBP by default)", () => {
     expect(toMinor(19.99)).toBe(1999);
     expect(toMinor(0.1 + 0.2)).toBe(30);
     expect(() => toMinor(Number.NaN)).toThrow();
+  });
+
+  it("offers GBP, EUR, GHS and NGN, with GBP the default", () => {
+    expect(OFFERED_CURRENCIES).toEqual(["GBP", "EUR", "GHS", "NGN"]);
+    expect(DEFAULT_CURRENCY).toBe("GBP");
   });
 
   it("validates currency codes", () => {

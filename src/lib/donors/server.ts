@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { hasDatabase } from "@/lib/cms";
 import {
   cookieName,
   createPending,
@@ -12,6 +13,13 @@ import {
 } from "./session";
 
 // Deliberately NOT a "use server" module: these must never be callable from the browser.
+
+/** Sign-in needs a way to deliver the code. ALLOW_CONSOLE_EMAIL=1 is for tests only (codes go to the server log). */
+export const donorSignInReady = () =>
+  hasDatabase() &&
+  (process.env.NODE_ENV !== "production" ||
+    Boolean(process.env.RESEND_API_KEY) ||
+    process.env.ALLOW_CONSOLE_EMAIL === "1");
 
 export async function currentDonor(): Promise<{ email: string } | null> {
   return readSession((await cookies()).get(cookieName())?.value);

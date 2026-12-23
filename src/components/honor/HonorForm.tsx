@@ -102,7 +102,6 @@ export function HonorForm({
           setCustom("");
         }}
         currencies={currencies}
-        local={localCurrency}
         label={paymentCopy.currencyLabel}
       />
 

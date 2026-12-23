@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { isPreset, isValidAmount, parseHonorPrefill } from "./honor";
 
 const q = (s: string) => new URLSearchParams(s);
-const both = ["USD", "GBP"] as const;
+const both = ["GBP", "EUR"] as const;
 
 describe("parseHonorPrefill", () => {
-  it("defaults to USD with no amount", () => {
-    expect(parseHonorPrefill(q(""), both)).toEqual({ currency: "USD", amount: null });
+  it("defaults to GBP with no amount", () => {
+    expect(parseHonorPrefill(q(""), both)).toEqual({ currency: "GBP", amount: null });
   });
 
   it("accepts a valid currency and amount", () => {
@@ -24,8 +24,8 @@ describe("parseHonorPrefill", () => {
     expect(parseHonorPrefill(q("currency=NGN&amount=50"), ["USD", "NGN"]).amount).toBeNull();
   });
 
-  it("falls back to USD when the currency is unsupported or disabled", () => {
-    expect(parseHonorPrefill(q("currency=EUR&amount=50"), both).currency).toBe("USD");
+  it("falls back to the first offered currency when the currency is unsupported or disabled", () => {
+    expect(parseHonorPrefill(q("currency=USD&amount=50"), both).currency).toBe("GBP");
     expect(parseHonorPrefill(q("currency=GBP&amount=50"), ["USD"]).currency).toBe("USD");
   });
 

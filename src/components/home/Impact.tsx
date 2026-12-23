@@ -84,7 +84,7 @@ export function ImpactSection({
                 href="/initiatives"
                 className={cn(
                   pill,
-                  "self-start border-[1.5px] border-[#3b0f48] px-6 py-[15px] font-semibold text-[#3b0f48] hover:bg-[#3b0f48] hover:text-white sm:self-auto",
+                  "self-start border-[1.5px] border-royal px-6 py-[15px] font-semibold text-royal hover:bg-royal hover:text-white sm:self-auto",
                 )}
               >
                 {c.activitiesCta} <Arrow />

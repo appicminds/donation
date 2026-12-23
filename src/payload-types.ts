@@ -1552,7 +1552,7 @@ export interface SiteSetting {
    */
   paymentsEnableRequestedBy?: (number | null) | User;
   /**
-   * Offer every currency Stripe accepts for the fund's account, preselecting the visitor's own from their location. Off: US Dollars only.
+   * Offer GBP, EUR, GHS and NGN, preselecting the visitor's own where their location is known. Off: British Pounds only.
    */
   multiCurrencyEnabled?: boolean | null;
   /**

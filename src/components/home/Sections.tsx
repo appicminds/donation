@@ -366,12 +366,12 @@ export function FamilySection() {
           >
             <div className="flex items-center gap-4">
               <Image
-                src="/images/figma/son-letter-avatar.jpg"
+                src="/images/figma/son-letter-portrait.jpg"
                 alt=""
-                width={768}
-                height={1024}
+                width={600}
+                height={600}
                 sizes="64px"
-                className="size-16 shrink-0 rounded-full border-2 border-gold bg-white object-cover object-bottom"
+                className="size-16 shrink-0 rounded-full border-2 border-gold bg-white object-cover"
               />
               <p className="text-[13px] leading-[1.2] font-semibold tracking-[0.22em] text-bronze uppercase">
                 {son.eyebrow}

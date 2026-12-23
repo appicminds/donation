@@ -93,12 +93,14 @@ async function completeSignIn(payload: Payload, email: string, method: string) {
 
 /**
  * Request a sign-in code (PRD addendum A1-2, A1-4, A1-14). Always leads to the
- * same "enter your code" page, so nobody can learn whether an email has given.
+ * same "enter your code" step, so nobody can learn whether an email has given.
  * Unknown emails get a row with an unsendable code, so wrong guesses behave the same.
  */
 export async function requestDonorCode(_prev: FormState, form: FormData): Promise<FormState> {
+  // The header's pop-up shows the code step itself; the page goes to it.
+  const enterCode = (): FormState => (form.get("popup") ? { status: "success" } : redirect("/account/code"));
   if (!hasDatabase()) return { status: "error", message: "Contributor accounts are not available yet." };
-  if (form.get("website")) redirect("/account/code"); // bots: look like success, do nothing
+  if (form.get("website")) return enterCode(); // bots: look like success, do nothing
   const blocked = await guard(form);
   if (blocked) return blocked;
 
@@ -132,7 +134,7 @@ export async function requestDonorCode(_prev: FormState, form: FormData): Promis
   }
   await setPendingEmail(email);
   // Over the hourly limit: same page, no new code (the latest one still works).
-  if (byEmail.totalDocs >= REQUEST_LIMITS.perEmail) redirect("/account/code");
+  if (byEmail.totalDocs >= REQUEST_LIMITS.perEmail) return enterCode();
 
   const known = Boolean(await findDonor(payload, email)) || (await hasPayments(payload, email));
 
@@ -175,7 +177,7 @@ export async function requestDonorCode(_prev: FormState, form: FormData): Promis
       ),
     );
   }
-  redirect("/account/code");
+  return enterCode();
 }
 
 /** Check an emailed code (A1-14): five tries, single use, 20 minutes. */

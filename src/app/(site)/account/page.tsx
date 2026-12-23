@@ -6,10 +6,10 @@ import { DonorSetPasswordForm, DonorSignInForm } from "@/components/forms/DonorS
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { PageHero } from "@/components/ui/PageHero";
-import { hasDatabase, payloadClient } from "@/lib/cms";
+import { payloadClient } from "@/lib/cms";
 import { removeDonorPassword, setNameDisplay, signOutDonor } from "@/lib/donors/actions";
 import { donorPayments, emailForReceipt, findDonor } from "@/lib/donors/data";
-import { currentDonor, pendingEmail } from "@/lib/donors/server";
+import { currentDonor, donorSignInReady, pendingEmail } from "@/lib/donors/server";
 import { formatMoney } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Contributor account", robots: { index: false, follow: false } };
@@ -61,19 +61,13 @@ const STATUS: Record<string, string> = {
 };
 const PAID = new Set(["succeeded", "partially_refunded", "refunded", "disputed"]);
 
-/** Sign-in needs a way to deliver the link. ALLOW_CONSOLE_EMAIL=1 is for tests only (links go to the server log). */
-const emailReady = () =>
-  process.env.NODE_ENV !== "production" ||
-  Boolean(process.env.RESEND_API_KEY) ||
-  process.env.ALLOW_CONSOLE_EMAIL === "1";
-
 async function Account({ searchParams }: Props) {
   await connection(); // personal, per-request page: never prerendered
   const q = await searchParams;
   const donor = await currentDonor();
 
   if (!donor) {
-    const ready = hasDatabase() && emailReady();
+    const ready = donorSignInReady();
     const prefill =
       (ready && q.ref && q.t ? await emailForReceipt(await payloadClient(), q.ref, q.t) : null) ??
       (ready ? await pendingEmail() : null) ??

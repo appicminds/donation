@@ -53,7 +53,7 @@ test.afterAll(async ({}, info) => {
 type Row = { id: number; receipt_ref: string; access_token: string; stripe_payment_intent_id: string; status: string };
 
 /** Checkout through the real UI up to the payment step; returns the stored payment. */
-async function checkout(page: Page, currency: "USD" | "GBP", amount: string): Promise<Row> {
+async function checkout(page: Page, currency: "EUR" | "GBP", amount: string): Promise<Row> {
   await page.goto(`/honor?currency=${currency}&amount=${amount}`);
   await page.getByRole("button", { name: "Continue to Secure Payment" }).click();
   await page.getByLabel("Your name").fill("E2E Donor");
@@ -205,7 +205,7 @@ test("partial refund is recorded against the original payment", async ({ page })
 });
 
 test("declined card: payment is recorded as failed and the visitor is told plainly", async ({ page }) => {
-  const declined = await checkout(page, "USD", "20");
+  const declined = await checkout(page, "EUR", "20");
   await expect(
     stripe.paymentIntents.confirm(declined.stripe_payment_intent_id, {
       payment_method: "pm_card_chargeDeclined",
@@ -221,7 +221,7 @@ test("declined card: payment is recorded as failed and the visitor is told plain
 });
 
 test("double-submitting checkout reuses the same payment", async ({ page }) => {
-  await page.goto("/honor?currency=USD&amount=100");
+  await page.goto("/honor?currency=EUR&amount=100");
   await page.getByRole("button", { name: "Continue to Secure Payment" }).click();
   await page.getByLabel("Email for your receipt").fill("e2e-double@example.test");
   const submit = page.getByRole("button", { name: "Continue to Secure Payment" });

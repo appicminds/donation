@@ -206,7 +206,7 @@ export function FileField({ name, label, error, hint, required, className }: Com
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className="block w-full text-sm text-ink file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-royal file:px-5 file:font-semibold file:text-white hover:file:bg-violet"
+        className="block w-full text-sm text-ink file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-royal file:px-5 file:font-semibold file:text-white hover:file:bg-accent"
       />
       <Describe id={id} hint={hint} error={error} />
     </div>

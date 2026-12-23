@@ -6,7 +6,7 @@
 export const flags = {
   /** Gates B–D: legal, processor and production approvals recorded. */
   paymentsEnabled: false,
-  /** Every currency Stripe accepts, defaulting to the visitor's own. Off: US Dollars only. */
+  /** GBP, EUR, GHS and NGN, defaulting to the visitor's own. Off: British Pounds only. */
   multiCurrencyEnabled: true,
   /** Monthly honoring stays OFF until legal and processor approval (PRD §9.5). */
   recurringEnabled: false,
