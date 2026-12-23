@@ -36,7 +36,7 @@ export default buildConfig({
     meta: { titleSuffix: " · Comfort Kwaw Memorial Fund admin" },
     importMap: { baseDir: path.resolve(dirname) },
     // No Gravatar: it would send staff email hashes to a third party, and the CSP blocks it anyway.
-    avatar: "default",
+    avatar: { Component: "/payload/components/AdminAvatar#AdminAvatar" },
     // Success and error notices: pop-up cards, styled in custom.scss.
     toast: { position: "top-center", duration: 6000 },
     components: {
@@ -44,10 +44,11 @@ export default buildConfig({
         Logo: "/payload/components/AdminLogo#AdminLogo",
         Icon: "/payload/components/AdminIcon#AdminIcon",
       },
-      afterNavLinks: [
-        "/payload/components/FinanceNavLink#FinanceNavLink",
-        "/payload/components/WebmailNavLink#WebmailNavLink",
-      ],
+      // Sidebar: brand and Dashboard on top; role shortcuts and who is signed in below the collections.
+      beforeNavLinks: ["/payload/components/nav/NavTop#NavTop"],
+      afterNavLinks: ["/payload/components/nav/NavExtras#NavExtras", "/payload/components/nav/NavUser#NavUser"],
+      // Top bar, right: a shortcut to the public site (the avatar follows).
+      actions: ["/payload/components/HeaderActions#ViewSiteAction"],
       beforeLogin: ["/payload/components/LoginExtras#LoginIntro"],
       afterLogin: ["/payload/components/LoginExtras#LoginFooter"],
       views: {

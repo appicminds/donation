@@ -24,6 +24,12 @@ export function proxy(request: NextRequest) {
     }
     return NextResponse.redirect(url);
   }
+  // Signing in always lands on the dashboard, not the page the session ended on.
+  if (pathname === "/admin/login" && searchParams.has("redirect")) {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete("redirect");
+    return NextResponse.redirect(url);
+  }
   const response = NextResponse.next();
   response.headers.append("x-pathname", pathname);
   return response;
