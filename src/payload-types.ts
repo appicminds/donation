@@ -1552,7 +1552,7 @@ export interface SiteSetting {
    */
   paymentsEnableRequestedBy?: (number | null) | User;
   /**
-   * Offer GBP, EUR, GHS and NGN, preselecting the visitor's own where their location is known. Off: British Pounds only.
+   * Offer USD, GBP, EUR, GHS and NGN, preselecting the visitor's own where their location is known. Off: US Dollars only.
    */
   multiCurrencyEnabled?: boolean | null;
   /**

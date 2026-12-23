@@ -142,3 +142,10 @@ export function tokensMatch(expected: string | null | undefined, given: string |
   const b = Buffer.from(given);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+/** Stripe refused the currency itself (it is not enabled for the fund's account), so retrying cannot help. */
+export function isCurrencyRefusal(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const { type, param, message } = error as { type?: unknown; param?: unknown; message?: unknown };
+  return type === "StripeInvalidRequestError" && (param === "currency" || /currency/i.test(String(message ?? "")));
+}

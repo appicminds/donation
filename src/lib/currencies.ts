@@ -1,8 +1,7 @@
 /**
  * Currency data for the Honor checkout.
  *
- * Which currencies are offered: OFFERED_CURRENCIES in lib/money.ts, less any that
- * Stripe does not list for the fund's account (see lib/payments/currencies.ts).
+ * Which currencies are offered: OFFERED_CURRENCIES in lib/money.ts.
  * Stripe re-checks the currency on every payment, so this list only needs to
  * be a superset of what Stripe accepts.
  *
