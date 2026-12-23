@@ -33,7 +33,15 @@ export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL,
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: " · Comfort Kwaw Memorial Fund admin" },
+    meta: {
+      titleSuffix: " · Comfort Kwaw Memorial Fund admin",
+      // The fund's emblem in the browser tab, not Payload's (files in src/app and public/brand).
+      icons: [
+        { rel: "icon", type: "image/x-icon", url: "/favicon.ico" },
+        { rel: "icon", type: "image/png", sizes: "192x192", url: "/icon.png" },
+        { rel: "apple-touch-icon", sizes: "180x180", url: "/apple-icon.png" },
+      ],
+    },
     importMap: { baseDir: path.resolve(dirname) },
     // No Gravatar: it would send staff email hashes to a third party, and the CSP blocks it anyway.
     avatar: { Component: "/payload/components/AdminAvatar#AdminAvatar" },

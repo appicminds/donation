@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Bloom } from "@/components/layout/Bloom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { ComposeProvider, useCompose } from "./Compose";
@@ -108,10 +107,12 @@ function Frame({ me, counts, warning, children }: FrameProps) {
           className="mr-1 flex shrink-0 items-center gap-2.5 md:mr-4"
           aria-label="Webmail inbox"
         >
-          <Bloom className="size-8 md:size-9" />
-          <span className="hidden leading-none md:block">
-            <span className="block font-display text-[13px] font-semibold text-heading">Comfort Kwaw</span>
-            <span className="block text-[22px] text-heading/80">Webmail</span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size brand image */}
+          <img src="/brand/mark-round.webp" alt="" width={36} height={36} className="size-9 rounded-full md:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size brand image */}
+          <img src="/brand/logo.webp" alt="" width={152} height={36} className="hidden h-9 w-auto md:block" />
+          <span className="hidden border-l border-[#16164f]/15 pl-2.5 text-[20px] leading-none text-heading/80 md:block">
+            Webmail
           </span>
         </Link>
         <Suspense fallback={<div className="h-12 max-w-3xl flex-1 rounded-full bg-[#e2e6f3]" />}>

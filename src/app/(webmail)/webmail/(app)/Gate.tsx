@@ -1,4 +1,3 @@
-import { Bloom } from "@/components/layout/Bloom";
 import { redirect } from "next/navigation";
 import type { MailSession } from "@/lib/mail/session";
 
@@ -34,7 +33,14 @@ export function Gate({ reason }: { reason: Extract<MailSession, { ok: false }>["
   return (
     <main className="grid min-h-dvh place-items-center bg-[#f5f7fc] p-6">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
-        <Bloom className="mx-auto size-12" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size brand image */}
+        <img
+          src="/brand/logo.webp"
+          alt="Comfort Kwaw Memorial Fund"
+          width={185}
+          height={44}
+          className="mx-auto h-11 w-auto"
+        />
         <h1 className="mt-4 font-sans text-xl font-medium">{text[0]}</h1>
         <p className="mt-2 text-sm text-heading/70">{text[1]}</p>
         <a
