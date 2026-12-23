@@ -44,10 +44,9 @@ export default buildConfig({
         Logo: "/payload/components/AdminLogo#AdminLogo",
         Icon: "/payload/components/AdminIcon#AdminIcon",
       },
-      afterNavLinks: [
-        "/payload/components/FinanceNavLink#FinanceNavLink",
-        "/payload/components/WebmailNavLink#WebmailNavLink",
-      ],
+      // Sidebar: brand and Dashboard on top; role shortcuts and who is signed in below the collections.
+      beforeNavLinks: ["/payload/components/nav/NavTop#NavTop"],
+      afterNavLinks: ["/payload/components/nav/NavExtras#NavExtras", "/payload/components/nav/NavUser#NavUser"],
       beforeLogin: ["/payload/components/LoginExtras#LoginIntro"],
       afterLogin: ["/payload/components/LoginExtras#LoginFooter"],
       views: {

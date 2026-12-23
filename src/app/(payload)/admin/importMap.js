@@ -5,9 +5,10 @@ import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload
 import { AdminIcon as AdminIcon_84a3924fa6975f815fe159e126e4ec9c } from '../../../payload/components/AdminIcon'
 import { AdminLogo as AdminLogo_564bf34304abb38917a0b375396d43e6 } from '../../../payload/components/AdminLogo'
 import { LoginFooter as LoginFooter_7a6ab849d21a66b4c41bcc08a4eaba69 } from '../../../payload/components/LoginExtras'
-import { FinanceNavLink as FinanceNavLink_55aeb57b44084b5b0de6cfe9821c4eae } from '../../../payload/components/FinanceNavLink'
-import { WebmailNavLink as WebmailNavLink_f058cd2f1932f389215013d7d73e27c1 } from '../../../payload/components/WebmailNavLink'
+import { NavExtras as NavExtras_f656cbc9a19a7e49c118bf5121487b67 } from '../../../payload/components/nav/NavExtras'
+import { NavUser as NavUser_da2190d9e289d426cfd23fb67e4d70ae } from '../../../payload/components/nav/NavUser'
 import { LoginIntro as LoginIntro_7a6ab849d21a66b4c41bcc08a4eaba69 } from '../../../payload/components/LoginExtras'
+import { NavTop as NavTop_a839bb3c71d4fdb4db08cadfdd53fbd7 } from '../../../payload/components/nav/NavTop'
 import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { TOTPSetup as TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { TOTPVerify as TOTPVerify_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
@@ -25,9 +26,10 @@ export const importMap = {
   "/payload/components/AdminIcon#AdminIcon": AdminIcon_84a3924fa6975f815fe159e126e4ec9c,
   "/payload/components/AdminLogo#AdminLogo": AdminLogo_564bf34304abb38917a0b375396d43e6,
   "/payload/components/LoginExtras#LoginFooter": LoginFooter_7a6ab849d21a66b4c41bcc08a4eaba69,
-  "/payload/components/FinanceNavLink#FinanceNavLink": FinanceNavLink_55aeb57b44084b5b0de6cfe9821c4eae,
-  "/payload/components/WebmailNavLink#WebmailNavLink": WebmailNavLink_f058cd2f1932f389215013d7d73e27c1,
+  "/payload/components/nav/NavExtras#NavExtras": NavExtras_f656cbc9a19a7e49c118bf5121487b67,
+  "/payload/components/nav/NavUser#NavUser": NavUser_da2190d9e289d426cfd23fb67e4d70ae,
   "/payload/components/LoginExtras#LoginIntro": LoginIntro_7a6ab849d21a66b4c41bcc08a4eaba69,
+  "/payload/components/nav/NavTop#NavTop": NavTop_a839bb3c71d4fdb4db08cadfdd53fbd7,
   "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,
   "payload-totp/rsc#TOTPSetup": TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512,
   "payload-totp/rsc#TOTPVerify": TOTPVerify_4eaf6cb33cfb75be01716613e3c9a512,
