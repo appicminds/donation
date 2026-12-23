@@ -82,7 +82,7 @@ export function GalleryGrid({ photos, className }: { photos: GalleryPhoto[]; cla
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        className="m-auto max-h-[92dvh] w-[min(64rem,94vw)] overflow-visible bg-transparent p-0 text-white backdrop:bg-plum/90 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[92dvh] w-[min(64rem,94vw)] overflow-visible bg-transparent p-0 text-white backdrop:bg-heading/90 backdrop:backdrop-blur-sm"
       >
         {current && (
           <figure className="relative">

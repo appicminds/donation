@@ -32,7 +32,7 @@ export function parseHonorPrefill(
   fallback: Currency = DEFAULT_CURRENCY,
 ): HonorSelection {
   const rawCurrency = params.get("currency")?.toUpperCase();
-  const base = allowedCurrencies.includes(fallback) ? fallback : DEFAULT_CURRENCY;
+  const base = allowedCurrencies.includes(fallback) ? fallback : (allowedCurrencies[0] ?? DEFAULT_CURRENCY);
   const currency = isCurrency(rawCurrency) && allowedCurrencies.includes(rawCurrency) ? rawCurrency : base;
 
   const rawAmount = params.get("amount");

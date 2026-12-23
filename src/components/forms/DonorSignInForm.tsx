@@ -13,16 +13,35 @@ const done = { successTitle: "Done", successBody: "Please continue." };
  * "Use my password instead" switches the same form to a password field, keeping
  * the email. Nobody has to choose before they know what the options mean.
  */
-export function DonorSignInForm({ email: initial }: { email?: string }) {
+export function DonorSignInForm({
+  email: initial,
+  autoFocus = false,
+  labelledBy = "signin-title",
+  onCodeSent,
+}: {
+  email?: string;
+  /** Id of the heading that names the form. */
+  labelledBy?: string;
+  autoFocus?: boolean;
+  /** In the header's pop-up: show the code step there instead of going to its page. */
+  onCodeSent?: (email: string) => void;
+}) {
   const [mode, setMode] = useState<"code" | "password">("code");
   const [email, setEmail] = useState(initial ?? "");
-  const [focusField, setFocusField] = useState<"email" | "password" | null>(null);
+  const [focusField, setFocusField] = useState<"email" | "password" | null>(autoFocus ? "email" : null);
   const box = useRef<HTMLDivElement>(null);
 
   // After switching, put keyboard focus where the person needs to type next (once).
   useEffect(() => {
     if (focusField) box.current?.querySelector<HTMLInputElement>(`input[name="${focusField}"]`)?.focus();
   }, [mode, focusField]);
+  const sendCode: typeof requestDonorCode = async (prev, form) => {
+    if (!onCodeSent) return requestDonorCode(prev, form);
+    form.set("popup", "1");
+    const result = await requestDonorCode(prev, form);
+    if (result.status === "success") onCodeSent(String(form.get("email")).trim());
+    return result;
+  };
   const switchTo = (next: "code" | "password") => (
     <button
       type="button"
@@ -39,7 +58,7 @@ export function DonorSignInForm({ email: initial }: { email?: string }) {
   if (mode === "password") {
     return (
       <div ref={box} className="space-y-5">
-        <SubmissionForm action={signInWithPassword} labelledBy="signin-title" submitLabel="Sign in" {...done}>
+        <SubmissionForm action={signInWithPassword} labelledBy={labelledBy} submitLabel="Sign in" {...done}>
           {({ errors = {}, values = {} }) => (
             <>
               <TextField
@@ -72,12 +91,7 @@ export function DonorSignInForm({ email: initial }: { email?: string }) {
 
   return (
     <div ref={box} className="space-y-5">
-      <SubmissionForm
-        action={requestDonorCode}
-        labelledBy="signin-title"
-        submitLabel="Email me a sign-in code"
-        {...done}
-      >
+      <SubmissionForm action={sendCode} labelledBy={labelledBy} submitLabel="Email me a sign-in code" {...done}>
         {({ errors = {}, values = {} }) => (
           <TextField
             name="email"
@@ -98,22 +112,34 @@ export function DonorSignInForm({ email: initial }: { email?: string }) {
 }
 
 /** Step 2 of code sign-in: the 6-digit code from the email. */
-export function DonorCodeForm() {
+export function DonorCodeForm({
+  autoFocus = false,
+  labelledBy = "code-title",
+}: {
+  autoFocus?: boolean;
+  labelledBy?: string;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (autoFocus) box.current?.querySelector<HTMLInputElement>('input[name="code"]')?.focus();
+  }, [autoFocus]);
   return (
-    <SubmissionForm action={verifyDonorCode} labelledBy="code-title" submitLabel="Sign in" {...done}>
-      {({ errors = {} }) => (
-        <TextField
-          name="code"
-          label="6-digit code"
-          required
-          autoComplete="one-time-code"
-          inputMode="numeric"
-          maxLength={7}
-          hint="Check your inbox, and your spam folder, for an email from the Comfort Kwaw Memorial Fund."
-          error={errors.code}
-        />
-      )}
-    </SubmissionForm>
+    <div ref={box}>
+      <SubmissionForm action={verifyDonorCode} labelledBy={labelledBy} submitLabel="Sign in" {...done}>
+        {({ errors = {} }) => (
+          <TextField
+            name="code"
+            label="6-digit code"
+            required
+            autoComplete="one-time-code"
+            inputMode="numeric"
+            maxLength={7}
+            hint="Check your inbox, and your spam folder, for an email from the Comfort Kwaw Memorial Fund."
+            error={errors.code}
+          />
+        )}
+      </SubmissionForm>
+    </div>
   );
 }
 

@@ -36,14 +36,13 @@ export function HomeHonorPicker({
   localCurrency?: Currency | null;
 }) {
   const [currency, setCurrency] = useState<Currency>(
-    localCurrency && currencies.includes(localCurrency) ? localCurrency : DEFAULT_CURRENCY,
+    localCurrency && currencies.includes(localCurrency) ? localCurrency : (currencies[0] ?? DEFAULT_CURRENCY),
   );
   const [preset, setPreset] = useState<number | null>(() => presetAmounts(currency)[1] ?? null);
   const range = limitsFor(currency, limits);
   const symbol = currencySymbol(currency);
   const fmt = (major: number) => formatMoney({ amountMinor: toMinor(major, currency), currency });
   const [custom, setCustom] = useState("");
-  const [local, setLocal] = useState<Currency | null>(localCurrency);
   // The page is static, so the visitor's own currency is looked up after it loads,
   // and applied only if they have not already chosen.
   const touched = useRef(false);
@@ -55,7 +54,6 @@ export function HomeHonorPicker({
       .then((d: { currency?: Currency | null } | null) => {
         const c = d?.currency;
         if (!c || !currencies.includes(c)) return;
-        setLocal(c);
         if (touched.current) return;
         setCurrency(c);
         setPreset(presetAmounts(c)[1] ?? null);
@@ -90,7 +88,6 @@ export function HomeHonorPicker({
             setCustom("");
           }}
           currencies={currencies}
-          local={local}
           label="Currency"
           hideLabel
           tone="home"

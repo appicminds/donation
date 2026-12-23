@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { MemoryForm, PhotoForm } from "@/components/forms/Forms";
 import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
 
 /**
  * A button that opens a submission form in a modal. The native <dialog>
@@ -27,11 +28,11 @@ function ShareDialog({
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const open = () => dialogRef.current?.showModal();
-  const close = () => dialogRef.current?.close();
 
   useEffect(() => {
     if (window.location.hash === "#share") open();
-    const onHash = () => window.location.hash === "#share" && open();
+    // From the event, not the address bar: a pop-up closed just before may still be clearing that.
+    const onHash = (e: HashChangeEvent) => new URL(e.newURL).hash === "#share" && open();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -52,39 +53,9 @@ function ShareDialog({
       <Button ref={buttonRef} type="button" onClick={open} arrow aria-haspopup="dialog">
         {label}
       </Button>
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={titleId}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
-        className="m-auto max-h-[92dvh] w-[min(40rem,94vw)] overflow-y-auto rounded-3xl bg-ivory p-0 text-ink shadow-2xl backdrop:bg-plum/80 backdrop:backdrop-blur-sm"
-      >
-        <div className="relative px-5 py-8 sm:px-10 sm:py-10">
-          <button
-            type="button"
-            onClick={close}
-            className="absolute top-4 right-4 inline-flex size-11 items-center justify-center rounded-full text-ink/70 hover:bg-ink/5"
-          >
-            <span className="sr-only">Close</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-            >
-              <path d="M5 5l10 10M15 5 5 15" strokeLinecap="round" />
-            </svg>
-          </button>
-          <h2 id={titleId} className="pr-10 text-3xl text-ink sm:text-4xl">
-            {title}
-          </h2>
-          <p className="mt-3 text-ink/80">{intro}</p>
-          <div className="mt-8">{children}</div>
-        </div>
-      </dialog>
+      <Modal ref={dialogRef} title={title} titleId={titleId} intro={intro}>
+        {children}
+      </Modal>
     </>
   );
 }

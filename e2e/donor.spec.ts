@@ -104,21 +104,60 @@ async function openLink(page: Page, token: string) {
 
 const freshPage = async (browser: Browser) => (await browser.newContext()).newPage();
 
-test("the header offers contributor sign-in on every page", async ({ page }) => {
-  await page.goto("/legacy");
-  await page.getByRole("banner").getByRole("link", { name: "Contributor sign-in" }).click();
-  await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole("heading", { name: "Sign in to your contributor account" })).toBeVisible();
+/** The header link; on phones it is inside the menu. */
+async function clickSignIn(page: Page, isMobile: boolean) {
+  if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Contributor sign-in" }).filter({ visible: true }).click();
+}
+
+test("the header opens contributor sign-in in a pop-up on every page", async ({ page, isMobile }) => {
+  await page.goto("/legacy", { waitUntil: "networkidle" });
+  await clickSignIn(page, isMobile);
+  const dialog = page.getByRole("dialog", { name: "Contributor sign-in" });
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/legacy$/);
   // One email field; the password field appears only when asked for, keeping the email.
-  await expect(page.getByLabel(/^Email address/)).toHaveCount(1);
-  await expect(page.getByLabel(/^Password/)).toHaveCount(0);
-  await page.getByLabel(/^Email address/).fill(DONOR);
-  await page.getByRole("button", { name: "Use my password instead" }).click();
-  await expect(page.getByLabel(/^Password/)).toBeFocused();
-  await expect(page.getByLabel(/^Email address/)).toHaveValue(DONOR);
-  await page.getByRole("button", { name: "Email me a code instead" }).click();
-  await expect(page.getByLabel(/^Password/)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Email me a sign-in code" })).toBeVisible();
+  await expect(dialog.getByLabel(/^Email address/)).toBeFocused();
+  await expect(dialog.getByLabel(/^Password/)).toHaveCount(0);
+  await dialog.getByLabel(/^Email address/).fill(DONOR);
+  await dialog.getByRole("button", { name: "Use my password instead" }).click();
+  await expect(dialog.getByLabel(/^Password/)).toBeFocused();
+  await expect(dialog.getByLabel(/^Email address/)).toHaveValue(DONOR);
+  await dialog.getByRole("button", { name: "Email me a code instead" }).click();
+  await expect(dialog.getByLabel(/^Password/)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("link", { name: "Contributor sign-in" }).filter({ visible: true })).toBeFocused();
+});
+
+test("the pop-up signs in with a code, then the header goes straight to the account", async ({ page, isMobile }) => {
+  const email = `e2e-popup-${isMobile ? "m" : "d"}@example.test`;
+  await page.goto("/legacy", { waitUntil: "networkidle" });
+  await clickSignIn(page, isMobile);
+  const first = page.getByRole("dialog", { name: "Contributor sign-in" });
+  const send = first.getByRole("button", { name: "Email me a sign-in code" });
+  await expect(send).toBeEnabled({ timeout: 15_000 });
+  await page.waitForTimeout(3200);
+  await first.getByLabel(/^Email address/).fill(email);
+  await send.click();
+
+  const second = page.getByRole("dialog", { name: "Enter your sign-in code" });
+  await expect(second).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/legacy$/);
+  await expect(second.getByLabel("6-digit code")).toBeFocused();
+  // The emailed code is only stored hashed: plant one we know, as the newest for this email.
+  const { code } = await plant(email);
+  await expect(second.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled({ timeout: 15_000 });
+  await page.waitForTimeout(3200);
+  await second.getByLabel("6-digit code").fill(code);
+  await second.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.goto("/legacy", { waitUntil: "networkidle" });
+  await clickSignIn(page, isMobile);
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("requesting a code looks the same for known and unknown emails", async ({ browser }) => {

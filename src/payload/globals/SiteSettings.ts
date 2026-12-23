@@ -55,7 +55,7 @@ export const SiteSettings: GlobalConfig = {
         flag(
           "multiCurrencyEnabled",
           "Local currencies enabled",
-          "Offer every currency Stripe accepts for the fund's account, preselecting the visitor's own from their location. Off: US Dollars only.",
+          "Offer GBP, EUR, GHS and NGN, preselecting the visitor's own where their location is known. Off: British Pounds only.",
         ),
         flag("recurringEnabled", "Monthly honoring enabled", "Keep off until legal and processor approval (PRD §9.5)."),
         flag(

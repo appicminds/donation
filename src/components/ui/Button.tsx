@@ -30,7 +30,7 @@ const variants: Record<ButtonVariant, string> = {
   light: "bg-white text-plum hover:bg-ivory",
   "outline-light": `${outline} border-cream text-cream hover:bg-cream/10`,
   "outline-gold": `${outline} border-gold hover:bg-gold/10`,
-  "outline-dark": `${outline} border-aubergine text-aubergine hover:bg-aubergine hover:text-white`,
+  "outline-dark": `${outline} border-royal text-royal hover:bg-royal hover:text-white`,
   "ghost-light": "text-white hover:text-gold",
 };
 

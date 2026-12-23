@@ -38,7 +38,7 @@ export function validateHonorAmount(
       ok: false,
       field: "currency",
       message:
-        "This payment method is not available for the selected currency. Please choose another supported method or try USD.",
+        "This payment method is not available for the selected currency. Please choose another supported method or currency.",
     };
   }
   const currency = rawCurrency;

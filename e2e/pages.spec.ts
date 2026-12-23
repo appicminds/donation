@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const routes = [
   "/",
@@ -86,12 +86,12 @@ test.describe("homepage sections", () => {
   test("honor picker carries currency and amount to the Honor page", async ({ page }) => {
     await page.goto("/");
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Legacy" }) });
-    await section.getByLabel("Currency").selectOption("GBP");
-    await section.getByText("£250").click();
+    await chooseCurrency(section.getByLabel("Currency"), "EUR");
+    await section.getByText("€250").click();
     await section.getByRole("link", { name: "Honor Her Legacy" }).click();
-    await expect(page).toHaveURL(/\/honor\?currency=GBP&amount=250$/);
-    await expect(page.getByRole("radio", { name: "£250", exact: true })).toBeChecked();
-    await expect(page.getByText("GBP · One-time contribution")).toBeVisible();
+    await expect(page).toHaveURL(/\/honor\?currency=EUR&amount=250$/);
+    await expect(page.getByRole("radio", { name: "€250", exact: true })).toBeChecked();
+    await expect(page.getByText("EUR · One-time contribution")).toBeVisible();
   });
 
   test("honor picker switches to the visitor's own currency", async ({ browser }) => {
@@ -99,36 +99,66 @@ test.describe("homepage sections", () => {
     const page = await context.newPage();
     await page.goto("/");
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Legacy" }) });
-    await expect(section.getByLabel("Currency")).toHaveValue("NGN");
+    await expect(section.getByLabel("Currency")).toContainText("NGN");
     await expect(section.getByRole("radio", { name: "₦20,000", exact: true })).toBeChecked();
     await context.close();
   });
 });
 
+/** Pick from the site's own dropdown (a combobox button and its list). */
+async function chooseCurrency(select: Locator, code: string) {
+  await select.click();
+  await select.page().getByRole("option", { name: code }).click();
+  await expect(select).toContainText(code);
+}
+
 test.describe("Honor page", () => {
+  test("offers only GBP, EUR, GHS and NGN, by keyboard too", async ({ page }) => {
+    await page.goto("/honor");
+    const select = page.getByLabel("Choose your currency");
+    await expect(select).toContainText("GBP");
+    // The keys do nothing until the page has hydrated.
+    await expect(async () => {
+      await select.press("Home");
+      await expect(select).toHaveAttribute("aria-expanded", "true", { timeout: 250 });
+    }).toPass();
+    await expect(page.getByRole("option")).toHaveText([/^GBP/, /^EUR/, /^GHS/, /^NGN/]);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("option")).toHaveCount(0);
+    await expect(select).toContainText("GBP");
+    await page.keyboard.press("n");
+    await page.keyboard.press("Enter");
+    await expect(select).toContainText("NGN");
+    await expect(select).toBeFocused();
+    // Anything else, such as an old US Dollar link, falls back to the default.
+    await page.goto("/honor?currency=USD");
+    await expect(select).toContainText("GBP");
+  });
+
   test("switching currency updates amounts and summary", async ({ page }) => {
     await page.goto("/honor");
-    await expect(page.getByRole("radio", { name: "$50", exact: true })).toBeChecked();
-    await page.getByLabel("Choose your currency").selectOption("GBP");
     await expect(page.getByRole("radio", { name: "£50", exact: true })).toBeChecked();
-    await expect(page.getByLabel("Enter your amount (GBP)")).toBeVisible();
-    await expect(page.getByText("GBP · One-time contribution")).toBeVisible();
+    await chooseCurrency(page.getByLabel("Choose your currency"), "EUR");
+    await expect(page.getByRole("radio", { name: "€50", exact: true })).toBeChecked();
+    await expect(page.getByLabel("Enter your amount (EUR)")).toBeVisible();
+    await expect(page.getByText("EUR · One-time contribution")).toBeVisible();
   });
 
   test("rejects invalid custom amounts with an accessible error", async ({ page }) => {
     await page.goto("/honor");
-    const input = page.getByLabel("Enter your amount (USD)");
+    const input = page.getByLabel("Enter your amount (GBP)");
     await input.fill("20000");
     await expect(input).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByText(/Please enter an amount between \$1 and \$10,000/)).toBeVisible();
+    await expect(page.getByText(/Please enter an amount between £1 and £10,000/)).toBeVisible();
     await input.fill("75");
     await expect(input).not.toHaveAttribute("aria-invalid");
-    await expect(page.locator("[aria-live=polite]").getByText("$75")).toBeVisible();
+    await expect(page.locator("[aria-live=polite]").getByText("£75")).toBeVisible();
   });
 
   test("ignores tampered prefill values", async ({ page }) => {
     await page.goto("/honor?currency=XYZ&amount=-5");
-    await expect(page.getByRole("radio", { name: "$50", exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "£50", exact: true })).toBeChecked();
   });
 
   test("preselects the visitor's own currency, which they can change", async ({ browser }) => {
@@ -137,14 +167,14 @@ test.describe("Honor page", () => {
     const page = await context.newPage();
     await page.goto("/honor");
     const select = page.getByLabel("Choose your currency");
-    await expect(select).toHaveValue("GHS");
+    await expect(select).toContainText("GHS");
     await expect(page.getByLabel("Enter your amount (GHS)")).toBeVisible();
-    await select.selectOption("EUR");
+    await chooseCurrency(select, "EUR");
     await expect(page.getByRole("radio", { name: "€50", exact: true })).toBeChecked();
     await expect(page.getByText("EUR · One-time contribution")).toBeVisible();
     // A currency in the link wins over the location.
-    await page.goto("/honor?currency=USD&amount=100");
-    await expect(select).toHaveValue("USD");
+    await page.goto("/honor?currency=NGN&amount=20000");
+    await expect(select).toContainText("NGN");
     await context.close();
   });
 

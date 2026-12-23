@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { accountLink, mainNav, site } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { SignInDialog } from "@/components/forms/SignInDialog";
 import { ButtonLink } from "@/components/ui/Button";
 import { BrandMark } from "./BrandMark";
 
@@ -19,14 +20,24 @@ const mobileLink = (active: boolean) =>
   );
 
 type ByActive<T> = T | ((active: boolean) => T);
-type NavLinkProps = { href: string; className: ByActive<string>; children: ByActive<ReactNode> };
+type NavLinkProps = {
+  href: string;
+  className: ByActive<string>;
+  children: ByActive<ReactNode>;
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
+};
 const resolve = <T,>(value: ByActive<T>, active: boolean) =>
   typeof value === "function" ? (value as (active: boolean) => T)(active) : value;
 
-function NavLinkWithPath({ href, className, children }: NavLinkProps) {
+function NavLinkWithPath({ href, className, children, onClick }: NavLinkProps) {
   const active = isActive(usePathname() ?? "/", href);
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={resolve(className, active)}>
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={resolve(className, active)}
+    >
       {resolve(children, active)}
     </Link>
   );
@@ -39,11 +50,11 @@ function NavLinkWithPath({ href, className, children }: NavLinkProps) {
  * marked current. Only the links wait; the header and its menu state don't.
  */
 function NavLink(props: NavLinkProps) {
-  const { href, className, children } = props;
+  const { href, className, children, onClick } = props;
   return (
     <Suspense
       fallback={
-        <Link href={href} className={resolve(className, false)}>
+        <Link href={href} onClick={onClick} className={resolve(className, false)}>
           {resolve(children, false)}
         </Link>
       }
@@ -53,7 +64,7 @@ function NavLink(props: NavLinkProps) {
   );
 }
 
-/** Closes the mobile menu after navigation. */
+/** Closes the mobile menu and the sign-in pop-up after navigation. */
 function CloseOnNavigate({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   const first = useRef(true);
@@ -69,7 +80,31 @@ function CloseOnNavigate({ onNavigate }: { onNavigate: () => void }) {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const router = useRouter();
+  const signInRef = useRef<HTMLDialogElement>(null);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const onSignInClosed = useCallback(() => setSignInOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    signInRef.current?.close();
+  }, []);
+
+  // "Contributor sign-in" opens a pop-up. It stays a real link: new tabs, the account
+  // pages themselves, and contributors who are already signed in go to /account.
+  const openSignIn = async (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || isActive(window.location.pathname, accountLink.href))
+      return;
+    // Turnstile's widget only appears in forms present when its script loads, so use the page.
+    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) return;
+    e.preventDefault();
+    const canSignIn = await fetch("/api/donor-session")
+      .then((r) => r.json())
+      .then((d: { canSignIn?: boolean }) => d.canSignIn === true)
+      .catch(() => false);
+    if (!canSignIn) return router.push(accountLink.href);
+    setSignInOpen(true);
+    if (!signInRef.current?.open) signInRef.current?.showModal();
+  };
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -77,7 +112,7 @@ export function SiteHeader() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !signInRef.current?.open) {
         setOpen(false);
         toggleRef.current?.focus();
       }
@@ -100,6 +135,7 @@ export function SiteHeader() {
             {/* PRD addendum A1-17: contributor sign-in from every page. */}
             <NavLink
               href={accountLink.href}
+              onClick={openSignIn}
               className="hidden py-2.5 text-[15px] leading-[1.2] font-medium text-white transition-colors hover:text-gold md:inline-flex"
             >
               {accountLink.label}
@@ -167,7 +203,7 @@ export function SiteHeader() {
             </li>
           ))}
           <li className="md:hidden">
-            <NavLink href={accountLink.href} className={mobileLink}>
+            <NavLink href={accountLink.href} onClick={openSignIn} className={mobileLink}>
               {accountLink.label}
             </NavLink>
           </li>
@@ -178,6 +214,7 @@ export function SiteHeader() {
           </li>
         </ul>
       </nav>
+      <SignInDialog ref={signInRef} open={signInOpen} onClose={onSignInClosed} />
     </header>
   );
 }

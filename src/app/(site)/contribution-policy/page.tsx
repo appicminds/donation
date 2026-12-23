@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/components/ui/LegalPage";
 import { paymentCopy } from "@/content/copy";
 import { getSiteSettings } from "@/lib/cms";
+import { currencyName } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Contribution Policy" };
 
@@ -51,10 +52,9 @@ export default async function ContributionPolicyPage() {
 
       <h2>Currencies and fees</h2>
       <p>
-        {currencies.length > 1
-          ? "Payments are accepted in US Dollars (USD) and in every other currency our payment processor, Stripe, supports. Your local currency is suggested from your location, and you can choose another."
-          : "Payments are accepted in US Dollars (USD)."}{" "}
-        One-time payments only. The fund adds no fees to the amount you choose. {paymentCopy.fxNote}
+        Payments are accepted in{" "}
+        {new Intl.ListFormat("en-GB").format(currencies.map((c) => `${currencyName(c)} (${c})`))}. One-time payments
+        only. The fund adds no fees to the amount you choose. {paymentCopy.fxNote}
       </p>
 
       <h2>Tax status</h2>
