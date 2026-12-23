@@ -233,6 +233,7 @@ async function Checkout({
       currencies={settings.currencies}
       paymentsEnabled={settings.flags.paymentsEnabled}
       limits={settings.customAmount}
+      recurring={settings.flags.recurringEnabled}
       disclosures={settings.disclosures}
       initiative={initiative}
       localCurrency={localCurrency}

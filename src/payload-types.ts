@@ -549,7 +549,7 @@ export interface Payment {
     | 'disputed';
   amountMinor: number;
   currency: string;
-  frequency?: 'one_time' | null;
+  frequency?: ('one_time' | 'monthly' | 'quarterly' | 'yearly') | null;
   donorEmail?: string | null;
   donorName?: string | null;
   /**
@@ -562,6 +562,10 @@ export interface Payment {
    */
   preferredInitiative?: string | null;
   stripePaymentIntentId?: string | null;
+  /**
+   * Recurring contributions: every charge of the same subscription shares this id.
+   */
+  stripeSubscriptionId?: string | null;
   stripeChargeId?: string | null;
   livemode?: boolean | null;
   failureMessage?: string | null;
@@ -1169,6 +1173,7 @@ export interface PaymentsSelect<T extends boolean = true> {
   memorialNote?: T;
   preferredInitiative?: T;
   stripePaymentIntentId?: T;
+  stripeSubscriptionId?: T;
   stripeChargeId?: T;
   livemode?: T;
   failureMessage?: T;
@@ -1556,7 +1561,7 @@ export interface SiteSetting {
    */
   multiCurrencyEnabled?: boolean | null;
   /**
-   * Keep off until legal and processor approval (PRD §9.5).
+   * Shows One time, Monthly, Quarterly and Yearly wherever visitors choose an amount. Recurring contributions are charged automatically until the contributor cancels, so confirm legal and processor approval first (PRD §9.5). Off: one-time only; contributions already running continue.
    */
   recurringEnabled?: boolean | null;
   /**

@@ -53,8 +53,8 @@ test.afterAll(async ({}, info) => {
 type Row = { id: number; receipt_ref: string; access_token: string; stripe_payment_intent_id: string; status: string };
 
 /** Checkout through the real UI up to the payment step; returns the stored payment. */
-async function checkout(page: Page, currency: "EUR" | "GBP", amount: string): Promise<Row> {
-  await page.goto(`/honor?currency=${currency}&amount=${amount}`);
+async function checkout(page: Page, currency: "EUR" | "GBP", amount: string, frequency = "one_time"): Promise<Row> {
+  await page.goto(`/honor?currency=${currency}&amount=${amount}&frequency=${frequency}`);
   await page.getByRole("button", { name: "Continue to Secure Payment" }).click();
   await page.getByLabel("Your name").fill("E2E Donor");
   await page.getByLabel("Email for your receipt").fill("e2e-donor@example.test");
@@ -235,4 +235,27 @@ test("double-submitting checkout reuses the same payment", async ({ page }) => {
     `select count(*)::int as n from payments where donor_email = 'e2e-double@example.test' and created_at > now() - interval '5 minutes'`,
   );
   expect(rows[0].n).toBe(1);
+});
+
+test("a monthly contribution is a Stripe subscription, active once its first payment succeeds", async ({ page }) => {
+  const monthly = await checkout(page, "GBP", "20", "monthly");
+  await expect(page.getByText("£20 GBP every month, charged automatically until you cancel.")).toBeVisible();
+  const row = await payment(monthly.id);
+  expect(row.frequency).toBe("monthly");
+  const subscription = String(row.stripe_subscription_id);
+  expect((await stripe.subscriptions.retrieve(subscription)).status).toBe("incomplete");
+
+  await stripe.paymentIntents.confirm(monthly.stripe_payment_intent_id, {
+    payment_method: "pm_card_visa",
+    return_url: "http://localhost/honor/confirmation",
+  });
+  const succeeded = await stripeEvent("payment_intent.succeeded", monthly.stripe_payment_intent_id);
+  expect((await deliver(page, succeeded)).json.outcome).toBe("requires_payment → succeeded");
+
+  const active = await stripe.subscriptions.retrieve(subscription);
+  expect(active.status).toBe("active");
+  expect(active.items.data[0].price.recurring).toMatchObject({ interval: "month", interval_count: 1 });
+  await page.goto(`/honor/confirmation?ref=${monthly.receipt_ref}&t=${monthly.access_token}`);
+  await expect(page.getByText("This contribution repeats every month until you cancel it.")).toBeVisible();
+  await stripe.subscriptions.cancel(subscription);
 });

@@ -293,17 +293,20 @@ export function HonorSection({
   c,
   currencies,
   limits,
+  recurring,
   padTop = false,
 }: {
   c: HomeCopy["honor"];
   currencies: readonly Currency[];
   limits: AmountLimits;
+  /** Offers Monthly, Quarterly and Yearly as well as One time. */
+  recurring: boolean;
   /** In the design the purpose section's 72px padding sits above the card; keep space when that section is hidden. */
   padTop?: boolean;
 }) {
   // The design sets the body's first sentence as an italic serif line.
   const [lead, rest] = splitTitle(c.body, "sentence");
-  const picker = { currencies, ctaLabel: c.cta, limits, note: honorPage.anonymous };
+  const picker = { currencies, ctaLabel: c.cta, limits, note: honorPage.anonymous, recurring };
   return (
     <section aria-labelledby="honor-title" className={cn("bg-white pb-32", padTop && "pt-[100px]")}>
       <div className={container}>

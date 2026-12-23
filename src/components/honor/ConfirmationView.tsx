@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { confirmationCopy } from "@/content/copy";
+import { FREQUENCY_EVERY, FREQUENCY_LABEL, isRecurring } from "@/lib/frequency";
 import { formatMoney } from "@/lib/money";
 import { getHonorStatus, type HonorStatus } from "@/lib/payments/actions";
 
@@ -64,6 +65,12 @@ export function ConfirmationView({ initial, token }: { initial: HonorStatus; tok
             <p className="font-display text-2xl text-ink">{confirmationCopy.signature}</p>
           </div>
           <ReceiptSummary status={status} amount={amount} />
+          {isRecurring(status.frequency) && (
+            <p className="text-ink/85">
+              This contribution repeats {FREQUENCY_EVERY[status.frequency]} until you cancel it. We will email you a
+              receipt each time, and you can cancel at any time in your contributor account.
+            </p>
+          )}
           <div className="flex flex-wrap gap-4">
             <ButtonLink href={receiptHref} arrow>
               Download Receipt
@@ -169,6 +176,7 @@ export function ReceiptSummary({ status, amount }: { status: HonorStatus; amount
         ["Date and time", fmtDate(status.succeededAt ?? status.createdAt)],
         ["Amount", amount],
         ["Currency", status.currency],
+        ...(isRecurring(status.frequency) ? [["Repeats", `${FREQUENCY_LABEL[status.frequency]}, until canceled`]] : []),
         ["Payment status", statusLabel[status.status] ?? status.status],
         ["Name displayed as", status.displayName],
       ].map(([term, value]) => (

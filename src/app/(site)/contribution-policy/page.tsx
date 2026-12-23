@@ -53,8 +53,11 @@ export default async function ContributionPolicyPage() {
       <h2>Currencies and fees</h2>
       <p>
         Payments are accepted in{" "}
-        {new Intl.ListFormat("en-GB").format(currencies.map((c) => `${currencyName(c)} (${c})`))}. One-time payments
-        only. The fund adds no fees to the amount you choose. {paymentCopy.fxNote}
+        {new Intl.ListFormat("en-GB").format(currencies.map((c) => `${currencyName(c)} (${c})`))}.{" "}
+        {flags.recurringEnabled
+          ? "You can give once, or every month, every 3 months or every year. A recurring contribution is charged automatically to the same payment method until you cancel it, which you can do at any time in your contributor account."
+          : "One-time payments only."}{" "}
+        The fund adds no fees to the amount you choose. {paymentCopy.fxNote}
       </p>
 
       <h2>Tax status</h2>

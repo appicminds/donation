@@ -58,6 +58,7 @@ export default async function HomePage() {
         c={copy.honor}
         currencies={settings.currencies}
         limits={settings.customAmount}
+        recurring={settings.flags.recurringEnabled}
         padTop={!settings.flags.missionCopyApproved}
       />
       <FamilySection />

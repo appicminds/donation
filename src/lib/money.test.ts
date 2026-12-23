@@ -70,23 +70,22 @@ describe("money", () => {
   });
 
   it("uses the PRD presets for the dollar and currencies of similar value", () => {
-    for (const c of ["USD", "GBP", "EUR", "CAD", "AUD"])
-      expect(presetAmounts(c)).toEqual([20, 50, 100, 250, 500, 1000]);
+    for (const c of ["USD", "GBP", "EUR", "CAD", "AUD"]) expect(presetAmounts(c)).toEqual([20, 50, 100, 250, 500]);
   });
 
   it("gives other currencies rounded, rising presets of similar value", () => {
     for (const c of ["NGN", "JPY", "GHS", "INR", "IDR", "KWD", "VND"]) {
       const p = presetAmounts(c);
-      expect(p).toHaveLength(6);
+      expect(p).toHaveLength(5);
       for (let i = 1; i < p.length; i++) expect(p[i], c).toBeGreaterThan(p[i - 1]);
       for (const v of p) expect([1, 2, 2.5, 5]).toContain(v / 10 ** Math.floor(Math.log10(v)));
     }
-    expect(presetAmounts("JPY")).toEqual([2500, 10000, 20000, 50000, 100000, 200000]);
-    expect(presetAmounts("KWD")).toEqual([5, 20, 25, 100, 200, 250]);
+    expect(presetAmounts("JPY")).toEqual([2500, 10000, 20000, 50000, 100000]);
+    expect(presetAmounts("KWD")).toEqual([5, 20, 25, 100, 200]);
     // Stripe's 8-digit cap (₦999,999.99) leaves out the larger naira suggestions.
-    // …with smaller round amounts added below, so there are still six.
-    expect(presetAmounts("NGN")).toEqual([10000, 20000, 25000, 100000, 200000, 500000]);
-    expect(presetAmounts("IDR")).toEqual([20000, 25000, 50000, 100000, 200000, 250000]);
+    // …with smaller round amounts added below, so there are still five.
+    expect(presetAmounts("NGN")).toEqual([20000, 25000, 100000, 200000, 500000]);
+    expect(presetAmounts("IDR")).toEqual([25000, 50000, 100000, 200000, 250000]);
   });
 
   it("rounds to nice numbers", () => {

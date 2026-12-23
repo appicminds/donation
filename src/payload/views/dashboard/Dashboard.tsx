@@ -12,7 +12,7 @@ import { loadDashboard, type ActivityRow, type DashboardData } from "./load";
 const FLAG_LABELS: { key: keyof DashboardData["flags"]; label: string }[] = [
   { key: "paymentsEnabled", label: "Payments" },
   { key: "multiCurrencyEnabled", label: "Local currencies" },
-  { key: "recurringEnabled", label: "Monthly honoring" },
+  { key: "recurringEnabled", label: "Recurring giving" },
   { key: "missionCopyApproved", label: "Purpose section" },
   { key: "impactSectionEnabled", label: "Impact section" },
   { key: "memorySubmissionsEnabled", label: "Memory submissions" },

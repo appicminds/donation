@@ -94,13 +94,40 @@ test.describe("homepage sections", () => {
     await expect(page.getByText("EUR · One-time contribution")).toBeVisible();
   });
 
+  test("honor picker offers Another and how often, and carries both to the Honor page", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Legacy" }) });
+    const amounts = section.getByRole("group", { name: "Choose an amount" });
+    await expect(amounts.getByRole("radio")).toHaveCount(6);
+    await expect(section.getByLabel("Enter your amount")).toHaveCount(0);
+    await expect(async () => {
+      await amounts.getByText("Another").click();
+      await expect(section.getByLabel("Enter your amount")).toBeFocused({ timeout: 500 });
+    }).toPass();
+    const link = section.getByRole("link", { name: "Honor Her Legacy" });
+    await expect(link).toHaveAttribute("href", /amount=other$/);
+    await section.getByLabel("Enter your amount").fill("75");
+
+    const often = section.getByRole("group", { name: "How often would you like to give?" });
+    test.skip(!(await often.isVisible()), "recurring giving is switched off");
+    await expect(often.getByRole("radio", { name: "One time" })).toBeChecked();
+    await often.getByText("Quarterly").click();
+    await expect(section.getByText("every 3 months")).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(/\/honor\?currency=USD&amount=75&frequency=quarterly$/);
+    await expect(page.getByRole("radio", { name: "Another" })).toBeChecked();
+    await expect(page.getByLabel("Enter your amount (USD)")).toHaveValue("75");
+    await expect(page.getByRole("radio", { name: "Quarterly" })).toBeChecked();
+    await expect(page.getByText("USD · Quarterly contribution")).toBeVisible();
+  });
+
   test("honor picker switches to the visitor's own currency", async ({ browser }) => {
     const context = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": "NG" } });
     const page = await context.newPage();
     await page.goto("/");
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Honor Her Legacy" }) });
     await expect(section.getByLabel("Currency")).toContainText("NGN");
-    await expect(section.getByRole("radio", { name: "₦20,000", exact: true })).toBeChecked();
+    await expect(section.getByRole("radio", { name: "₦25,000", exact: true })).toBeChecked();
     await context.close();
   });
 });
@@ -141,19 +168,44 @@ test.describe("Honor page", () => {
     await expect(page.getByRole("radio", { name: "$50", exact: true })).toBeChecked();
     await chooseCurrency(page.getByLabel("Choose your currency"), "EUR");
     await expect(page.getByRole("radio", { name: "€50", exact: true })).toBeChecked();
-    await expect(page.getByLabel("Enter your amount (EUR)")).toBeVisible();
+    await expect(page.getByLabel("Enter your amount (EUR)")).toHaveCount(0);
     await expect(page.getByText("EUR · One-time contribution")).toBeVisible();
   });
 
   test("rejects invalid custom amounts with an accessible error", async ({ page }) => {
     await page.goto("/honor");
     const input = page.getByLabel("Enter your amount (USD)");
+    await expect(async () => {
+      await page.getByText("Another", { exact: true }).click();
+      await expect(input).toBeFocused({ timeout: 500 });
+    }).toPass();
     await input.fill("20000");
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByText(/Please enter an amount between \$1 and \$10,000/)).toBeVisible();
     await input.fill("75");
     await expect(input).not.toHaveAttribute("aria-invalid");
     await expect(page.locator("[aria-live=polite]").getByText("$75")).toBeVisible();
+    // Picking a suggestion puts the box away again.
+    await page.getByText("$100", { exact: true }).click();
+    await expect(input).toHaveCount(0);
+    await expect(page.locator("[aria-live=polite]").getByText("$100")).toBeVisible();
+  });
+
+  test("gives once by default, or monthly, quarterly or yearly", async ({ page }) => {
+    await page.goto("/honor?frequency=weekly");
+    const often = page.getByRole("group", { name: "How often would you like to give?" });
+    await expect(page.getByRole("radio", { name: "$50", exact: true })).toBeChecked();
+    test.skip(!(await often.isVisible()), "recurring giving is switched off");
+    await expect(often.getByRole("radio")).toHaveCount(4);
+    await expect(often.getByRole("radio", { name: "One time" })).toBeChecked();
+    for (const f of ["Monthly", "Quarterly", "Yearly"]) {
+      await expect(async () => {
+        await often.getByText(f).click();
+        await expect(page.getByText(`USD · ${f} contribution`)).toBeVisible({ timeout: 500 });
+      }).toPass();
+      // Still indigo under the pointer: the hover white would hide its white label.
+      await expect(often.getByText(f)).toHaveCSS("background-color", "rgb(37, 37, 128)");
+    }
   });
 
   test("ignores tampered prefill values", async ({ page }) => {
@@ -168,7 +220,7 @@ test.describe("Honor page", () => {
     await page.goto("/honor");
     const select = page.getByLabel("Choose your currency");
     await expect(select).toContainText("GHS");
-    await expect(page.getByLabel("Enter your amount (GHS)")).toBeVisible();
+    await expect(page.getByRole("radio", { name: /^GH₵/ })).toHaveCount(5);
     await chooseCurrency(select, "EUR");
     await expect(page.getByRole("radio", { name: "€50", exact: true })).toBeChecked();
     await expect(page.getByText("EUR · One-time contribution")).toBeVisible();

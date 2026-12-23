@@ -3,9 +3,11 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { getSiteSettings, getSupportableInitiative, hasDatabase, payloadClient } from "@/lib/cms";
+import { isRecurring, parseFrequency, type Frequency } from "@/lib/frequency";
 import { currencyName, type Currency } from "@/lib/money";
 import { clientIp, hashIp } from "@/lib/submissions/antiabuse";
 import { missingDisclosures } from "@/payload/rules";
+import { createSubscription } from "./recurring";
 import {
   isCurrencyRefusal,
   newAccessToken,
@@ -19,6 +21,8 @@ import { stripe, stripeConfigured } from "./stripe";
 export type StartHonorInput = {
   currency: string;
   amount: string;
+  /** One time when missing. */
+  frequency?: string;
   name?: string;
   email: string;
   note?: string;
@@ -30,7 +34,15 @@ export type StartHonorInput = {
 };
 
 export type StartHonorResult =
-  | { ok: true; clientSecret: string; receiptRef: string; token: string; amountMinor: number; currency: Currency }
+  | {
+      ok: true;
+      clientSecret: string;
+      receiptRef: string;
+      token: string;
+      amountMinor: number;
+      currency: Currency;
+      frequency: Frequency;
+    }
   | { ok: false; message: string; errors?: Record<string, string>; duplicate?: true };
 
 const UNAVAILABLE = "Online contributions are not open yet. Thank you for your patience and kindness.";
@@ -72,7 +84,10 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
   const errors: Record<string, string> = {};
   if (!amount.ok) errors[amount.field] = amount.message;
   if (!parsed.success) for (const i of parsed.error.issues) errors[String(i.path[0])] ??= i.message;
-  if (!amount.ok || !parsed.success) return { ok: false, message: "Please check the highlighted details.", errors };
+  const frequency = parseFrequency(input.frequency ?? "one_time", settings.flags.recurringEnabled);
+  if (!frequency) errors.frequency = "Please choose one of the available options for how often to give.";
+  if (!amount.ok || !parsed.success || !frequency)
+    return { ok: false, message: "Please check the highlighted details.", errors };
 
   const payload = await payloadClient();
   const ipHash = hashIp(clientIp(await headers()));
@@ -88,7 +103,12 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
   });
   if (prior[0]) {
     const p = prior[0];
-    if (p.amountMinor !== amount.amountMinor || p.currency !== amount.currency || !p.stripePaymentIntentId) {
+    if (
+      p.amountMinor !== amount.amountMinor ||
+      p.currency !== amount.currency ||
+      (p.frequency ?? "one_time") !== frequency ||
+      !p.stripePaymentIntentId
+    ) {
       return { ok: false, message: DUPLICATE, duplicate: true };
     }
     const pi = await stripe().paymentIntents.retrieve(p.stripePaymentIntentId);
@@ -105,6 +125,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       token: p.accessToken,
       amountMinor: p.amountMinor,
       currency: p.currency,
+      frequency,
     };
   }
 
@@ -140,7 +161,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       status: "created",
       amountMinor: amount.amountMinor,
       currency: amount.currency,
-      frequency: "one_time",
+      frequency,
       donorEmail: parsed.data.email.toLowerCase(),
       donorName: parsed.data.name,
       showName: Boolean(input.showName),
@@ -150,18 +171,50 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
     },
   });
 
+  const metadata = {
+    paymentId: String(payment.id),
+    receiptRef,
+    ...(preferred ? { preferredInitiative: preferred.slug } : {}),
+  };
   try {
+    if (isRecurring(frequency)) {
+      const sub = await createSubscription({
+        amountMinor: amount.amountMinor,
+        currency: amount.currency,
+        frequency,
+        email: parsed.data.email.toLowerCase(),
+        name: parsed.data.name,
+        metadata,
+        idempotencyKey: parsed.data.idempotencyKey,
+      });
+      await payload.update({
+        collection: "payments",
+        id: payment.id,
+        overrideAccess: true,
+        data: {
+          stripePaymentIntentId: sub.paymentIntentId,
+          stripeSubscriptionId: sub.subscriptionId,
+          status: "requires_payment",
+          livemode: sub.livemode,
+        },
+      });
+      return {
+        ok: true,
+        clientSecret: sub.clientSecret,
+        receiptRef,
+        token,
+        amountMinor: amount.amountMinor,
+        currency: amount.currency,
+        frequency,
+      };
+    }
     const pi = await stripe().paymentIntents.create(
       {
         amount: amount.amountMinor,
         currency: amount.currency.toLowerCase(),
         automatic_payment_methods: { enabled: true },
         description: "Honoring the memory of Comfort Kwaw",
-        metadata: {
-          paymentId: String(payment.id),
-          receiptRef,
-          ...(preferred ? { preferredInitiative: preferred.slug } : {}),
-        },
+        metadata,
       },
       { idempotencyKey: `pi:${parsed.data.idempotencyKey}` },
     );
@@ -178,6 +231,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       token,
       amountMinor: amount.amountMinor,
       currency: amount.currency,
+      frequency,
     };
   } catch (error) {
     console.error("[startHonor] Stripe error", error);
@@ -202,6 +256,7 @@ export type HonorStatus = {
   status: PaymentStatus;
   amountMinor: number;
   currency: Currency;
+  frequency: Frequency;
   refundedMinor: number;
   createdAt: string;
   succeededAt: string | null;
@@ -231,6 +286,7 @@ export async function getHonorStatus(receiptRef: string, token: string): Promise
     status: p.status,
     amountMinor: p.amountMinor,
     currency: p.currency as Currency,
+    frequency: p.frequency ?? "one_time",
     refundedMinor: p.refundedMinor ?? 0,
     createdAt: p.createdAt,
     succeededAt: p.succeededAt ?? null,

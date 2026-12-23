@@ -13,7 +13,9 @@ import {
   type Currency,
 } from "@/lib/money";
 import { cn } from "@/lib/cn";
+import { FREQUENCY_EVERY, isRecurring, type Frequency } from "@/lib/frequency";
 import { CurrencySelect } from "./CurrencySelect";
+import { FrequencySelect } from "./FrequencySelect";
 import { PresetAmounts } from "./PresetAmounts";
 
 /**
@@ -27,6 +29,7 @@ export function HomeHonorPicker({
   limits = CUSTOM_AMOUNT_LIMITS,
   note,
   localCurrency = null,
+  recurring = false,
 }: {
   currencies: readonly Currency[];
   ctaLabel: string;
@@ -34,6 +37,8 @@ export function HomeHonorPicker({
   note?: string;
   /** The visitor's own currency, from their location. */
   localCurrency?: Currency | null;
+  /** Offers Monthly, Quarterly and Yearly as well as One time. */
+  recurring?: boolean;
 }) {
   const [currency, setCurrency] = useState<Currency>(
     localCurrency && currencies.includes(localCurrency) ? localCurrency : (currencies[0] ?? DEFAULT_CURRENCY),
@@ -43,6 +48,9 @@ export function HomeHonorPicker({
   const symbol = currencySymbol(currency);
   const fmt = (major: number) => formatMoney({ amountMinor: toMinor(major, currency), currency });
   const [custom, setCustom] = useState("");
+  const [other, setOther] = useState(false); // "Another" is chosen
+  const [frequency, setFrequency] = useState<Frequency>("one_time");
+  const customRef = useRef<HTMLInputElement>(null);
   // The page is static, so the visitor's own currency is looked up after it loads,
   // and applied only if they have not already chosen.
   const touched = useRef(false);
@@ -68,12 +76,14 @@ export function HomeHonorPicker({
   const customAmount = /^\d{1,9}$/.test(custom.trim()) ? Number(custom.trim()) : null;
   const customInvalid =
     custom.trim() !== "" && (customAmount === null || !isValidAmount(customAmount, range, currency));
-  const amount = custom.trim() ? (customInvalid ? null : customAmount) : preset;
+  const amount = other ? (customInvalid ? null : customAmount) : preset;
 
   const params = new URLSearchParams({ currency });
-  if (amount !== null) params.set("amount", String(amount));
+  // "other" opens the Honor page with its amount box ready, rather than a suggestion the visitor did not pick.
+  params.set("amount", amount !== null ? String(amount) : "other");
+  if (frequency !== "one_time") params.set("frequency", frequency);
 
-  // Figma node 18:310: 32px between the heading row, amounts, custom amount and summary.
+  // Figma node 18:310: 32px between the heading row, amounts, custom amount, frequency and summary.
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -96,10 +106,17 @@ export function HomeHonorPicker({
 
       <PresetAmounts
         currency={currency}
-        value={custom.trim() ? null : preset}
+        value={preset}
+        other={other}
+        onOther={(byPointer) => {
+          touched.current = true;
+          setOther(true);
+          if (byPointer) requestAnimationFrame(() => customRef.current?.focus());
+        }}
         onChange={(a) => {
           touched.current = true;
           setPreset(a);
+          setOther(false);
           setCustom("");
         }}
         label="Choose an amount"
@@ -107,42 +124,47 @@ export function HomeHonorPicker({
         tone="home"
       />
 
-      <div className="flex flex-col gap-2.5">
-        <label htmlFor={inputId} className="text-[14px] leading-[1.2] font-semibold tracking-[0.04em] text-mauve">
-          Or enter another amount
-        </label>
-        <div
-          className={cn(
-            "flex h-[63px] items-center gap-2.5 rounded-[12px] border bg-white px-[18px]",
-            "focus-within:border-violet focus-within:ring-2 focus-within:ring-violet/30",
-            customInvalid ? "border-red-700" : "border-hairline",
+      {other && (
+        <div className="flex flex-col gap-2.5">
+          <label htmlFor={inputId} className="text-[14px] leading-[1.2] font-semibold tracking-[0.04em] text-mauve">
+            Enter your amount
+          </label>
+          <div
+            className={cn(
+              "flex h-[63px] items-center gap-2.5 rounded-[12px] border bg-white px-[18px]",
+              "focus-within:border-violet focus-within:ring-2 focus-within:ring-violet/30",
+              customInvalid ? "border-red-700" : "border-hairline",
+            )}
+          >
+            <span aria-hidden="true" className="text-[20px] leading-[1.2] font-semibold text-violet">
+              {symbol}
+            </span>
+            <input
+              id={inputId}
+              ref={customRef}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="Amount"
+              value={custom}
+              onChange={(e) => {
+                touched.current = true;
+                setCustom(e.target.value);
+              }}
+              aria-invalid={customInvalid || undefined}
+              aria-describedby={customInvalid ? errorId : undefined}
+              className="min-w-0 flex-1 bg-transparent px-0.5 text-[19px] font-medium text-ink placeholder:text-[#757575]/50 focus:outline-none"
+            />
+          </div>
+          {customInvalid && (
+            <p id={errorId} className="text-sm text-red-800">
+              Please enter a whole amount between {fmt(range.min)} and {fmt(range.max)}.
+            </p>
           )}
-        >
-          <span aria-hidden="true" className="text-[20px] leading-[1.2] font-semibold text-violet">
-            {symbol}
-          </span>
-          <input
-            id={inputId}
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="Amount"
-            value={custom}
-            onChange={(e) => {
-              touched.current = true;
-              setCustom(e.target.value);
-            }}
-            aria-invalid={customInvalid || undefined}
-            aria-describedby={customInvalid ? errorId : undefined}
-            className="min-w-0 flex-1 bg-transparent px-0.5 text-[19px] font-medium text-ink placeholder:text-[#757575]/50 focus:outline-none"
-          />
         </div>
-        {customInvalid && (
-          <p id={errorId} className="text-sm text-red-800">
-            Please enter a whole amount between {fmt(range.min)} and {fmt(range.max)}.
-          </p>
-        )}
-      </div>
+      )}
+
+      {recurring && <FrequencySelect value={frequency} onChange={setFrequency} tone="home" />}
 
       <div className="flex flex-col gap-3.5 border-t border-[#ede4ee] pt-2">
         <p
@@ -151,6 +173,7 @@ export function HomeHonorPicker({
         >
           Your gift in memory of Comfort:
           <span className="font-display text-[30px] leading-none text-ink">{amount !== null ? fmt(amount) : "—"}</span>
+          {isRecurring(frequency) && <span>{FREQUENCY_EVERY[frequency]}</span>}
         </p>
         <ButtonLink href={`/honor?${params}`} arrow size="block">
           {ctaLabel}
