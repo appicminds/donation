@@ -78,7 +78,7 @@ export type SiteSettings = {
   };
 };
 
-const DEFAULT_TAX_STATEMENT =
+export const DEFAULT_TAX_STATEMENT =
   "This is a payment confirmation, not a charitable tax receipt unless separately stated by an eligible organization.";
 
 const settingsFallback: SiteSettings = {

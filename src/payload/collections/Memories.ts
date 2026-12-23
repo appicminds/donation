@@ -28,7 +28,12 @@ export const Memories: CollectionConfig = {
     delete: ({ req }) => isSuperAdmin(req.user),
   },
   fields: [
-    { name: "summary", type: "text", admin: { hidden: true }, access: { update: locked } },
+    {
+      name: "summary",
+      type: "text",
+      admin: { hidden: true, components: { Cell: "/payload/components/MessageCell#MessageCell" } },
+      access: { update: locked },
+    },
     { name: "name", type: "text", label: "Visitor name", access: { update: locked } },
     { name: "relationship", type: "text", label: "Connection to Comfort", access: { update: locked } },
     { name: "country", type: "text", label: "Country", access: { update: locked } },

@@ -1,6 +1,7 @@
 import writeExcelFile from "write-excel-file/node";
 import type { Payment } from "@/payload-types";
 import { minorExponent } from "@/lib/currencies";
+import { PURPOSE_LABEL } from "@/lib/purpose";
 import { COLLECTED, minorToDecimal, type DateRange, type FinanceSummary, type FxBasis } from "./report";
 
 /**
@@ -61,6 +62,7 @@ export const COLUMNS: Column[] = [
   { header: "Contributor name", kind: "text", width: 20, get: (p) => p.donorName },
   { header: "Contributor email", kind: "text", width: 28, get: (p) => p.donorEmail },
   { header: "Name may be shown publicly", kind: "text", get: (p) => (p.showName ? "yes" : "no") },
+  { header: "Purpose", kind: "text", width: 20, get: (p) => p.purpose && PURPOSE_LABEL[p.purpose] },
   { header: "Preferred initiative", kind: "text", width: 24, get: (p) => p.preferredInitiative },
 ];
 

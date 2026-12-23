@@ -1,5 +1,5 @@
 /**
- * Test helper (never used in production): create or reset two staff accounts
+ * Test helper (never used in production): create or reset three staff accounts
  * with a known password and TOTP secret, so browser tests can sign in.
  *
  *   E2E_PASSWORD=... E2E_TOTP_SECRET=BASE32... npx payload run e2e/helpers/staff-users.ts
@@ -18,6 +18,7 @@ const payload = await getPayload({ config });
 const accounts = [
   { email: "e2e-finance@example.test", roles: ["finance"] },
   { email: "e2e-editor@example.test", roles: ["editor"] },
+  { email: "e2e-moderator@example.test", roles: ["moderator"] },
 ] as const;
 
 for (const a of accounts) {

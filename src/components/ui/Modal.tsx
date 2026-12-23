@@ -29,7 +29,7 @@ export function Modal({
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
-      className="m-auto max-h-[92dvh] w-[min(40rem,94vw)] overflow-y-auto rounded-3xl bg-ivory p-0 text-ink shadow-2xl backdrop:bg-heading/80 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[92dvh] w-[min(40rem,94vw)] overflow-y-auto rounded-[20px] bg-white p-0 text-ink shadow-2xl backdrop:bg-heading/80 backdrop:backdrop-blur-sm"
     >
       <div className="relative px-5 py-8 sm:px-10 sm:py-10">
         <button

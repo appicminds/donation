@@ -41,6 +41,7 @@ function memoryPayload(payments: Row[]) {
     delete: async ({ collection, where }: never) => {
       tables[collection] = tables[collection].filter((r) => !match(where)(r));
     },
+    findGlobal: async () => ({ taxStatement: "TAX NOTE" }),
     sendEmail: async (m: { to: string; text: string }) => void mails.push(m),
     logger: { error: vi.fn() },
   };
@@ -55,6 +56,7 @@ const first = (): Row => ({
   amountMinor: 5000,
   currency: "GBP",
   frequency: "monthly",
+  purpose: "continue_legacy",
   stripeSubscriptionId: "sub_1",
   stripePaymentIntentId: "pi_first",
   donorEmail: "ama@example.test",
@@ -107,6 +109,8 @@ describe("recurring renewals", () => {
     expect(renewed.accessToken).not.toBe("first");
     expect(renewed.memorialNote).toBeUndefined();
     expect(mails).toHaveLength(1);
+    expect(mails[0].text).toContain("Given for: Continue Her Legacy");
+    expect(mails[0].text).toContain("TAX NOTE");
     expect(mails[0].text).toContain("repeats every month until you cancel it");
   });
 

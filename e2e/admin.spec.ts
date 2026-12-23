@@ -6,8 +6,9 @@ import { Secret, TOTP } from "otpauth";
 import pg from "pg";
 
 /**
- * Finance overview and exports: finance role + verified TOTP session only.
- * Creates two test staff accounts (finance, editor) through a helper script.
+ * The staff admin. Finance overview and exports: finance role + verified TOTP
+ * session only. Messages: preview pop-up from the list, and save/error notices
+ * as pop-up cards. Creates its test staff accounts through a helper script.
  */
 const { DATABASE_URL, PAYLOAD_SECRET } = process.env;
 test.skip(!DATABASE_URL || !PAYLOAD_SECRET, "needs database");
@@ -83,4 +84,58 @@ test("finance sees per-currency totals and downloads an audited export", async (
   );
   await db.end();
   expect(rows[0]?.summary).toMatch(/^CSV export, \d+ payments, 2026-01-01 to 2026-12-31$/);
+});
+
+const MARK = "E2E-PREVIEW";
+const BODY = `${MARK} ${"She always had time for everyone who came to her door. ".repeat(6)}The end.`;
+const notice = (page: Page) => page.locator(".payload-toast-item");
+
+async function withDb(run: (db: pg.Client) => Promise<unknown>) {
+  const db = new pg.Client({ connectionString: DATABASE_URL });
+  await db.connect();
+  await run(db).finally(() => db.end());
+}
+const clearMessages = () => withDb((db) => db.query(`delete from memories where message like $1`, [`${MARK}%`]));
+test.afterAll(async ({}, info) => {
+  if (info.project.name === "desktop") await clearMessages();
+});
+
+test("a moderator previews a message, then opens and saves it", async ({ page }) => {
+  await clearMessages();
+  await withDb((db) =>
+    db.query(
+      `insert into memories (name, country, relationship, message, summary, status, public_consent, updated_at, created_at)
+       values ('Ama', 'Ghana', 'Friend', $1, $2, 'pending', true, now(), now())`,
+      [BODY, `${MARK} She always had time…`],
+    ),
+  );
+  await page.goto("/admin/login");
+  await page.fill('input[name="email"]', "e2e-moderator@example.test");
+  await page.fill('input[name="password"]', "not-the-password");
+  await page.click('button[type="submit"]');
+  await expect(notice(page)).toContainText("incorrect");
+  // A card in the upper middle of the screen, not a strip in the corner.
+  const box = (await notice(page).boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(12);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThan(height * 0.7);
+
+  await signIn(page, "e2e-moderator@example.test");
+  await page.goto("/admin/collections/memories");
+  const row = page.getByRole("row").filter({ hasText: MARK });
+  await row.getByRole("button", { name: "Preview" }).click();
+  const dialog = page.getByRole("dialog", { name: "Tribute or memory" });
+  await expect(dialog).toContainText("The end.");
+  await expect(dialog).toContainText("Ghana");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await row.getByRole("button", { name: "Preview" }).click();
+  await dialog.getByRole("link", { name: "Open to approve or reject" }).click();
+  await page.waitForURL(/\/memories\/\d+/);
+  await page.locator("#field-status .rs__control").click();
+  await page.locator(".rs__option", { hasText: /reject/i }).click();
+  await page.locator("#action-save").click();
+  await expect(notice(page).filter({ hasText: /success/i })).toBeVisible();
 });

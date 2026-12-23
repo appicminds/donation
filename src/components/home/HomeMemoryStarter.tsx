@@ -1,17 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LIMITS } from "@/lib/submissions/validation";
-
-/** Choices for the design's relationship menu. The full form keeps free text, so any choice fits. */
-export const RELATIONSHIPS = [
-  "Family",
-  "Friend",
-  "Former student",
-  "Colleague",
-  "Neighbour",
-  "Church family",
-  "Other",
-] as const;
+import { SelectField, TextArea, TextField } from "@/components/forms/fields";
+import { LIMITS, RELATIONSHIPS } from "@/lib/submissions/validation";
 
 /**
  * Figma "Share Your Memory" card (node 18:367). It starts a memory here and
@@ -19,8 +9,6 @@ export const RELATIONSHIPS = [
  * adds a photograph, gives consent and the message is reviewed before it appears.
  */
 export function HomeMemoryStarter({ ctaLabel, action, note }: { ctaLabel: string; action: string; note: string }) {
-  const field =
-    "block w-full rounded-[10px] border border-field-line bg-field px-4 text-[16px] text-ink placeholder:text-[#757575]/60 focus:border-royal focus:ring-2 focus:ring-royal/30 focus:outline-none";
   const label = "text-[14px] leading-[1.2] font-medium text-soft-muted";
   // The photograph is chosen on the full form: a file cannot travel in a link.
   const [path] = action.split("#");
@@ -35,77 +23,40 @@ export function HomeMemoryStarter({ ctaLabel, action, note }: { ctaLabel: string
         Share Your Memory
       </h3>
       <div className="grid gap-[22px] sm:grid-cols-2 sm:gap-4">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="home-memory-name" className={label}>
-            Full Name
-          </label>
-          <input
-            id="home-memory-name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            maxLength={LIMITS.name}
-            placeholder="Your full name"
-            className={`${field} h-[55px]`}
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="home-memory-country" className={label}>
-            Country
-          </label>
-          <input
-            id="home-memory-country"
-            name="country"
-            type="text"
-            autoComplete="country-name"
-            maxLength={LIMITS.country}
-            placeholder="Where you live"
-            className={`${field} h-[55px]`}
-          />
-        </div>
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="home-memory-relationship" className={label}>
-          Relationship to Comfort Kwaw
-        </label>
-        <div className="relative">
-          <select
-            id="home-memory-relationship"
-            name="relationship"
-            defaultValue=""
-            className={`${field} h-[57px] appearance-none pr-10 text-[17px]`}
-          >
-            <option value="">Select your relationship</option>
-            {RELATIONSHIPS.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-          <Image
-            src="/images/figma/icon-chevron.svg"
-            alt=""
-            width={10}
-            height={6}
-            unoptimized
-            className="pointer-events-none absolute top-1/2 right-[17px] -translate-y-1/2"
-          />
-        </div>
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="home-memory-message" className={label}>
-          Your Tribute or Memory
-        </label>
-        <textarea
-          id="home-memory-message"
-          name="message"
-          maxLength={LIMITS.memory}
-          placeholder="Share a conversation, a lesson or a moment you remember..."
-          className={`${field} h-[156px] resize-none py-3.5 text-[17px] leading-[27.2px]`}
+        <TextField
+          name="name"
+          label="Full Name"
+          autoComplete="name"
+          placeholder="Your full name"
+          showOptional={false}
+          maxLength={LIMITS.name}
+        />
+        <TextField
+          name="country"
+          label="Country"
+          autoComplete="country-name"
+          placeholder="Where you live"
+          showOptional={false}
+          maxLength={LIMITS.country}
         />
       </div>
+      <SelectField
+        name="relationship"
+        label="Relationship to Comfort Kwaw"
+        placeholder="Select your relationship"
+        showOptional={false}
+        options={RELATIONSHIPS.map((r) => ({ value: r, label: r }))}
+      />
+      <TextArea
+        name="message"
+        label="Your Tribute or Memory"
+        placeholder="Share a conversation, a lesson or a moment you remember..."
+        showOptional={false}
+        maxLength={LIMITS.memory}
+        rows={5}
+      />
       <div className="flex flex-col gap-2">
-        <p className={label}>Upload a Photograph or Video (Optional)</p>
+        <p className={label}>Upload a Photograph (optional)</p>
         <Link
           href={`${path}#share`}
           className="flex items-center gap-3.5 rounded-[10px] border-[1.5px] border-dashed border-[#b3bedd] p-[18px] text-[15px] leading-[1.2] text-soft transition-colors hover:border-royal"

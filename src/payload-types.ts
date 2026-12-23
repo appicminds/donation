@@ -558,6 +558,10 @@ export interface Payment {
   showName?: boolean | null;
   memorialNote?: string | null;
   /**
+   * What the contributor said the gift is for. A preference, not a restriction on its use.
+   */
+  purpose?: ('honor_memory' | 'continue_legacy') | null;
+  /**
    * The initiative the contributor chose with “Support this initiative”, as named at the time. A preference, not a restriction on how the gift is used.
    */
   preferredInitiative?: string | null;
@@ -1171,6 +1175,7 @@ export interface PaymentsSelect<T extends boolean = true> {
   donorName?: T;
   showName?: T;
   memorialNote?: T;
+  purpose?: T;
   preferredInitiative?: T;
   stripePaymentIntentId?: T;
   stripeSubscriptionId?: T;

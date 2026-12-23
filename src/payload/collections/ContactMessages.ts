@@ -20,7 +20,13 @@ export const ContactMessages: CollectionConfig = {
   },
   fields: [
     { name: "name", type: "text", access: { update: () => false } },
-    { name: "email", type: "email", required: true, access: { update: () => false } },
+    {
+      name: "email",
+      type: "email",
+      required: true,
+      access: { update: () => false },
+      admin: { components: { Cell: "/payload/components/MessageCell#MessageCell" } },
+    },
     {
       name: "topic",
       type: "select",

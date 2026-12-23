@@ -64,6 +64,7 @@ test.describe("homepage sections", () => {
     await form.getByLabel("Country").fill("Ghana");
     await form.getByLabel("Relationship to Comfort Kwaw").selectOption("Former student");
     await form.getByLabel("Your Tribute or Memory").fill("She always made time for us.");
+    await expect(form.getByText("28 / 2000 characters")).toBeVisible();
     await form.getByLabel("Remain Anonymous Publicly").uncheck();
     await form.getByRole("button", { name: "Share Your Memory" }).click();
     await expect(page).toHaveURL(
@@ -76,11 +77,11 @@ test.describe("homepage sections", () => {
     );
     const dialog = page.getByRole("dialog", { name: "Share Your Memory" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByLabel("Your name")).toHaveValue("Ama");
+    await expect(dialog.getByLabel("Full Name")).toHaveValue("Ama");
     await expect(dialog.getByLabel("Country")).toHaveValue("Ghana");
-    await expect(dialog.getByLabel("Your connection to Comfort")).toHaveValue("Former student");
-    await expect(dialog.getByLabel("Your message")).toHaveValue("She always made time for us.");
-    await expect(dialog.getByLabel("Remain anonymous publicly.")).not.toBeChecked();
+    await expect(dialog.getByLabel("Relationship to Comfort Kwaw")).toHaveValue("Former student");
+    await expect(dialog.getByLabel("Your Tribute or Memory")).toHaveValue("She always made time for us.");
+    await expect(dialog.getByLabel("Remain Anonymous Publicly")).not.toBeChecked();
   });
 
   test("honor picker carries currency and amount to the Honor page", async ({ page }) => {
@@ -113,8 +114,11 @@ test.describe("homepage sections", () => {
     await expect(often.getByRole("radio", { name: "One time" })).toBeChecked();
     await often.getByText("Quarterly").click();
     await expect(section.getByText("every 3 months")).toBeVisible();
+    await expect(section.getByRole("radio", { name: "Honor Her Memory" })).toBeChecked();
+    await section.getByText("Continue Her Legacy").click();
     await link.click();
-    await expect(page).toHaveURL(/\/honor\?currency=USD&amount=75&frequency=quarterly$/);
+    await expect(page).toHaveURL(/\/honor\?currency=USD&amount=75&frequency=quarterly&purpose=continue_legacy$/);
+    await expect(page.getByRole("radio", { name: "Continue Her Legacy" })).toBeChecked();
     await expect(page.getByRole("radio", { name: "Another" })).toBeChecked();
     await expect(page.getByLabel("Enter your amount (USD)")).toHaveValue("75");
     await expect(page.getByRole("radio", { name: "Quarterly" })).toBeChecked();

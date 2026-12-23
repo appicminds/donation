@@ -46,6 +46,19 @@ export function StageBadge({ stage }: { stage: Stage }) {
   );
 }
 
+/** Stand-in illustrations for cards without a photograph, matched to what the card is about. */
+const CARD_ART: [RegExp, string][] = [
+  [/border|abroad|overseas|travel|international/i, "borders"],
+  [/heal|medic|surg|hospital|clinic|treatment|health/i, "healing"],
+  [/care|support|assist|hardship|help/i, "care"],
+];
+
+/** The title decides first; the summary only when the title says nothing. */
+function cardArt(title: string, summary: string): string {
+  const name = [title, summary].flatMap((t) => CARD_ART.find(([re]) => re.test(t))?.[1] ?? [])[0] ?? "community";
+  return `/images/cards/${name}.svg`;
+}
+
 /** A photograph, or the plain lilac placeholder until an approved one is uploaded. */
 export function PhotoArea({ photo, sizes, className }: { photo: Photo | null; sizes: string; className?: string }) {
   return (
@@ -81,11 +94,22 @@ export function WorkCard({
   const Heading = headingLevel;
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-[#e6e6e6] bg-white font-ui transition-shadow duration-200 focus-within:shadow-lg hover:shadow-lg">
-      <PhotoArea
-        photo={photo}
-        sizes="(min-width: 1024px) 422px, (min-width: 768px) 50vw, 100vw"
-        className="aspect-[422/264]"
-      />
+      {photo ? (
+        <PhotoArea
+          photo={photo}
+          sizes="(min-width: 1024px) 422px, (min-width: 768px) 50vw, 100vw"
+          className="aspect-[422/264]"
+        />
+      ) : (
+        <Image
+          src={cardArt(title, summary)}
+          alt=""
+          width={844}
+          height={528}
+          unoptimized
+          className="aspect-[422/264] w-full object-cover"
+        />
+      )}
       <div className="flex flex-1 flex-col items-start gap-3.5 p-7">
         <div className="flex flex-wrap items-center gap-2.5">
           <StageBadge stage={stage} />

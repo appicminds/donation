@@ -1957,3 +1957,263 @@ html[data-theme="dark"] .ck-chip--muted {
     color: var(--ck-gold-text);
   }
 }
+
+/* ============================== Success and error pop-ups ============================== */
+
+/*
+ * Payload's notices, shown as a card in the upper middle of the screen instead
+ * of a corner strip. The icon and heading are drawn here because some notices
+ * (sign-in errors, for one) come without Payload's own icon markup.
+ */
+.payload-toast-container {
+  --width: min(420px, calc(100vw - 32px)) !important;
+
+  width: var(--width) !important;
+
+  /* Signed-out pages ignore the position in payload.config.ts and use the bottom right. */
+  &[data-y-position="bottom"] {
+    right: auto !important;
+    bottom: 58vh !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+
+  &[data-y-position="top"] {
+    top: 16vh !important;
+  }
+
+  .payload-toast-item.payload-toast-item {
+    --ck-tone: var(--ck-accent);
+    --ck-heading: "Please note";
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: var(--width);
+    padding: 28px 28px 24px;
+    border: 1px solid var(--ck-line);
+    border-top: 5px solid var(--ck-tone);
+    border-radius: var(--ck-radius);
+    background: var(--ck-surface);
+    color: var(--ck-ink);
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+    box-shadow:
+      0 24px 60px rgb(14 14 48 / 28%),
+      0 4px 14px rgb(14 14 48 / 14%);
+
+    > * {
+      order: 2;
+    }
+
+    &::before {
+      content: "";
+      position: static;
+      order: 0;
+      flex: none;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--ck-tone);
+      mask:
+        var(--ck-glyph, none) center / 28px no-repeat exclude,
+        linear-gradient(#000, #000);
+      transform: none;
+    }
+
+    &::after {
+      content: var(--ck-heading);
+      position: static;
+      order: 1;
+      width: auto;
+      height: auto;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .toast-icon {
+      display: none;
+    }
+
+    .toast-title {
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .payload-toast-close-button,
+    .payload-toast-close-button:hover {
+      top: 12px;
+      right: 12px;
+      left: auto;
+      transform: none;
+      border: 0;
+      background: none;
+      color: var(--ck-muted);
+    }
+
+    &.toast-success {
+      --ck-tone: var(--ck-green);
+      --ck-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+      --ck-heading: "Success";
+    }
+
+    &.toast-error {
+      --ck-tone: var(--ck-red);
+      --ck-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E");
+      --ck-heading: "Something went wrong";
+    }
+
+    &.toast-warning {
+      --ck-tone: var(--ck-amber);
+      --ck-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6v7M12 17.5v.01'/%3E%3C/svg%3E");
+      --ck-heading: "Please check";
+    }
+
+    &.toast-info {
+      --ck-tone: var(--ck-blue);
+      --ck-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 11v7M12 6.5v.01'/%3E%3C/svg%3E");
+      --ck-heading: "Please note";
+    }
+  }
+}
+
+/* ============================== Message preview ============================== */
+
+/* Wide enough to read; the table scrolls sideways when it runs out of room. */
+.ck-message-cell {
+  min-width: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ck-preview-button {
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid var(--ck-accent-line);
+  border-radius: 999px;
+  background: var(--ck-surface);
+  color: var(--ck-accent-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ck-button);
+    color: var(--ck-on-button);
+  }
+}
+
+.ck-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: 86dvh;
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+  color: var(--ck-ink);
+  white-space: normal;
+
+  &::backdrop {
+    background: var(--theme-overlay);
+  }
+}
+
+.ck-dialog__panel {
+  padding: 28px;
+}
+
+.ck-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+}
+
+.ck-dialog__close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ck-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ck-accent-soft);
+  }
+}
+
+.ck-dialog__meta {
+  margin: 6px 0 0;
+  color: var(--ck-muted);
+  font-size: 13px;
+
+  strong {
+    text-transform: capitalize;
+  }
+}
+
+.ck-dialog__message {
+  margin: 20px 0;
+  padding: 18px 20px;
+  border-left: 4px solid var(--ck-gold);
+  border-radius: 0 var(--ck-radius-sm) var(--ck-radius-sm) 0;
+  background: var(--ck-surface-2);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.ck-dialog__photo {
+  display: block;
+  max-width: 100%;
+  max-height: 340px;
+  margin: 0 auto 20px;
+  border-radius: var(--ck-radius-sm);
+}
+
+.ck-dialog__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+
+  dt {
+    color: var(--ck-muted);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ck-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+
+  .btn {
+    margin: 0;
+  }
+}

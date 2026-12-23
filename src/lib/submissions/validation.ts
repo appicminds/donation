@@ -18,6 +18,17 @@ export const LIMITS = {
   photoPixels: 40_000_000,
 } as const;
 
+/** Choices for "Relationship to Comfort Kwaw", on the homepage card and in the tribute form. */
+export const RELATIONSHIPS = [
+  "Family",
+  "Friend",
+  "Former student",
+  "Colleague",
+  "Neighbour",
+  "Church family",
+  "Other",
+] as const;
+
 const optionalText = (max: number) =>
   z
     .string()

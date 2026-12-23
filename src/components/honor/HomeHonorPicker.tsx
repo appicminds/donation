@@ -14,8 +14,9 @@ import {
 } from "@/lib/money";
 import { cn } from "@/lib/cn";
 import { FREQUENCY_EVERY, isRecurring, type Frequency } from "@/lib/frequency";
+import { DEFAULT_PURPOSE, type Purpose } from "@/lib/purpose";
 import { CurrencySelect } from "./CurrencySelect";
-import { FrequencySelect } from "./FrequencySelect";
+import { FrequencySelect, PurposeSelect } from "./ButtonGroup";
 import { PresetAmounts } from "./PresetAmounts";
 
 /**
@@ -50,6 +51,7 @@ export function HomeHonorPicker({
   const [custom, setCustom] = useState("");
   const [other, setOther] = useState(false); // "Another" is chosen
   const [frequency, setFrequency] = useState<Frequency>("one_time");
+  const [purpose, setPurpose] = useState<Purpose>(DEFAULT_PURPOSE);
   const customRef = useRef<HTMLInputElement>(null);
   // The page is static, so the visitor's own currency is looked up after it loads,
   // and applied only if they have not already chosen.
@@ -82,12 +84,13 @@ export function HomeHonorPicker({
   // "other" opens the Honor page with its amount box ready, rather than a suggestion the visitor did not pick.
   params.set("amount", amount !== null ? String(amount) : "other");
   if (frequency !== "one_time") params.set("frequency", frequency);
+  if (purpose !== DEFAULT_PURPOSE) params.set("purpose", purpose);
 
   // Figma node 18:310: 32px between the heading row, amounts, custom amount, frequency and summary.
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h3 className="font-display text-[42px] leading-[1.3] text-ink">Make a gift</h3>
+        <h3 className="font-display text-[42px] leading-[1.3] text-ink">Make a Difference</h3>
         <CurrencySelect
           value={currency}
           onChange={(c) => {
@@ -165,6 +168,8 @@ export function HomeHonorPicker({
       )}
 
       {recurring && <FrequencySelect value={frequency} onChange={setFrequency} tone="home" />}
+
+      <PurposeSelect value={purpose} onChange={setPurpose} tone="home" />
 
       <div className="flex flex-col gap-3.5 border-t border-[#ede4ee] pt-2">
         <p

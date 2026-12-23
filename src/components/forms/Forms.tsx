@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { memoriesPage } from "@/content/copy";
 import { submitContact, submitMemory, submitPhoto } from "@/lib/submissions/actions";
-import { CONTACT_TOPICS, LIMITS, TOPIC_LABELS } from "@/lib/submissions/validation";
+import { CONTACT_TOPICS, LIMITS, RELATIONSHIPS, TOPIC_LABELS } from "@/lib/submissions/validation";
 import { CheckboxField, FileField, SelectField, TextArea, TextField } from "./fields";
 import { SubmissionForm } from "./SubmissionForm";
 
@@ -22,9 +22,10 @@ function usePrefillFromQuery(labelledBy: string) {
     for (const key of ["name", "country", "relationship", "message"] as const) {
       const value = params.get(key)?.trim();
       const el = form.elements.namedItem(key);
-      if (!value || !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || el.value) continue;
+      if (!value || !el || el instanceof RadioNodeList || !("value" in el) || el.value) continue;
+      const max = "maxLength" in el ? Number(el.maxLength) : 0;
       const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")?.set;
-      setter?.call(el, value.slice(0, el.maxLength > 0 ? el.maxLength : undefined));
+      setter?.call(el, value.slice(0, max > 0 ? max : undefined));
       el.dispatchEvent(new Event("input", { bubbles: true }));
     }
     // The home page card's "Remain anonymous" box: "off" when the visitor unticked it.
@@ -55,40 +56,57 @@ export function MemoryForm({
     >
       {({ errors = {}, values = {} }) => (
         <>
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
             <TextField
               name="name"
-              label="Your name"
+              label="Full Name"
               autoComplete="name"
+              placeholder="Your full name"
+              showOptional={false}
               defaultValue={values.name}
               error={errors.name}
               maxLength={LIMITS.name}
             />
             <TextField
-              name="relationship"
-              label="Your connection to Comfort"
-              defaultValue={values.relationship}
-              error={errors.relationship}
-              maxLength={LIMITS.relationship}
-              hint="For example: friend, neighbour, colleague."
+              name="country"
+              label="Country"
+              autoComplete="country-name"
+              placeholder="Where you live"
+              showOptional={false}
+              defaultValue={values.country}
+              error={errors.country}
+              maxLength={LIMITS.country}
             />
           </div>
-          <TextField
-            name="country"
-            label="Country"
-            autoComplete="country-name"
-            defaultValue={values.country}
-            error={errors.country}
-            maxLength={LIMITS.country}
+          <SelectField
+            name="relationship"
+            label="Relationship to Comfort Kwaw"
+            placeholder="Select your relationship"
+            showOptional={false}
+            defaultValue={values.relationship}
+            error={errors.relationship}
+            options={RELATIONSHIPS.map((r) => ({ value: r, label: r }))}
           />
           <TextArea
             name="message"
-            label="Your message"
+            label="Your Tribute or Memory"
             required
+            placeholder="Share a conversation, a lesson or a moment you remember..."
             defaultValue={values.message}
             error={errors.message}
             maxLength={LIMITS.memory}
           />
+          {photosEnabled && (
+            <div className="space-y-4">
+              <FileField name="photo" label="Upload a Photograph" error={errors.photo} hint={PHOTO_HINT} />
+              <CheckboxField
+                name="photoRights"
+                label="I have permission to share this photograph."
+                defaultChecked={values.photoRights === "on"}
+                error={errors.photoRights}
+              />
+            </div>
+          )}
           <TextField
             name="email"
             type="email"
@@ -98,18 +116,6 @@ export function MemoryForm({
             error={errors.email}
             hint="Only used to confirm we received your message. Never shown publicly."
           />
-          {photosEnabled && (
-            <fieldset className="space-y-4 rounded-2xl bg-white/70 p-5 ring-1 ring-ink/10">
-              <legend className="px-1 text-sm font-semibold text-ink">Add a photograph</legend>
-              <FileField name="photo" label="Photograph" error={errors.photo} hint={PHOTO_HINT} />
-              <CheckboxField
-                name="photoRights"
-                label="I have permission to share this photograph."
-                defaultChecked={values.photoRights === "on"}
-                error={errors.photoRights}
-              />
-            </fieldset>
-          )}
           <div className="space-y-4">
             <CheckboxField
               name="publicConsent"
@@ -119,9 +125,9 @@ export function MemoryForm({
             />
             <CheckboxField
               name="anonymous"
-              label="Remain anonymous publicly."
+              label="Remain Anonymous Publicly"
               defaultChecked={values.anonymous !== "off"}
-              hint="Untick to show your name, connection and country with your message."
+              hint="Untick to show your name, relationship and country with your message."
             />
             {/* Sent only when the box above is unticked: FormData.get returns the first value. */}
             <input type="hidden" name="anonymous" value="off" />

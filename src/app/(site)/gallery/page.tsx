@@ -18,7 +18,7 @@ export default async function GalleryPage() {
   const { share } = galleryPage;
   return (
     <>
-      <PageHero eyebrow="Memorial Gallery" title={galleryPage.title} straight>
+      <PageHero eyebrow="Memorial Gallery" title={galleryPage.title}>
         <div className="space-y-3">
           {galleryPage.intro.map((p) => (
             <p key={p}>{p}</p>

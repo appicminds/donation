@@ -37,6 +37,8 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     // No Gravatar: it would send staff email hashes to a third party, and the CSP blocks it anyway.
     avatar: "default",
+    // Success and error notices: pop-up cards, styled in custom.scss.
+    toast: { position: "top-center", duration: 6000 },
     components: {
       graphics: {
         Logo: "/payload/components/AdminLogo#AdminLogo",

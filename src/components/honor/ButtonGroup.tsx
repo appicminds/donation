@@ -3,17 +3,23 @@
 import { useId } from "react";
 import { cn } from "@/lib/cn";
 import { FREQUENCIES, FREQUENCY_LABEL, type Frequency } from "@/lib/frequency";
+import { PURPOSE_LABEL, PURPOSES, type Purpose } from "@/lib/purpose";
 
-/** One time, Monthly, Quarterly or Yearly, as one joined button group. */
-export function FrequencySelect({
+type GroupProps<T extends string> = {
+  value: T;
+  onChange: (value: T) => void;
+  tone: "home" | "honor";
+};
+
+/** One choice from a few, as a joined group of buttons (a radio group underneath). */
+function ButtonGroup<T extends string>({
+  legend,
+  options,
+  labels,
   value,
   onChange,
   tone,
-}: {
-  value: Frequency;
-  onChange: (f: Frequency) => void;
-  tone: "home" | "honor";
-}) {
+}: GroupProps<T> & { legend: string; options: readonly T[]; labels: Record<T, string> }) {
   const name = useId();
   return (
     <fieldset>
@@ -23,22 +29,23 @@ export function FrequencySelect({
           tone === "home" ? "text-[14px] tracking-[0.04em] text-mauve" : "text-base text-heading",
         )}
       >
-        How often would you like to give?
+        {legend}
       </legend>
       <div
         className={cn(
-          "grid grid-cols-2 gap-1 rounded-[14px] bg-ivory p-1 sm:grid-cols-4",
+          "grid gap-1 rounded-[14px] bg-ivory p-1",
+          options.length === 2 ? "sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-4",
           tone === "home" ? "border border-hairline" : "border-[1.5px] border-[#c9d3ea]",
         )}
       >
-        {FREQUENCIES.map((f) => (
-          <label key={f} className="cursor-pointer">
+        {options.map((o) => (
+          <label key={o} className="cursor-pointer">
             <input
               type="radio"
               name={name}
-              value={f}
-              checked={value === f}
-              onChange={() => onChange(f)}
+              value={o}
+              checked={value === o}
+              onChange={() => onChange(o)}
               className="peer sr-only"
             />
             <span
@@ -48,11 +55,23 @@ export function FrequencySelect({
                 "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold",
               )}
             >
-              {FREQUENCY_LABEL[f]}
+              {labels[o]}
             </span>
           </label>
         ))}
       </div>
     </fieldset>
   );
+}
+
+/** One time, Monthly, Quarterly or Yearly. */
+export function FrequencySelect(props: GroupProps<Frequency>) {
+  return (
+    <ButtonGroup legend="How often would you like to give?" options={FREQUENCIES} labels={FREQUENCY_LABEL} {...props} />
+  );
+}
+
+/** Honor Her Memory or Continue Her Legacy. */
+export function PurposeSelect(props: GroupProps<Purpose>) {
+  return <ButtonGroup legend="What is your gift for?" options={PURPOSES} labels={PURPOSE_LABEL} {...props} />;
 }

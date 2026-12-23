@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getSiteSettings, getSupportableInitiative, hasDatabase, payloadClient } from "@/lib/cms";
 import { isRecurring, parseFrequency, type Frequency } from "@/lib/frequency";
 import { currencyName, type Currency } from "@/lib/money";
+import { DEFAULT_PURPOSE, parsePurpose, type Purpose } from "@/lib/purpose";
 import { clientIp, hashIp } from "@/lib/submissions/antiabuse";
 import { missingDisclosures } from "@/payload/rules";
 import { createSubscription } from "./recurring";
@@ -23,6 +24,8 @@ export type StartHonorInput = {
   amount: string;
   /** One time when missing. */
   frequency?: string;
+  /** Honor Her Memory when missing. */
+  purpose?: string;
   name?: string;
   email: string;
   note?: string;
@@ -42,6 +45,7 @@ export type StartHonorResult =
       amountMinor: number;
       currency: Currency;
       frequency: Frequency;
+      purpose: Purpose;
     }
   | { ok: false; message: string; errors?: Record<string, string>; duplicate?: true };
 
@@ -89,6 +93,9 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
   if (!amount.ok || !parsed.success || !frequency)
     return { ok: false, message: "Please check the highlighted details.", errors };
 
+  // Anything unknown is the default: a purpose never stops a payment.
+  const purpose = parsePurpose(input.purpose) ?? DEFAULT_PURPOSE;
+
   const payload = await payloadClient();
   const ipHash = hashIp(clientIp(await headers()));
 
@@ -107,6 +114,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       p.amountMinor !== amount.amountMinor ||
       p.currency !== amount.currency ||
       (p.frequency ?? "one_time") !== frequency ||
+      (p.purpose ?? DEFAULT_PURPOSE) !== purpose ||
       !p.stripePaymentIntentId
     ) {
       return { ok: false, message: DUPLICATE, duplicate: true };
@@ -126,6 +134,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       amountMinor: p.amountMinor,
       currency: p.currency,
       frequency,
+      purpose,
     };
   }
 
@@ -162,6 +171,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       amountMinor: amount.amountMinor,
       currency: amount.currency,
       frequency,
+      purpose,
       donorEmail: parsed.data.email.toLowerCase(),
       donorName: parsed.data.name,
       showName: Boolean(input.showName),
@@ -174,6 +184,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
   const metadata = {
     paymentId: String(payment.id),
     receiptRef,
+    purpose,
     ...(preferred ? { preferredInitiative: preferred.slug } : {}),
   };
   try {
@@ -206,6 +217,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
         amountMinor: amount.amountMinor,
         currency: amount.currency,
         frequency,
+        purpose,
       };
     }
     const pi = await stripe().paymentIntents.create(
@@ -232,6 +244,7 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       amountMinor: amount.amountMinor,
       currency: amount.currency,
       frequency,
+      purpose,
     };
   } catch (error) {
     console.error("[startHonor] Stripe error", error);
@@ -257,6 +270,7 @@ export type HonorStatus = {
   amountMinor: number;
   currency: Currency;
   frequency: Frequency;
+  purpose: Purpose | null;
   refundedMinor: number;
   createdAt: string;
   succeededAt: string | null;
@@ -287,6 +301,7 @@ export async function getHonorStatus(receiptRef: string, token: string): Promise
     amountMinor: p.amountMinor,
     currency: p.currency as Currency,
     frequency: p.frequency ?? "one_time",
+    purpose: p.purpose ?? null,
     refundedMinor: p.refundedMinor ?? 0,
     createdAt: p.createdAt,
     succeededAt: p.succeededAt ?? null,

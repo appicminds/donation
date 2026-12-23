@@ -4,6 +4,7 @@ import { hasRole } from "../roles";
 import { FREQUENCIES, FREQUENCY_LABEL } from "@/lib/frequency";
 import { isCurrency } from "@/lib/money";
 import { PAYMENT_STATUSES } from "@/lib/payments/rules";
+import { PURPOSE_LABEL, PURPOSES } from "@/lib/purpose";
 import { financeExport } from "../endpoints/financeExport";
 
 /** Ledger fields are written by the checkout action and the signed webhook only. */
@@ -94,6 +95,16 @@ export const Payments: CollectionConfig = {
           admin: { readOnly: true, description: "Private by default. Amounts are never shown publicly." },
         },
         { name: "memorialNote", type: "textarea", access: system, admin: { readOnly: true } },
+        {
+          name: "purpose",
+          type: "select",
+          options: PURPOSES.map((p) => ({ label: PURPOSE_LABEL[p], value: p })),
+          access: system,
+          admin: {
+            readOnly: true,
+            description: "What the contributor said the gift is for. A preference, not a restriction on its use.",
+          },
+        },
         {
           name: "preferredInitiative",
           type: "text",

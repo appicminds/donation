@@ -18,11 +18,12 @@ import {
   toMinor,
   type Currency,
 } from "@/lib/money";
+import { DEFAULT_PURPOSE, parsePurpose, type Purpose } from "@/lib/purpose";
 import { CurrencySelect } from "./CurrencySelect";
-import { FrequencySelect } from "./FrequencySelect";
+import { FrequencySelect, PurposeSelect } from "./ButtonGroup";
 import { PresetAmounts } from "./PresetAmounts";
 
-export type AmountSelection = { currency: Currency; amount: number; frequency: Frequency };
+export type AmountSelection = { currency: Currency; amount: number; frequency: Frequency; purpose: Purpose };
 
 /** The design preselects the second suggestion ($50, or its equivalent). */
 export const defaultPreset = (currency: Currency) => presetAmounts(currency)[1] ?? null;
@@ -78,6 +79,9 @@ export function HonorForm({
   const [frequency, setFrequency] = useState<Frequency>(
     initial?.frequency ?? parseFrequency(searchParams.get("frequency"), recurring) ?? "one_time",
   );
+  const [purpose, setPurpose] = useState<Purpose>(
+    initial?.purpose ?? parsePurpose(searchParams.get("purpose")) ?? DEFAULT_PURPOSE,
+  );
   const customRef = useRef<HTMLInputElement>(null);
   const customId = useId();
   const errorId = useId();
@@ -102,7 +106,7 @@ export function HonorForm({
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (paymentsEnabled && amount !== null) onContinue?.({ currency, amount, frequency });
+        if (paymentsEnabled && amount !== null) onContinue?.({ currency, amount, frequency, purpose });
       }}
     >
       <CurrencySelect
@@ -174,6 +178,8 @@ export function HonorForm({
       )}
 
       {recurring && <FrequencySelect value={frequency} onChange={setFrequency} tone="honor" />}
+
+      <PurposeSelect value={purpose} onChange={setPurpose} tone="honor" />
 
       {!paymentsEnabled && (
         <div id={noticeId}>

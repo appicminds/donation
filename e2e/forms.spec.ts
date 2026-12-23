@@ -65,13 +65,13 @@ test("memory form validates, then stores a pending, private submission", async (
 
   await form.getByRole("button", { name: "Submit Memory" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("Please check the highlighted fields.", SLOW);
-  const message = form.getByLabel("Your message");
+  const message = form.getByLabel("Your Tribute or Memory");
   await expect(message).toHaveAttribute("aria-invalid", "true");
   await expect(form.getByText("Please share your message.")).toBeVisible();
 
-  await form.getByLabel("Your name").fill(`${MARK} Ama`);
+  await form.getByLabel("Full Name").fill(`${MARK} Ama`);
   await form.getByLabel("Country").fill("Ghana");
-  await expect(form.getByLabel("Remain anonymous publicly.")).toBeChecked();
+  await expect(form.getByLabel("Remain Anonymous Publicly")).toBeChecked();
   await message.fill(`${MARK} She always had time for everyone.`);
   await form.getByLabel("I give permission for my message to appear publicly after family review.").check();
   await form.getByRole("button", { name: "Submit Memory" }).click();
@@ -94,16 +94,16 @@ test("memory with a photograph needs the rights confirmation, then stores a priv
 }) => {
   const form = await openMemoryForm(page);
   await humanPause(page);
-  await form.getByLabel("Your name").fill(`${MARK} Kofi`);
-  await form.getByLabel("Your message").fill(`${MARK} With photo.`);
+  await form.getByLabel("Full Name").fill(`${MARK} Kofi`);
+  await form.getByLabel("Your Tribute or Memory").fill(`${MARK} With photo.`);
   await form
-    .getByLabel(/^Photograph/)
+    .getByLabel(/^Upload a Photograph/)
     .setInputFiles({ name: "p.jpg", mimeType: "image/jpeg", buffer: await testImage() });
   await form.getByRole("button", { name: "Submit Memory" }).click();
   await expect(form.getByText("Please confirm you have permission to share this photograph.")).toBeVisible();
 
   await form
-    .getByLabel(/^Photograph/)
+    .getByLabel(/^Upload a Photograph/)
     .setInputFiles({ name: "p.jpg", mimeType: "image/jpeg", buffer: await testImage() });
   await form.getByLabel("I have permission to share this photograph.").check();
   await form.getByRole("button", { name: "Submit Memory" }).click();

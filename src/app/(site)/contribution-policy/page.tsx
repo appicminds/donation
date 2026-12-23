@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/ui/LegalPage";
 import { paymentCopy } from "@/content/copy";
-import { getSiteSettings } from "@/lib/cms";
+import { DEFAULT_TAX_STATEMENT, getSiteSettings } from "@/lib/cms";
 import { currencyName } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Contribution Policy" };
@@ -61,7 +61,10 @@ export default async function ContributionPolicyPage() {
       </p>
 
       <h2>Tax status</h2>
-      <p>{d.taxStatement} No tax-deductibility is claimed.</p>
+      <p>
+        {d.taxStatement}
+        {d.taxStatement === DEFAULT_TAX_STATEMENT && " No tax-deductibility is claimed."}
+      </p>
 
       {d.refundPolicy && (
         <>

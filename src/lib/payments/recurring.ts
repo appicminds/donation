@@ -118,6 +118,7 @@ export async function recordRenewal(payload: Payload, pi: Stripe.PaymentIntent):
       amountMinor: pi.amount,
       currency: pi.currency.toUpperCase(),
       frequency: previous.frequency,
+      purpose: previous.purpose,
       stripeSubscriptionId: subscriptionId,
       stripePaymentIntentId: pi.id,
       livemode: pi.livemode,

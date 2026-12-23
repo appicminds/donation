@@ -14,6 +14,7 @@ import * as migration_20261221_024102_impact_section from './20261221_024102_imp
 import * as migration_20261221_024200_initiatives_content from './20261221_024200_initiatives_content';
 import * as migration_20261222_201104_local_currencies from './20261222_201104_local_currencies';
 import * as migration_20261223_093704_recurring_giving from './20261223_093704_recurring_giving';
+import * as migration_20261223_100952_contribution_purpose from './20261223_100952_contribution_purpose';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261223_093704_recurring_giving.up,
     down: migration_20261223_093704_recurring_giving.down,
-    name: '20261223_093704_recurring_giving'
+    name: '20261223_093704_recurring_giving',
+  },
+  {
+    up: migration_20261223_100952_contribution_purpose.up,
+    down: migration_20261223_100952_contribution_purpose.down,
+    name: '20261223_100952_contribution_purpose'
   },
 ];

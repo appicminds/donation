@@ -53,8 +53,7 @@ async function Receipt({ searchParams }: Props) {
         <p className="text-sm text-ink/80">Recipient: {settings.disclosures.legalRecipient}</p>
       )}
       <p className="border-t border-ink/10 pt-4 text-sm text-ink/80">
-        This is a payment confirmation, not a charitable tax receipt unless separately stated by an eligible
-        organization.
+        Tax information: {settings.disclosures.taxStatement}
       </p>
       <div className="flex flex-wrap gap-4 print:hidden">
         <PrintButton />

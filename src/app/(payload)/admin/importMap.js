@@ -1,3 +1,4 @@
+import { MessageCell as MessageCell_931cf878911486ed42e747ff609de8cd } from '../../../payload/components/MessageCell'
 import { StatusCell as StatusCell_616382b01f5760c5e64965d655a4ec2c } from '../../../payload/components/StatusCell'
 import { ResendInvite as ResendInvite_e78ae3ee76f477c44d15dd0a6a87dd17 } from '../../../payload/components/ResendInvite'
 import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
@@ -17,6 +18,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/payload/components/MessageCell#MessageCell": MessageCell_931cf878911486ed42e747ff609de8cd,
   "/payload/components/StatusCell#StatusCell": StatusCell_616382b01f5760c5e64965d655a4ec2c,
   "/payload/components/ResendInvite#ResendInvite": ResendInvite_e78ae3ee76f477c44d15dd0a6a87dd17,
   "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,

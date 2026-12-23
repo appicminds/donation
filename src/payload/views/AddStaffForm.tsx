@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@payloadcms/ui";
 import Link from "next/link";
 import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 
@@ -22,7 +23,6 @@ export function AddStaffForm({ domain, roles }: { domain: string; roles: RoleOpt
   const [check, setCheck] = useState<Check | null>(null);
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seq = useRef(0);
@@ -81,7 +81,6 @@ export function AddStaffForm({ domain, roles }: { domain: string; roles: RoleOpt
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
     setBusy(true);
     try {
       const res = await fetch("/api/users/invite", {
@@ -92,13 +91,16 @@ export function AddStaffForm({ domain, roles }: { domain: string; roles: RoleOpt
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data?.errors?.[0]?.message ?? "Could not create the account.");
+        toast.error(data?.errors?.[0]?.message ?? "Could not create the account.");
         if (res.status === 409) lookup(name, local, false);
         return;
       }
-      setDone(data as Done);
+      const result = data as Done;
+      if (result.emailSent) toast.success(`${result.email} is ready and the invite was sent.`);
+      else toast.warning(`${result.email} is ready, but the welcome email could not be sent.`);
+      setDone(result);
     } catch {
-      setError("Could not reach the server. Try again.");
+      toast.error("Could not reach the server. Try again.");
     } finally {
       setBusy(false);
     }
@@ -270,12 +272,6 @@ export function AddStaffForm({ domain, roles }: { domain: string; roles: RoleOpt
         </div>
         <p style={hint}>Give only the roles this person needs.</p>
       </fieldset>
-
-      {error && (
-        <p role="alert" style={{ color: "var(--theme-error-500)", margin: "0 0 16px" }}>
-          {error}
-        </p>
-      )}
 
       <button
         type="submit"

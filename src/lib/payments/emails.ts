@@ -2,6 +2,7 @@ import type { Payload } from "payload";
 import { formatMoney } from "@/lib/money";
 import { layout, send } from "@/lib/submissions/emails";
 import { FREQUENCY_EVERY, isRecurring, type RecurringFrequency } from "@/lib/frequency";
+import { PURPOSE_LABEL } from "@/lib/purpose";
 import type { Payment } from "@/payload-types";
 import { paymentLinks } from "./links";
 
@@ -28,6 +29,7 @@ const statusButton = (p: Payment) => {
 /** PRD §10.3: "Thank You for Honoring Comfort Kwaw", with amount, currency, date and receipt number. */
 export async function sendReceiptEmail(payload: Payload, p: Payment) {
   if (!p.donorEmail) return;
+  const settings = await payload.findGlobal({ slug: "site-settings", overrideAccess: true, depth: 0 });
   const amount = formatMoney({ amountMinor: p.amountMinor, currency: p.currency });
   await send(
     payload,
@@ -42,11 +44,12 @@ export async function sendReceiptEmail(payload: Payload, p: Payment) {
           ]
         : []),
       `Date: ${when(p.succeededAt)}`,
+      ...(p.purpose ? [`Given for: ${PURPOSE_LABEL[p.purpose]}`] : []),
       `Receipt number: ${p.receiptRef}`,
       ...receiptButton(p),
       "Your contributor account is ready. Sign in with this email address to see all your payments and receipts. We will email you a code to confirm it's you, and you can add a password if you like.",
       ...accountButton(p),
-      TAX_FOOTER,
+      `Tax information: ${settings.taxStatement || TAX_FOOTER}`,
     ]),
   );
 }

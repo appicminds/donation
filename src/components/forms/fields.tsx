@@ -1,16 +1,30 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import Image from "next/image";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
+// The homepage "Share Your Memory" card (Figma node 18:367), used by every visitor form.
 const inputBase =
-  "w-full rounded-xl border border-ink/20 bg-white px-4 text-base text-ink shadow-sm outline-none transition-colors focus:border-violet focus:ring-2 focus:ring-violet/30 aria-invalid:border-red-700";
+  "block w-full rounded-[10px] border border-field-line bg-field px-4 text-[16px] text-ink outline-none transition-colors placeholder:text-[#757575]/60 focus:border-royal focus:ring-2 focus:ring-royal/30 aria-invalid:border-red-700";
 
 type Common = { name: string; label: string; error?: string; hint?: ReactNode; required?: boolean; className?: string };
+/** showOptional={false} leaves out the "(optional)" note where the form reads better without it. */
+type Input = Common & { placeholder?: string; showOptional?: boolean };
 
-function Label({ htmlFor, label, required }: { htmlFor: string; label: string; required?: boolean }) {
+function Label({
+  htmlFor,
+  label,
+  required,
+  showOptional = true,
+}: {
+  htmlFor: string;
+  label: string;
+  required?: boolean;
+  showOptional?: boolean;
+}) {
   return (
-    <label htmlFor={htmlFor} className="mb-2 block text-sm font-semibold text-ink">
+    <label htmlFor={htmlFor} className="mb-2 block text-[14px] leading-[1.2] font-medium text-soft-muted">
       {label}
       {required ? (
         <span className="text-red-800" aria-hidden="true">
@@ -18,7 +32,7 @@ function Label({ htmlFor, label, required }: { htmlFor: string; label: string; r
           *
         </span>
       ) : (
-        <span className="font-normal text-ink/75"> (optional)</span>
+        showOptional && <span className="font-normal"> (optional)</span>
       )}
     </label>
   );
@@ -57,7 +71,9 @@ export function TextField({
   maxLength,
   inputMode,
   onChange,
-}: Common & {
+  placeholder,
+  showOptional,
+}: Input & {
   type?: "text" | "email" | "password";
   defaultValue?: string;
   autoComplete?: string;
@@ -68,7 +84,7 @@ export function TextField({
   const id = useId();
   return (
     <div className={className}>
-      <Label htmlFor={id} label={label} required={required} />
+      <Label htmlFor={id} label={label} required={required} showOptional={showOptional} />
       <input
         id={id}
         name={name}
@@ -78,10 +94,11 @@ export function TextField({
         autoComplete={autoComplete}
         maxLength={maxLength}
         inputMode={inputMode}
+        placeholder={placeholder}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={cn(inputBase, "min-h-12")}
+        className={cn(inputBase, "h-[55px]")}
       />
       <Describe id={id} hint={hint} error={error} />
     </div>
@@ -98,12 +115,14 @@ export function TextArea({
   defaultValue,
   maxLength,
   rows = 6,
-}: Common & { defaultValue?: string; maxLength: number; rows?: number }) {
+  placeholder,
+  showOptional,
+}: Input & { defaultValue?: string; maxLength: number; rows?: number }) {
   const id = useId();
   const [count, setCount] = useState(defaultValue?.length ?? 0);
   return (
     <div className={className}>
-      <Label htmlFor={id} label={label} required={required} />
+      <Label htmlFor={id} label={label} required={required} showOptional={showOptional} />
       <textarea
         id={id}
         name={name}
@@ -111,10 +130,11 @@ export function TextArea({
         required={required}
         defaultValue={defaultValue}
         maxLength={maxLength}
+        placeholder={placeholder}
         onChange={(e) => setCount(e.target.value.length)}
         aria-invalid={error ? true : undefined}
         aria-describedby={[describedBy(id, hint, error), `${id}-count`].filter(Boolean).join(" ")}
-        className={cn(inputBase, "py-3 leading-relaxed")}
+        className={cn(inputBase, "resize-y py-3.5 leading-[1.6]")}
       />
       <p id={`${id}-count`} className="mt-1 text-right text-xs text-ink/70">
         {count} / {maxLength} characters
@@ -133,29 +153,43 @@ export function SelectField({
   className,
   defaultValue,
   options,
-}: Common & { defaultValue?: string; options: { value: string; label: string }[] }) {
+  placeholder = "Choose a topic",
+  showOptional,
+}: Input & { defaultValue?: string; options: { value: string; label: string }[] }) {
   const id = useId();
   return (
     <div className={className}>
-      <Label htmlFor={id} label={label} required={required} />
-      <select
-        id={id}
-        name={name}
-        required={required}
-        defaultValue={defaultValue ?? ""}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, hint, error)}
-        className={cn(inputBase, "min-h-12")}
-      >
-        <option value="" disabled>
-          Choose a topic
-        </option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
+      <Label htmlFor={id} label={label} required={required} showOptional={showOptional} />
+      <div className="relative">
+        <select
+          // A form reset returns a select to its first render: start again from the visitor's choice.
+          key={defaultValue}
+          id={id}
+          name={name}
+          required={required}
+          defaultValue={defaultValue ?? ""}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, hint, error)}
+          className={cn(inputBase, "h-[55px] appearance-none pr-10")}
+        >
+          <option value="" disabled={required}>
+            {placeholder}
           </option>
-        ))}
-      </select>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <Image
+          src="/images/figma/icon-chevron.svg"
+          alt=""
+          width={10}
+          height={6}
+          unoptimized
+          className="pointer-events-none absolute top-1/2 right-[17px] -translate-y-1/2"
+        />
+      </div>
       <Describe id={id} hint={hint} error={error} />
     </div>
   );
@@ -180,7 +214,7 @@ export function CheckboxField({
           defaultChecked={defaultChecked}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, hint, error)}
-          className="mt-0.5 size-5 shrink-0 accent-violet"
+          className="mt-0.5 size-5 shrink-0 accent-royal"
         />
         <label htmlFor={id} className="text-sm text-ink">
           {label}
@@ -193,21 +227,49 @@ export function CheckboxField({
   );
 }
 
+/** The dashed "Choose a file" box. The real file input fills it, so clicking and dropping both work. */
 export function FileField({ name, label, error, hint, required, className }: Common) {
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  useEffect(() => {
+    // The browser empties the input when the form resets, so the name shown must go too.
+    const form = inputRef.current?.form;
+    const clear = () => setChosen(null);
+    form?.addEventListener("reset", clear);
+    return () => form?.removeEventListener("reset", clear);
+  }, []);
   return (
     <div className={className}>
       <Label htmlFor={id} label={label} required={required} />
-      <input
-        id={id}
-        name={name}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif"
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, hint, error)}
-        className="block w-full text-sm text-ink file:mr-4 file:min-h-11 file:cursor-pointer file:rounded-full file:border-0 file:bg-royal file:px-5 file:font-semibold file:text-white hover:file:bg-accent"
-      />
+      <div
+        className={cn(
+          "relative flex items-center gap-3.5 rounded-[10px] border-[1.5px] border-dashed p-[18px] text-[15px] leading-[1.2] text-soft transition-colors hover:border-royal",
+          "focus-within:border-royal focus-within:ring-2 focus-within:ring-royal/30",
+          error ? "border-red-700" : "border-[#b3bedd]",
+        )}
+      >
+        <Image src="/images/figma/icon-upload.svg" alt="" width={24} height={24} unoptimized />
+        <span className="min-w-0 truncate" aria-live="polite">
+          {chosen ?? (
+            <>
+              <strong className="font-bold text-royal">Choose a file</strong> or drop it here
+            </>
+          )}
+        </span>
+        <input
+          ref={inputRef}
+          id={id}
+          name={name}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif"
+          required={required}
+          onChange={(e) => setChosen(e.target.files?.[0]?.name ?? null)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, hint, error)}
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
+        />
+      </div>
       <Describe id={id} hint={hint} error={error} />
     </div>
   );

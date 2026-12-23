@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { FREQUENCY_EVERY, frequencyNoun, isRecurring, parseFrequency, type Frequency } from "@/lib/frequency";
 import { parseHonorPrefill, type AmountLimits } from "@/lib/honor";
 import { DEFAULT_CURRENCY, formatMoney, toMinor, type Currency } from "@/lib/money";
+import { PURPOSE_LABEL, type Purpose } from "@/lib/purpose";
 import { startHonor } from "@/lib/payments/actions";
 import { defaultPreset, HonorForm, type AmountSelection } from "./HonorForm";
 
@@ -33,6 +34,7 @@ type Session = {
   amountMinor: number;
   currency: Currency;
   frequency: Frequency;
+  purpose: Purpose;
 };
 type Details = { name: string; email: string; note: string; showName: boolean };
 
@@ -129,11 +131,12 @@ export function HonorCheckout({
                 limits={limits}
                 initial={selection}
                 onContinue={(s) => {
-                  // A different amount or frequency is a different payment: never reuse the earlier attempt's key.
+                  // A different amount, frequency or purpose is a different payment: never reuse the earlier attempt's key.
                   if (
                     s.currency !== selection?.currency ||
                     s.amount !== selection?.amount ||
-                    s.frequency !== selection?.frequency
+                    s.frequency !== selection?.frequency ||
+                    s.purpose !== selection?.purpose
                   ) {
                     setSession(null);
                     attemptKey.current = null;
@@ -157,6 +160,7 @@ export function HonorCheckout({
                   currency: selection.currency,
                   amount: String(selection.amount),
                   frequency: selection.frequency,
+                  purpose: selection.purpose,
                   name: d.name,
                   email: d.email,
                   note: d.note,
@@ -479,6 +483,7 @@ function PayStep({
             value={`${amount} ${session.currency} ${every}, charged automatically until you cancel. You can cancel at any time in your contributor account.`}
           />
         )}
+        <Row term="Your gift is for" value={PURPOSE_LABEL[session.purpose]} />
         <Row term="Recipient" value={disclosures.legalRecipient ?? "—"} />
         <Row term="Payment classification" value={disclosures.paymentClassification ?? "—"} />
         <Row term="Purpose" value={disclosures.purposeDisclosure ?? "—"} />

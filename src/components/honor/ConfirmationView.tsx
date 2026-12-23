@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { confirmationCopy } from "@/content/copy";
 import { FREQUENCY_EVERY, FREQUENCY_LABEL, isRecurring } from "@/lib/frequency";
 import { formatMoney } from "@/lib/money";
+import { PURPOSE_LABEL } from "@/lib/purpose";
 import { getHonorStatus, type HonorStatus } from "@/lib/payments/actions";
 
 const WAITING = new Set(["created", "requires_payment", "processing"]);
@@ -18,7 +19,16 @@ const fmtDate = (iso: string) =>
  * Payment confirmation states (PRD §10.1). The status shown is the one
  * recorded from Stripe's verified webhook, never inferred from the redirect.
  */
-export function ConfirmationView({ initial, token }: { initial: HonorStatus; token: string }) {
+export function ConfirmationView({
+  initial,
+  token,
+  taxStatement,
+}: {
+  initial: HonorStatus;
+  token: string;
+  /** From Site settings: whether contributions are tax-deductible. */
+  taxStatement: string;
+}) {
   const [status, setStatus] = useState(initial);
   const [gaveUp, setGaveUp] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -65,6 +75,7 @@ export function ConfirmationView({ initial, token }: { initial: HonorStatus; tok
             <p className="font-display text-2xl text-ink">{confirmationCopy.signature}</p>
           </div>
           <ReceiptSummary status={status} amount={amount} />
+          <p className="text-sm text-ink/80">Tax information: {taxStatement}</p>
           {isRecurring(status.frequency) && (
             <p className="text-ink/85">
               This contribution repeats {FREQUENCY_EVERY[status.frequency]} until you cancel it. We will email you a
@@ -177,6 +188,7 @@ export function ReceiptSummary({ status, amount }: { status: HonorStatus; amount
         ["Amount", amount],
         ["Currency", status.currency],
         ...(isRecurring(status.frequency) ? [["Repeats", `${FREQUENCY_LABEL[status.frequency]}, until canceled`]] : []),
+        ...(status.purpose ? [["Given for", PURPOSE_LABEL[status.purpose]]] : []),
         ["Payment status", statusLabel[status.status] ?? status.status],
         ["Name displayed as", status.displayName],
       ].map(([term, value]) => (

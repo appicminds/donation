@@ -18,7 +18,7 @@ export default async function TributesPage() {
   const { share, wall } = memoriesPage;
   return (
     <>
-      <PageHero eyebrow="Tributes & Memories" title={memoriesPage.title} straight>
+      <PageHero eyebrow="Tributes & Memories" title={memoriesPage.title}>
         <div className="space-y-3">
           {memoriesPage.intro.map((p) => (
             <p key={p}>{p}</p>

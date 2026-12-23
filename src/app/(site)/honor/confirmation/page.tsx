@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ConfirmationView } from "@/components/honor/ConfirmationView";
 import { ButtonLink } from "@/components/ui/Button";
+import { getSiteSettings } from "@/lib/cms";
 import { getHonorStatus } from "@/lib/payments/actions";
 
 export const metadata: Metadata = { title: "Payment confirmation", robots: { index: false, follow: false } };
@@ -21,7 +22,7 @@ export default function ConfirmationPage({ searchParams }: Props) {
 
 async function Confirmation({ searchParams }: Props) {
   const { ref = "", t = "" } = await searchParams;
-  const status = await getHonorStatus(ref, t);
+  const [status, settings] = await Promise.all([getHonorStatus(ref, t), getSiteSettings()]);
   if (!status) {
     return (
       <div className="space-y-6">
@@ -35,5 +36,5 @@ async function Confirmation({ searchParams }: Props) {
       </div>
     );
   }
-  return <ConfirmationView initial={status} token={t} />;
+  return <ConfirmationView initial={status} token={t} taxStatement={settings.disclosures.taxStatement} />;
 }

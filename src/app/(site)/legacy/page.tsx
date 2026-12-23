@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/Button";
-import { CurvedDivider } from "@/components/ui/CurvedDivider";
 import { FloralAccent } from "@/components/ui/FloralAccent";
 import { GlowPortrait } from "@/components/ui/GlowPortrait";
 import { legacyPage as legacyDefaults, legacyValues } from "@/content/copy";
@@ -33,7 +32,6 @@ export default async function LegacyPage() {
             priority
           />
         </div>
-        <CurvedDivider className="-mt-6 sm:-mt-10" />
       </section>
 
       <section aria-labelledby="values-title" className="mx-auto max-w-site px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
