@@ -318,3 +318,28 @@ test.describe("gallery lightbox", () => {
     await expect(thumb).toBeFocused();
   });
 });
+
+test("the giving choices stay on one row inside the card on every phone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  for (const path of ["/", "/honor"]) {
+    await page.goto(path);
+    for (const width of [320, 360, 390, 430]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const legend of ["How often would you like to give?", "What is your gift for?"]) {
+        const group = page.getByRole("group", { name: legend });
+        const m = await group.evaluate((el) => {
+          const box = el.lastElementChild!.getBoundingClientRect();
+          const labels = [...el.querySelectorAll("label")].map((l) => l.getBoundingClientRect());
+          return {
+            rows: new Set(labels.map((l) => Math.round(l.top))).size,
+            spill: Math.max(...labels.map((l) => l.right)) - box.right,
+            wider: box.right - el.parentElement!.getBoundingClientRect().right,
+          };
+        });
+        expect(m.rows, `${path} ${width} ${legend}`).toBe(1);
+        expect(m.spill, `${path} ${width} ${legend}`).toBeLessThanOrEqual(0);
+        expect(m.wider, `${path} ${width} ${legend}`).toBeLessThanOrEqual(1);
+      }
+    }
+  }
+});

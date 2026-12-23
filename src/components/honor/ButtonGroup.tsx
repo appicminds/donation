@@ -34,7 +34,8 @@ function ButtonGroup<T extends string>({
       <div
         className={cn(
           "grid gap-1 rounded-[14px] bg-ivory p-1",
-          options.length === 2 ? "sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-4",
+          // One row at every width: on phones each button is as wide as its label needs.
+          options.length === 2 ? "grid-cols-[auto_auto] sm:grid-cols-2" : "grid-cols-[repeat(4,auto)] sm:grid-cols-4",
           tone === "home" ? "border border-hairline" : "border-[1.5px] border-[#c9d3ea]",
         )}
       >
@@ -50,7 +51,7 @@ function ButtonGroup<T extends string>({
             />
             <span
               className={cn(
-                "flex h-12 items-center justify-center rounded-[10px] px-1.5 text-[16px] leading-[1.2] font-semibold whitespace-nowrap text-ink transition-colors",
+                "flex h-12 items-center justify-center rounded-[10px] px-1 text-center text-[clamp(12px,3.6vw,16px)] leading-[1.2] font-semibold sm:px-1.5 text-ink transition-colors",
                 "hover:bg-white peer-checked:bg-royal peer-checked:text-white peer-checked:hover:bg-royal",
                 "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold",
               )}
