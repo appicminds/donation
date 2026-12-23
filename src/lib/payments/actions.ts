@@ -3,10 +3,17 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { getSiteSettings, getSupportableInitiative, hasDatabase, payloadClient } from "@/lib/cms";
-import type { Currency } from "@/lib/money";
+import { currencyName, type Currency } from "@/lib/money";
 import { clientIp, hashIp } from "@/lib/submissions/antiabuse";
 import { missingDisclosures } from "@/payload/rules";
-import { newAccessToken, newReceiptRef, tokensMatch, validateHonorAmount, type PaymentStatus } from "./rules";
+import {
+  isCurrencyRefusal,
+  newAccessToken,
+  newReceiptRef,
+  tokensMatch,
+  validateHonorAmount,
+  type PaymentStatus,
+} from "./rules";
 import { stripe, stripeConfigured } from "./stripe";
 
 export type StartHonorInput = {
@@ -180,6 +187,12 @@ export async function startHonor(input: StartHonorInput): Promise<StartHonorResu
       overrideAccess: true,
       data: { status: "failed", failureMessage: "Payment could not be started." },
     });
+    if (isCurrencyRefusal(error)) {
+      return {
+        ok: false,
+        message: `We can't take online payments in ${currencyName(amount.currency)} (${amount.currency}) yet. Nothing has been charged. Please go back and choose another currency.`,
+      };
+    }
     return { ok: false, message: "We could not start your payment. Please try again in a moment." };
   }
 }

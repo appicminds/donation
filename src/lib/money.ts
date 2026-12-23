@@ -13,13 +13,13 @@ export { allowsDecimals, minorExponent, type Currency };
 
 /**
  * The currencies visitors can pay in, in dropdown order. The full table in
- * currencies.ts stays, so earlier payments in other currencies (such as USD)
+ * currencies.ts stays, so earlier payments in other currencies (such as CAD)
  * still display correctly in receipts, the admin and exports.
  */
-export const OFFERED_CURRENCIES: readonly Currency[] = ["GBP", "EUR", "GHS", "NGN"];
+export const OFFERED_CURRENCIES: readonly Currency[] = ["USD", "GBP", "EUR", "GHS", "NGN"];
 
 /** Preselected when the visitor's own currency is unknown or not offered. */
-export const DEFAULT_CURRENCY: Currency = "GBP";
+export const DEFAULT_CURRENCY: Currency = "USD";
 
 /** The design's suggested amounts, in USD and in currencies of similar value (GBP, EUR, CAD…). */
 const BASE_PRESETS = [20, 50, 100, 250, 500, 1000] as const;

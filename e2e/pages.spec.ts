@@ -113,32 +113,32 @@ async function chooseCurrency(select: Locator, code: string) {
 }
 
 test.describe("Honor page", () => {
-  test("offers only GBP, EUR, GHS and NGN, by keyboard too", async ({ page }) => {
+  test("offers only USD, GBP, EUR, GHS and NGN, by keyboard too", async ({ page }) => {
     await page.goto("/honor");
     const select = page.getByLabel("Choose your currency");
-    await expect(select).toContainText("GBP");
+    await expect(select).toContainText("USD");
     // The keys do nothing until the page has hydrated.
     await expect(async () => {
       await select.press("Home");
       await expect(select).toHaveAttribute("aria-expanded", "true", { timeout: 250 });
     }).toPass();
-    await expect(page.getByRole("option")).toHaveText([/^GBP/, /^EUR/, /^GHS/, /^NGN/]);
+    await expect(page.getByRole("option")).toHaveText([/^USD/, /^GBP/, /^EUR/, /^GHS/, /^NGN/]);
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("option")).toHaveCount(0);
-    await expect(select).toContainText("GBP");
+    await expect(select).toContainText("USD");
     await page.keyboard.press("n");
     await page.keyboard.press("Enter");
     await expect(select).toContainText("NGN");
     await expect(select).toBeFocused();
-    // Anything else, such as an old US Dollar link, falls back to the default.
-    await page.goto("/honor?currency=USD");
-    await expect(select).toContainText("GBP");
+    // Anything else, such as an old Canadian Dollar link, falls back to the default.
+    await page.goto("/honor?currency=CAD");
+    await expect(select).toContainText("USD");
   });
 
   test("switching currency updates amounts and summary", async ({ page }) => {
     await page.goto("/honor");
-    await expect(page.getByRole("radio", { name: "£50", exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "$50", exact: true })).toBeChecked();
     await chooseCurrency(page.getByLabel("Choose your currency"), "EUR");
     await expect(page.getByRole("radio", { name: "€50", exact: true })).toBeChecked();
     await expect(page.getByLabel("Enter your amount (EUR)")).toBeVisible();
@@ -147,18 +147,18 @@ test.describe("Honor page", () => {
 
   test("rejects invalid custom amounts with an accessible error", async ({ page }) => {
     await page.goto("/honor");
-    const input = page.getByLabel("Enter your amount (GBP)");
+    const input = page.getByLabel("Enter your amount (USD)");
     await input.fill("20000");
     await expect(input).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByText(/Please enter an amount between £1 and £10,000/)).toBeVisible();
+    await expect(page.getByText(/Please enter an amount between \$1 and \$10,000/)).toBeVisible();
     await input.fill("75");
     await expect(input).not.toHaveAttribute("aria-invalid");
-    await expect(page.locator("[aria-live=polite]").getByText("£75")).toBeVisible();
+    await expect(page.locator("[aria-live=polite]").getByText("$75")).toBeVisible();
   });
 
   test("ignores tampered prefill values", async ({ page }) => {
     await page.goto("/honor?currency=XYZ&amount=-5");
-    await expect(page.getByRole("radio", { name: "£50", exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "$50", exact: true })).toBeChecked();
   });
 
   test("preselects the visitor's own currency, which they can change", async ({ browser }) => {

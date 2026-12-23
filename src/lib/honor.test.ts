@@ -5,7 +5,7 @@ const q = (s: string) => new URLSearchParams(s);
 const both = ["GBP", "EUR"] as const;
 
 describe("parseHonorPrefill", () => {
-  it("defaults to GBP with no amount", () => {
+  it("defaults to the first offered currency with no amount", () => {
     expect(parseHonorPrefill(q(""), both)).toEqual({ currency: "GBP", amount: null });
   });
 

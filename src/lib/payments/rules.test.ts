@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { newAccessToken, newReceiptRef, nextStatus, refundStatus, tokensMatch, validateHonorAmount } from "./rules";
+import {
+  isCurrencyRefusal,
+  newAccessToken,
+  newReceiptRef,
+  nextStatus,
+  refundStatus,
+  tokensMatch,
+  validateHonorAmount,
+} from "./rules";
 
 const both = ["USD", "GBP"] as const;
 const limits = { min: 1, max: 10_000 };
@@ -93,5 +101,18 @@ describe("references", () => {
     expect(tokensMatch(t, t)).toBe(true);
     expect(tokensMatch(t, `${t}x`)).toBe(false);
     expect(tokensMatch(t, null)).toBe(false);
+  });
+});
+
+describe("isCurrencyRefusal", () => {
+  it("recognises a currency Stripe does not accept, and nothing else", () => {
+    expect(
+      isCurrencyRefusal({ type: "StripeInvalidRequestError", param: "currency", message: "Invalid currency: ghs" }),
+    ).toBe(true);
+    expect(isCurrencyRefusal({ type: "StripeInvalidRequestError", param: "amount", message: "Invalid integer" })).toBe(
+      false,
+    );
+    expect(isCurrencyRefusal({ type: "StripeConnectionError", message: "network" })).toBe(false);
+    expect(isCurrencyRefusal(null)).toBe(false);
   });
 });

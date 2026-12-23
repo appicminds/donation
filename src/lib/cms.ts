@@ -9,7 +9,6 @@ import { site } from "@/content/site";
 import { localFileSrc } from "@/lib/files";
 import { CUSTOM_AMOUNT_LIMITS } from "@/lib/honor";
 import { DEFAULT_CURRENCY, OFFERED_CURRENCIES, type Currency } from "@/lib/money";
-import { getStripeCurrencies } from "@/lib/payments/currencies";
 import { isSlug, paragraphs, type Stage } from "@/lib/initiatives";
 import type { Where } from "payload";
 import type { Document, ImpactReport, Initiative, Media, Project, ProjectUpdate } from "@/payload-types";
@@ -110,7 +109,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     const flags = { ...stored, photoSubmissionsEnabled: stored.photoSubmissionsEnabled && !photoStorageMissing };
     return {
       flags,
-      currencies: flags.multiCurrencyEnabled ? await getStripeCurrencies() : [DEFAULT_CURRENCY],
+      currencies: flags.multiCurrencyEnabled ? OFFERED_CURRENCIES : [DEFAULT_CURRENCY],
       customAmount: { min: s.customAmountMin ?? 1, max: s.customAmountMax ?? CUSTOM_AMOUNT_LIMITS.max },
       supportEmail: s.supportEmail || null,
       disclosures: {
