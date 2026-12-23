@@ -51,6 +51,12 @@ if (process.env.SEED_OPEN_FORMS === "1") {
   payload.logger.info("Seed: visitor forms opened (SEED_OPEN_FORMS=1).");
 }
 
+// Test environments only: offer monthly, quarterly and yearly giving, so the browser tests can check it.
+if (process.env.SEED_RECURRING === "1") {
+  await payload.updateGlobal({ slug: "site-settings", overrideAccess: true, data: { recurringEnabled: true } });
+  payload.logger.info("Seed: recurring giving offered (SEED_RECURRING=1).");
+}
+
 // Test environments only: open payments with clearly labelled placeholder disclosures.
 // Production disclosures must come from counsel and the processor (Gates B–C).
 if (process.env.SEED_OPEN_PAYMENTS === "1") {
@@ -60,6 +66,7 @@ if (process.env.SEED_OPEN_PAYMENTS === "1") {
     overrideAccess: true,
     data: {
       paymentsEnabled: true,
+      recurringEnabled: true,
       legalRecipient: placeholder,
       paymentClassification: placeholder,
       purposeDisclosure: placeholder,

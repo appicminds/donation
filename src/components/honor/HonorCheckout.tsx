@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { initiativesPage, paymentCopy } from "@/content/copy";
 import { cn } from "@/lib/cn";
+import { FREQUENCY_EVERY, frequencyNoun, isRecurring, parseFrequency, type Frequency } from "@/lib/frequency";
 import { parseHonorPrefill, type AmountLimits } from "@/lib/honor";
 import { DEFAULT_CURRENCY, formatMoney, toMinor, type Currency } from "@/lib/money";
 import { startHonor } from "@/lib/payments/actions";
@@ -25,7 +26,14 @@ export type Disclosures = {
   refundPolicy: string | null;
 };
 
-type Session = { clientSecret: string; receiptRef: string; token: string; amountMinor: number; currency: Currency };
+type Session = {
+  clientSecret: string;
+  receiptRef: string;
+  token: string;
+  amountMinor: number;
+  currency: Currency;
+  frequency: Frequency;
+};
 type Details = { name: string; email: string; note: string; showName: boolean };
 
 const PK = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -42,6 +50,7 @@ export function HonorCheckout({
   disclosures,
   initiative = null,
   localCurrency = null,
+  recurring = false,
 }: {
   currencies: readonly Currency[];
   paymentsEnabled: boolean;
@@ -51,6 +60,8 @@ export function HonorCheckout({
   initiative?: { slug: string; name: string } | null;
   /** The visitor's own currency, from their location; preselected unless the URL names one. */
   localCurrency?: Currency | null;
+  /** Offers Monthly, Quarterly and Yearly as well as One time. */
+  recurring?: boolean;
 }) {
   const [step, setStep] = useState(0);
   const [preferred, setPreferred] = useState(initiative);
@@ -59,9 +70,13 @@ export function HonorCheckout({
   const [session, setSession] = useState<Session | null>(null);
   // The amount shown in the summary while choosing; seeded like HonorForm so the server render matches.
   const searchParams = useSearchParams();
-  const [live, setLive] = useState<{ currency: Currency; amount: number | null }>(() => {
+  const [live, setLive] = useState<{ currency: Currency; amount: number | null; frequency: Frequency }>(() => {
     const p = parseHonorPrefill(searchParams, currencies, limits, localCurrency ?? DEFAULT_CURRENCY);
-    return { currency: p.currency, amount: p.amount ?? defaultPreset(p.currency) };
+    return {
+      currency: p.currency,
+      amount: p.amount ?? (searchParams.get("amount") === "other" ? null : defaultPreset(p.currency)),
+      frequency: parseFrequency(searchParams.get("frequency"), recurring) ?? "one_time",
+    };
   });
   // One key per checkout attempt: resubmitting resumes the same payment instead of charging twice.
   // Created lazily on first submit (not during prerender).
@@ -107,14 +122,19 @@ export function HonorCheckout({
               )}
               <HonorForm
                 localCurrency={localCurrency}
+                recurring={recurring}
                 onAmountChange={setLive}
                 currencies={currencies}
                 paymentsEnabled={canPay}
                 limits={limits}
                 initial={selection}
                 onContinue={(s) => {
-                  // A different amount is a different payment: never reuse the earlier attempt's key.
-                  if (s.currency !== selection?.currency || s.amount !== selection?.amount) {
+                  // A different amount or frequency is a different payment: never reuse the earlier attempt's key.
+                  if (
+                    s.currency !== selection?.currency ||
+                    s.amount !== selection?.amount ||
+                    s.frequency !== selection?.frequency
+                  ) {
                     setSession(null);
                     attemptKey.current = null;
                   }
@@ -136,6 +156,7 @@ export function HonorCheckout({
                 const result = await startHonor({
                   currency: selection.currency,
                   amount: String(selection.amount),
+                  frequency: selection.frequency,
                   name: d.name,
                   email: d.email,
                   note: d.note,
@@ -183,7 +204,7 @@ export function HonorCheckout({
             </Elements>
           )}
         </div>
-        <HonorSummary currency={summary.currency} amount={summary.amount} />
+        <HonorSummary {...summary} />
       </div>
     </div>
   );
@@ -225,7 +246,15 @@ function Steps({ current }: { current: number }) {
 }
 
 /** Figma node 94:4190, "Your honor": the chosen amount on indigo, beside the checkout. */
-function HonorSummary({ currency, amount }: { currency: Currency; amount: number | null }) {
+function HonorSummary({
+  currency,
+  amount,
+  frequency,
+}: {
+  currency: Currency;
+  amount: number | null;
+  frequency: Frequency;
+}) {
   return (
     <aside
       aria-label="Your honor"
@@ -249,7 +278,9 @@ function HonorSummary({ currency, amount }: { currency: Currency; amount: number
         <span className="font-display text-[clamp(3.5rem,6vw,5.5rem)] leading-[0.9] italic">
           {amount !== null ? formatMoney({ amountMinor: toMinor(amount, currency), currency }) : "—"}
         </span>
-        <span className="text-base text-periwinkle">{currency} · One-time contribution</span>
+        <span className="text-base text-periwinkle">
+          {currency} · {frequencyNoun(frequency)}
+        </span>
       </p>
       <p className="text-[15px] leading-6 text-periwinkle">{paymentCopy.fxNote}</p>
     </aside>
@@ -309,6 +340,7 @@ function DetailsStep({
         <strong>
           {formatMoney({ amountMinor: toMinor(selection.amount, selection.currency), currency: selection.currency })}{" "}
           {selection.currency}
+          {isRecurring(selection.frequency) && ` ${FREQUENCY_EVERY[selection.frequency]}`}
         </strong>
         .{" "}
         <button type="button" onClick={onBack} className="text-violet underline underline-offset-4">
@@ -325,8 +357,8 @@ function DetailsStep({
           {message}
         </div>
       )}
-      {(errors.amount || errors.currency) && (
-        <p className="text-sm font-medium text-red-800">{errors.amount ?? errors.currency}</p>
+      {(errors.amount || errors.currency || errors.frequency) && (
+        <p className="text-sm font-medium text-red-800">{errors.amount ?? errors.currency ?? errors.frequency}</p>
       )}
       <div className="grid gap-6 sm:grid-cols-2">
         <TextField name="name" label="Your name" autoComplete="name" defaultValue={details.name} error={errors.name} />
@@ -391,6 +423,7 @@ function PayStep({
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
   const amount = formatMoney({ amountMinor: session.amountMinor, currency: session.currency });
+  const every = isRecurring(session.frequency) ? FREQUENCY_EVERY[session.frequency] : null;
   const confirmPath = `/honor/confirmation?ref=${encodeURIComponent(session.receiptRef)}&t=${encodeURIComponent(session.token)}`;
 
   return (
@@ -435,8 +468,17 @@ function PayStep({
       </h2>
 
       <dl className="divide-y divide-ink/10 rounded-2xl bg-white px-5 shadow-sm ring-1 ring-ink/5">
-        <Row term="Amount" value={`${amount} ${session.currency} · one-time`} strong />
-        <Row term="Total charge" value={`${amount} ${session.currency}. No additional fees are added by the fund.`} />
+        <Row term="Amount" value={`${amount} ${session.currency} · ${every ?? "one-time"}`} strong />
+        <Row
+          term={every ? "Charged today" : "Total charge"}
+          value={`${amount} ${session.currency}. No additional fees are added by the fund.`}
+        />
+        {every && (
+          <Row
+            term="Then"
+            value={`${amount} ${session.currency} ${every}, charged automatically until you cancel. You can cancel at any time in your contributor account.`}
+          />
+        )}
         <Row term="Recipient" value={disclosures.legalRecipient ?? "—"} />
         <Row term="Payment classification" value={disclosures.paymentClassification ?? "—"} />
         <Row term="Purpose" value={disclosures.purposeDisclosure ?? "—"} />

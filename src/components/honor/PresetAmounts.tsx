@@ -24,11 +24,13 @@ function amountSize(longest: number, large: boolean): string {
   return "text-[13px] sm:text-[17px]";
 }
 
-/** Preset amount pills as a radio group, shown in the selected currency (PRD §9.2). */
+/** Five preset amounts and "Another" as a radio group, shown in the selected currency (PRD §9.2). */
 export function PresetAmounts({
   currency,
   value,
   onChange,
+  other,
+  onOther,
   label,
   hideLabel = false,
   columns = 6,
@@ -38,6 +40,10 @@ export function PresetAmounts({
   currency: Currency;
   value: number | null;
   onChange: (amount: number) => void;
+  /** "Another" is chosen: the caller shows its amount box. */
+  other: boolean;
+  /** byPointer: a click or tap, so the caller may move focus to its amount box (arrow keys should stay in the group). */
+  onOther: (byPointer: boolean) => void;
   label: string;
   hideLabel?: boolean;
   /** Pills per row from the medium breakpoint up. */
@@ -51,6 +57,11 @@ export function PresetAmounts({
     amount,
     text: formatMoney({ amountMinor: toMinor(amount, currency), currency }),
   }));
+  const pill = cn(
+    "flex items-center justify-center border bg-white font-semibold text-ink transition-all",
+    "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold",
+    TONE[tone],
+  );
   const longest = Math.max(...labels.map((l) => l.text.length));
   return (
     <fieldset className={className}>
@@ -75,23 +86,35 @@ export function PresetAmounts({
                 type="radio"
                 name={name}
                 value={amount}
-                checked={value === amount}
+                checked={!other && value === amount}
                 onChange={() => onChange(amount)}
                 className="peer sr-only"
               />
               <span
-                className={cn(
-                  "flex items-center justify-center border bg-white font-semibold text-ink transition-all",
-                  "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold",
-                  TONE[tone],
-                  tone !== "default" && `whitespace-nowrap ${amountSize(longest, tone === "honor")}`,
-                )}
+                className={cn(pill, tone !== "default" && `whitespace-nowrap ${amountSize(longest, tone === "honor")}`)}
               >
                 {text}
               </span>
             </label>
           );
         })}
+        <label
+          className="cursor-pointer"
+          onClick={(e) => {
+            // The label also forwards its click to the input; only the visitor's own click counts.
+            if (!(e.target instanceof HTMLInputElement)) onOther(true);
+          }}
+        >
+          <input
+            type="radio"
+            name={name}
+            value="other"
+            checked={other}
+            onChange={() => onOther(false)}
+            className="peer sr-only"
+          />
+          <span className={cn(pill, tone !== "default" && "text-[16px] sm:text-[18px]")}>Another</span>
+        </label>
       </div>
     </fieldset>
   );

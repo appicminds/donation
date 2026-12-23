@@ -22,7 +22,7 @@ export const OFFERED_CURRENCIES: readonly Currency[] = ["USD", "GBP", "EUR", "GH
 export const DEFAULT_CURRENCY: Currency = "USD";
 
 /** The design's suggested amounts, in USD and in currencies of similar value (GBP, EUR, CAD…). */
-const BASE_PRESETS = [20, 50, 100, 250, 500, 1000] as const;
+const BASE_PRESETS = [20, 50, 100, 250, 500] as const;
 
 export type Money = { amountMinor: number; currency: string };
 
@@ -138,7 +138,7 @@ export function presetAmounts(currency: string): readonly number[] {
     // Stripe charges at most 8 digits of minor units (₦999,999.99): larger suggestions are left out.
     if (v <= ceiling) out.push(v);
   }
-  // If the cap removed some, add smaller nice amounts below the first, so there are still six.
+  // If the cap removed some, add smaller nice amounts below the first, so there are still five.
   let below = out[0] ?? niceRound(ceiling);
   if (!out.length && below <= ceiling) out.push(below);
   while (out.length < BASE_PRESETS.length && below > 1) {

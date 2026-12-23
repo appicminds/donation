@@ -9,6 +9,9 @@ import { hasDatabase, payloadClient } from "@/lib/cms";
 import { checkFormSignals, clientIp, hashIp, verifyTurnstile } from "@/lib/submissions/antiabuse";
 import { layout, send } from "@/lib/submissions/emails";
 import type { FormState } from "@/lib/submissions/actions";
+import { isRecurring } from "@/lib/frequency";
+import { sendRecurringCanceledEmail } from "@/lib/payments/emails";
+import { cancelSubscription } from "@/lib/payments/recurring";
 import { donorPayments, ensureDonor, findDonor, hasPayments } from "./data";
 import { checkNewPassword, hashPassword, verifyPassword } from "./password";
 import {
@@ -443,4 +446,23 @@ export async function confirmDonorLink(form: FormData): Promise<void> {
   const donor = await findDonor(payload, row.email);
   await completeSignIn(payload, row.email, "an email link");
   redirect(donor?.passwordHash ? "/account" : "/account?welcome=1");
+}
+
+/** Stop a recurring contribution. Only one that belongs to the signed-in contributor's own payments. */
+export async function cancelRecurring(form: FormData): Promise<void> {
+  const donor = await currentDonor();
+  if (!donor) redirect("/account");
+  const payload = await payloadClient();
+  const id = String(form.get("subscription") ?? "");
+  const own = (await donorPayments(payload, donor.email)).find((p) => id && p.stripeSubscriptionId === id);
+  if (!own || !isRecurring(own.frequency)) redirect("/account");
+  try {
+    await cancelSubscription(id);
+  } catch (error) {
+    console.error("[cancelRecurring] Stripe error", error);
+    redirect("/account?saved=recurring-failed");
+  }
+  await audit(payload, donor.email, "recurring-canceled", `Canceled ${own.frequency} contribution ${id}`);
+  await sendRecurringCanceledEmail(payload, own, own.frequency);
+  redirect("/account?saved=recurring-canceled");
 }

@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import type { Payment } from "@/payload-types";
 import { ensureDonor } from "@/lib/donors/data";
 import { sendReceiptEmail, sendRefundEmail } from "./emails";
+import { recordRenewal } from "./recurring";
 import { nextStatus, refundStatus, type PaymentStatus } from "./rules";
 import { acceptsLivemode, stripe } from "./stripe";
 
@@ -44,7 +45,7 @@ export async function handleStripeEvent(payload: Payload, event: Stripe.Event): 
       case "payment_intent.payment_failed":
       case "payment_intent.canceled": {
         const pi = event.data.object as Stripe.PaymentIntent;
-        const payment = await findPayment(payload, { paymentIntentId: pi.id });
+        const payment = (await findPayment(payload, { paymentIntentId: pi.id })) ?? (await renewal(payload, pi));
         if (!payment) {
           outcome = "unmatched payment intent";
           break;
@@ -151,6 +152,17 @@ async function findPayment(payload: Payload, by: { paymentIntentId?: string }): 
     showHiddenFields: true,
   });
   return docs[0] ?? null;
+}
+
+/** A subscription's later charges start at Stripe: record each one the first time an event mentions it. */
+async function renewal(payload: Payload, pi: Stripe.PaymentIntent): Promise<Payment | null> {
+  try {
+    return await recordRenewal(payload, pi);
+  } catch (error) {
+    // Two events for the same renewal at once: the unique payment intent id lets only one create win.
+    if (isUniqueViolation(error)) return findPayment(payload, { paymentIntentId: pi.id });
+    throw error;
+  }
 }
 
 async function applyPaymentIntent(

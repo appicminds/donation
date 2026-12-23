@@ -57,7 +57,11 @@ export const SiteSettings: GlobalConfig = {
           "Local currencies enabled",
           "Offer USD, GBP, EUR, GHS and NGN, preselecting the visitor's own where their location is known. Off: US Dollars only.",
         ),
-        flag("recurringEnabled", "Monthly honoring enabled", "Keep off until legal and processor approval (PRD §9.5)."),
+        flag(
+          "recurringEnabled",
+          "Monthly, quarterly and yearly giving enabled",
+          "Shows One time, Monthly, Quarterly and Yearly wherever visitors choose an amount. Recurring contributions are charged automatically until the contributor cancels, so confirm legal and processor approval first (PRD §9.5). Off: one-time only; contributions already running continue.",
+        ),
         flag(
           "missionCopyApproved",
           "Purpose section approved",

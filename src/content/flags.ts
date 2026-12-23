@@ -8,7 +8,7 @@ export const flags = {
   paymentsEnabled: false,
   /** USD, GBP, EUR, GHS and NGN, defaulting to the visitor's own. Off: US Dollars only. */
   multiCurrencyEnabled: true,
-  /** Monthly honoring stays OFF until legal and processor approval (PRD §9.5). */
+  /** Monthly, quarterly and yearly giving: OFF until legal and processor approval (PRD §9.5). */
   recurringEnabled: false,
   /** "The Purpose Behind Her Legacy" wording, approved by family, counsel and processor (PRD §7.4). */
   missionCopyApproved: false,

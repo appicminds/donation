@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig, type FieldAccess } from "payload";
 import { auditCollectionChange } from "../audit";
 import { hasRole } from "../roles";
+import { FREQUENCIES, FREQUENCY_LABEL } from "@/lib/frequency";
 import { isCurrency } from "@/lib/money";
 import { PAYMENT_STATUSES } from "@/lib/payments/rules";
 import { financeExport } from "../endpoints/financeExport";
@@ -74,7 +75,7 @@ export const Payments: CollectionConfig = {
       name: "frequency",
       type: "select",
       defaultValue: "one_time",
-      options: [{ label: "One-time", value: "one_time" }],
+      options: FREQUENCIES.map((f) => ({ label: FREQUENCY_LABEL[f], value: f })),
       access: system,
       admin: { readOnly: true },
     },
@@ -117,6 +118,16 @@ export const Payments: CollectionConfig = {
           index: true,
           access: system,
           admin: { readOnly: true },
+        },
+        {
+          name: "stripeSubscriptionId",
+          type: "text",
+          index: true,
+          access: system,
+          admin: {
+            readOnly: true,
+            description: "Recurring contributions: every charge of the same subscription shares this id.",
+          },
         },
         { name: "stripeChargeId", type: "text", index: true, access: system, admin: { readOnly: true } },
         { name: "livemode", type: "checkbox", access: system, admin: { readOnly: true } },

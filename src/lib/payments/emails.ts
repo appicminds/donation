@@ -1,6 +1,7 @@
 import type { Payload } from "payload";
 import { formatMoney } from "@/lib/money";
 import { layout, send } from "@/lib/submissions/emails";
+import { FREQUENCY_EVERY, isRecurring, type RecurringFrequency } from "@/lib/frequency";
 import type { Payment } from "@/payload-types";
 import { paymentLinks } from "./links";
 
@@ -35,6 +36,11 @@ export async function sendReceiptEmail(payload: Payload, p: Payment) {
     layout("Thank you for honoring Comfort", [
       "Thank you for honoring the memory of Comfort Kwaw. Your kindness and love mean so much to our family.",
       `Amount: ${amount} ${p.currency}`,
+      ...(isRecurring(p.frequency)
+        ? [
+            `This contribution repeats ${FREQUENCY_EVERY[p.frequency]} until you cancel it. You can cancel at any time in your contributor account.`,
+          ]
+        : []),
       `Date: ${when(p.succeededAt)}`,
       `Receipt number: ${p.receiptRef}`,
       ...receiptButton(p),
@@ -56,6 +62,25 @@ export async function sendRefundEmail(payload: Payload, p: Payment, amountMinor:
     layout("Your refund has been initiated", [
       `A refund of ${amount} ${p.currency} has been initiated for receipt ${p.receiptRef}. The time it takes to appear depends on your payment provider.`,
       ...statusButton(p),
+    ]),
+  );
+}
+
+/** Confirms that a recurring contribution has stopped. */
+export async function sendRecurringCanceledEmail(
+  payload: Payload,
+  p: Pick<Payment, "donorEmail" | "amountMinor" | "currency">,
+  frequency: RecurringFrequency,
+) {
+  if (!p.donorEmail) return;
+  const amount = formatMoney({ amountMinor: p.amountMinor, currency: p.currency });
+  await send(
+    payload,
+    p.donorEmail,
+    "Your recurring contribution has been canceled",
+    layout("Your recurring contribution has been canceled", [
+      `Your contribution of ${amount} ${p.currency} ${FREQUENCY_EVERY[frequency]} has been canceled. You will not be charged again.`,
+      "Thank you for honoring the memory of Comfort Kwaw. Your earlier receipts remain in your contributor account.",
     ]),
   );
 }

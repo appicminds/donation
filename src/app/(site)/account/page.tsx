@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { PageHero } from "@/components/ui/PageHero";
 import { payloadClient } from "@/lib/cms";
-import { removeDonorPassword, setNameDisplay, signOutDonor } from "@/lib/donors/actions";
+import { cancelRecurring, removeDonorPassword, setNameDisplay, signOutDonor } from "@/lib/donors/actions";
 import { donorPayments, emailForReceipt, findDonor } from "@/lib/donors/data";
 import { currentDonor, donorSignInReady, pendingEmail } from "@/lib/donors/server";
+import { FREQUENCY_EVERY } from "@/lib/frequency";
 import { formatMoney } from "@/lib/money";
+import { runningContributions } from "@/lib/payments/recurring";
 
 export const metadata: Metadata = { title: "Contributor account", robots: { index: false, follow: false } };
 
@@ -27,6 +29,9 @@ type Props = {
 
 const SAVED: Record<string, string> = {
   "1": "Your preference has been saved.",
+  "recurring-canceled": "Your recurring contribution has been canceled. You will not be charged again.",
+  "recurring-failed":
+    "We could not cancel your recurring contribution. It is still running. Please try again, or contact us and we will stop it for you.",
   "password-set": "Your password has been saved. Next time you can sign in with it, or with an email code.",
   "password-changed": "Your password has been changed.",
   "password-removed": "Your password has been removed. You can still sign in with an email code.",
@@ -103,6 +108,7 @@ async function Account({ searchParams }: Props) {
 
   const payload = await payloadClient();
   const [payments, record] = await Promise.all([donorPayments(payload, donor.email), findDonor(payload, donor.email)]);
+  const recurring = await runningContributions(payments);
   const showName = payments.some((p) => p.showName);
   const hasPassword = Boolean(record?.passwordHash);
 
@@ -128,6 +134,50 @@ async function Account({ searchParams }: Props) {
           </Button>
         </form>
       </div>
+
+      {(recurring.items.length > 0 || recurring.incomplete) && (
+        <section aria-labelledby="recurring-title">
+          <h2 id="recurring-title" className="text-3xl text-ink">
+            Your recurring contributions
+          </h2>
+          {recurring.incomplete && (
+            <Notice className="mt-6">
+              We could not load all of your recurring contributions just now. Please refresh this page in a moment.
+            </Notice>
+          )}
+          <ul className="mt-6 divide-y divide-ink/10 rounded-2xl bg-white shadow-sm ring-1 ring-ink/5">
+            {recurring.items.map((r) => (
+              <li key={r.subscriptionId} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4">
+                <div>
+                  <p className="font-display text-2xl text-ink">
+                    {formatMoney({ amountMinor: r.amountMinor, currency: r.currency })} {r.currency}{" "}
+                    {FREQUENCY_EVERY[r.frequency]}
+                  </p>
+                  <p className="text-sm text-ink/75">
+                    {r.nextChargeAt
+                      ? `Next charge: ${new Date(r.nextChargeAt).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}`
+                      : "The latest charge did not go through."}
+                  </p>
+                </div>
+                <details className="text-sm">
+                  <summary className="cursor-pointer font-semibold text-violet underline underline-offset-4">
+                    Cancel
+                  </summary>
+                  <form action={cancelRecurring} className="mt-3 max-w-xs space-y-3">
+                    <input type="hidden" name="subscription" value={r.subscriptionId} />
+                    <p className="text-ink/80">
+                      This stops all future charges. Contributions already made stay as they are.
+                    </p>
+                    <Button type="submit" variant="outline-dark">
+                      Cancel this contribution
+                    </Button>
+                  </form>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="honors-title">
         <h2 id="honors-title" className="text-3xl text-ink">

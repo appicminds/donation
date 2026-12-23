@@ -50,7 +50,7 @@ The checkout runs **amount → your details → review and pay**, with Stripe's 
 - **Visitor pages:** confirmation (`/honor/confirmation`) and receipt (`/honor/receipt`) need the receipt reference **and** a secret token. They show the PRD wording for successful, processing, failed, refunded and under-review payments.
 - **Refunds:** finance staff open a payment in the admin, enter an amount under _Issue a refund_ and tick the confirmation. Over-refunds are blocked, and Stripe's webhook records the final state.
 - **Gating:** payments can't be switched on until every disclosure in Site settings is filled (recipient, classification, purpose, tax statement, refund policy). Switching on needs two super admins. Live Stripe keys are refused unless `STRIPE_ALLOW_LIVE=true`.
-- **Not built:** monthly honoring (deferred until approved).
+- **Recurring giving:** monthly, quarterly and yearly contributions are Stripe subscriptions, offered while _Monthly, quarterly and yearly giving enabled_ is on in Site settings. Each renewal is recorded as its own payment, with its own receipt, from the same `payment_intent.*` webhooks. Contributors cancel in their account.
 
 **Stripe webhook endpoint:** `https://<site>/api/stripe/webhook`, subscribed to `payment_intent.succeeded`, `payment_intent.processing`, `payment_intent.payment_failed`, `payment_intent.canceled`, `charge.succeeded`, `charge.updated`, `charge.refunded`, `refund.created`, `refund.updated`, `refund.failed`, `charge.dispute.created`, `charge.dispute.updated` and `charge.dispute.closed`. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 

@@ -49,6 +49,7 @@ jobs:
       - run: npm run seed
         env:
           SEED_OPEN_FORMS: "1"
+          SEED_RECURRING: "1"
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
