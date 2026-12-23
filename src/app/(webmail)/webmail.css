@@ -1,7 +1,7 @@
 /* Webmail-only styles. Tailwind's preflight removes list and quote styling, which an editor needs. */
 body.webmail {
-  background: #f6f3f8;
-  color: #202124;
+  background: #f5f7fc;
+  color: #16164f;
   font-family: var(--font-sans);
   font-size: 14px;
   overflow: hidden;
@@ -17,14 +17,14 @@ body.webmail {
 }
 .webmail-editor blockquote {
   margin: 0 0 0 0.8ex;
-  border-left: 1px solid #ccc;
+  border-left: 1px solid #d5dbec;
   padding-left: 1ex;
-  color: #555;
+  color: #55597f;
 }
 .webmail-editor a {
-  color: #1a73e8;
+  color: #252580;
   text-decoration: underline;
 }
 .webmail-editor [data-signature] {
-  color: #5f6368;
+  color: #55597f;
 }

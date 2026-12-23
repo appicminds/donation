@@ -26,7 +26,7 @@ function ListSkeleton() {
   return (
     <div className="flex-1 animate-pulse p-4" role="status" aria-label="Loading">
       {Array.from({ length: 8 }, (_, i) => (
-        <div key={i} className="mb-3 h-6 rounded bg-black/5" />
+        <div key={i} className="mb-3 h-6 rounded bg-[#16164f]/5" />
       ))}
     </div>
   );

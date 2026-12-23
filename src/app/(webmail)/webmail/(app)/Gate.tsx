@@ -32,14 +32,14 @@ export function Gate({ reason }: { reason: Extract<MailSession, { ok: false }>["
         ? { href: SETUP, label: "Set up 2-step" }
         : { href: "/admin", label: "Go to the admin" };
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#f6f3f8] p-6">
+    <main className="grid min-h-dvh place-items-center bg-[#f5f7fc] p-6">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
         <Bloom className="mx-auto size-12" />
         <h1 className="mt-4 font-sans text-xl font-medium">{text[0]}</h1>
-        <p className="mt-2 text-sm text-ink/70">{text[1]}</p>
+        <p className="mt-2 text-sm text-heading/70">{text[1]}</p>
         <a
           href={action.href}
-          className="mt-6 inline-block rounded-full bg-plum px-6 py-2.5 text-sm font-semibold text-white hover:bg-royal"
+          className="mt-6 inline-block rounded-full bg-royal px-6 py-2.5 text-sm font-semibold text-cream hover:bg-[#1b1b66]"
         >
           {action.label}
         </a>

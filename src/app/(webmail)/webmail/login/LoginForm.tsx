@@ -43,7 +43,7 @@ export function LoginForm({ domain }: { domain: string | null }) {
   };
 
   const field =
-    "mt-1 w-full rounded-lg border border-black/20 px-3 py-2.5 text-[15px] outline-none focus:border-violet focus:ring-2 focus:ring-violet/20";
+    "mt-1 w-full rounded-lg border border-[#16164f]/20 px-3 py-2.5 text-[15px] outline-none focus:border-violet focus:ring-2 focus:ring-violet/20";
 
   return (
     <form onSubmit={submit} className="mt-8 space-y-5">
@@ -87,7 +87,7 @@ export function LoginForm({ domain }: { domain: string | null }) {
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-full bg-plum px-6 py-3 text-sm font-semibold text-white hover:bg-royal disabled:opacity-60"
+        className="w-full rounded-full bg-royal px-6 py-3 text-sm font-semibold text-cream hover:bg-[#1b1b66] disabled:opacity-60"
       >
         {busy ? "Signing in…" : "Sign in"}
       </button>
@@ -96,7 +96,7 @@ export function LoginForm({ domain }: { domain: string | null }) {
           Forgot password?
         </Link>
       </p>
-      <p className="text-center text-xs text-ink/60">The reset link is sent to your personal email.</p>
+      <p className="text-center text-xs text-heading/60">The reset link is sent to your personal email.</p>
     </form>
   );
 }

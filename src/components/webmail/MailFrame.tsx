@@ -92,16 +92,16 @@ function Frame({ me, counts, warning, children }: FrameProps) {
   }, [compose]);
 
   return (
-    <div className="flex h-dvh flex-col bg-[#f6f3f8] text-[#202124]">
+    <div className="flex h-dvh flex-col bg-[#f5f7fc] text-[#16164f]">
       <AutoRefresh inbox={counts.inbox} />
       <header className="flex h-16 shrink-0 items-center gap-2 px-2 sm:px-4">
         <button
           type="button"
           aria-label="Main menu"
           onClick={() => setDrawer((d) => !d)}
-          className="grid size-12 place-items-center rounded-full hover:bg-black/5"
+          className="grid size-12 place-items-center rounded-full hover:bg-[#16164f]/5"
         >
-          <MenuIcon className="size-6 text-ink/70" />
+          <MenuIcon className="size-6 text-heading/70" />
         </button>
         <Link
           href="/webmail/inbox"
@@ -110,11 +110,11 @@ function Frame({ me, counts, warning, children }: FrameProps) {
         >
           <Bloom className="size-8 md:size-9" />
           <span className="hidden leading-none md:block">
-            <span className="block font-display text-[13px] font-semibold text-plum">Comfort Kwaw</span>
-            <span className="block text-[22px] text-ink/80">Webmail</span>
+            <span className="block font-display text-[13px] font-semibold text-heading">Comfort Kwaw</span>
+            <span className="block text-[22px] text-heading/80">Webmail</span>
           </span>
         </Link>
-        <Suspense fallback={<div className="h-12 max-w-3xl flex-1 rounded-full bg-[#e9e3ee]" />}>
+        <Suspense fallback={<div className="h-12 max-w-3xl flex-1 rounded-full bg-[#e2e6f3]" />}>
           <SearchBox inputRef={search} />
         </Suspense>
         <div className="ml-auto flex items-center gap-1">
@@ -123,17 +123,17 @@ function Frame({ me, counts, warning, children }: FrameProps) {
             aria-label="Keyboard shortcuts"
             title="Keyboard shortcuts (?)"
             onClick={() => setHelp(true)}
-            className="hidden size-10 place-items-center rounded-full hover:bg-black/5 sm:grid"
+            className="hidden size-10 place-items-center rounded-full hover:bg-[#16164f]/5 sm:grid"
           >
-            <KeyboardIcon className="size-6 text-ink/70" />
+            <KeyboardIcon className="size-6 text-heading/70" />
           </button>
           <Link
             href="/webmail/settings"
             aria-label="Settings"
             title="Settings"
-            className="grid size-10 place-items-center rounded-full hover:bg-black/5"
+            className="grid size-10 place-items-center rounded-full hover:bg-[#16164f]/5"
           >
-            <SettingsIcon className="size-6 text-ink/70" />
+            <SettingsIcon className="size-6 text-heading/70" />
           </Link>
           <div className="relative">
             <button
@@ -141,7 +141,7 @@ function Frame({ me, counts, warning, children }: FrameProps) {
               aria-label={`Account: ${me.name}`}
               aria-expanded={menu}
               onClick={() => setMenu((m) => !m)}
-              className="ml-1 grid size-9 place-items-center rounded-full bg-violet text-sm font-semibold text-white ring-offset-2 hover:ring-4 hover:ring-black/5"
+              className="ml-1 grid size-9 place-items-center rounded-full bg-violet text-sm font-semibold text-white ring-offset-2 hover:ring-4 hover:ring-[#16164f]/5"
             >
               {me.initial}
             </button>
@@ -151,18 +151,18 @@ function Frame({ me, counts, warning, children }: FrameProps) {
                   {me.initial}
                 </div>
                 <p className="mt-3 font-medium">{me.name}</p>
-                <p className="text-sm text-ink/70">{me.email ?? "No mailbox address yet"}</p>
+                <p className="text-sm text-heading/70">{me.email ?? "No mailbox address yet"}</p>
                 <div className="mt-4 flex flex-col gap-2 text-sm">
                   <Link
                     href="/webmail/settings"
-                    className="rounded-full border border-black/15 px-4 py-2 hover:bg-black/5"
+                    className="rounded-full border border-[#16164f]/15 px-4 py-2 hover:bg-[#16164f]/5"
                   >
                     Signature and name
                   </Link>
                   <Link
                     href="/admin"
                     prefetch={false}
-                    className="rounded-full border border-black/15 px-4 py-2 hover:bg-black/5"
+                    className="rounded-full border border-[#16164f]/15 px-4 py-2 hover:bg-[#16164f]/5"
                   >
                     Back to admin
                   </Link>
@@ -175,18 +175,18 @@ function Frame({ me, counts, warning, children }: FrameProps) {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        {drawer && <div className="fixed inset-0 z-20 bg-black/30 lg:hidden" onClick={() => setDrawer(false)} />}
+        {drawer && <div className="fixed inset-0 z-20 bg-[#16164f]/30 lg:hidden" onClick={() => setDrawer(false)} />}
         <nav
           aria-label="Folders"
           className={`${
-            drawer ? "fixed inset-y-0 left-0 z-30 w-64 bg-[#f6f3f8] pt-4 shadow-xl" : "hidden"
+            drawer ? "fixed inset-y-0 left-0 z-30 w-64 bg-[#f5f7fc] pt-4 shadow-xl" : "hidden"
           } shrink-0 flex-col pr-3 lg:static lg:flex lg:w-64 lg:shadow-none lg:pt-0 ${drawer ? "flex" : ""}`}
         >
           <div className="px-2 pb-4 lg:pl-2">
             <button
               type="button"
               onClick={() => compose.open()}
-              className="flex h-14 items-center gap-3 rounded-2xl bg-[#e8d9ef] pl-4 pr-6 text-sm font-medium text-ink shadow-sm transition hover:bg-[#dfc7ea] hover:shadow-md focus-visible:outline-2 focus-visible:outline-violet"
+              className="flex h-14 items-center gap-3 rounded-2xl bg-[#252580] pl-4 pr-6 text-sm font-medium text-cream shadow-sm transition hover:bg-[#1b1b66] hover:shadow-md focus-visible:outline-2 focus-visible:outline-violet"
             >
               <PencilIcon className="size-6" />
               Compose
@@ -202,7 +202,7 @@ function Frame({ me, counts, warning, children }: FrameProps) {
                     href={`/webmail/${f.view}`}
                     aria-current={active ? "page" : undefined}
                     className={`flex h-8 items-center gap-4 rounded-r-full pl-6 pr-4 text-sm ${
-                      active ? "bg-[#ead6f2] font-bold text-plum" : "text-[#202124] hover:bg-black/5"
+                      active ? "bg-[#e3e6f6] font-bold text-[#252580]" : "text-[#16164f] hover:bg-[#16164f]/5"
                     } ${count ? "font-bold" : ""}`}
                   >
                     <f.Icon className="size-5" />
@@ -213,7 +213,7 @@ function Frame({ me, counts, warning, children }: FrameProps) {
               );
             })}
           </ul>
-          <p className="mt-auto hidden px-6 pb-4 text-xs text-ink/50 lg:block">
+          <p className="mt-auto hidden px-6 pb-4 text-xs text-heading/50 lg:block">
             {me.email ? `Signed in as ${me.email}` : null}
           </p>
         </nav>
@@ -245,7 +245,7 @@ function SearchBox({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | 
   return (
     <form
       role="search"
-      className="flex h-12 min-w-0 max-w-3xl flex-1 items-center gap-2 rounded-full bg-[#ebe4f0] px-2 focus-within:bg-white focus-within:shadow-md"
+      className="flex h-12 min-w-0 max-w-3xl flex-1 items-center gap-2 rounded-full bg-[#eceff8] px-2 focus-within:bg-white focus-within:shadow-md"
       onSubmit={(e) => {
         e.preventDefault();
         if (q.trim()) router.push(`/webmail/search?q=${encodeURIComponent(q.trim())}`);
@@ -254,9 +254,9 @@ function SearchBox({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | 
       <button
         type="submit"
         aria-label="Search"
-        className="grid size-10 place-items-center rounded-full hover:bg-black/5"
+        className="grid size-10 place-items-center rounded-full hover:bg-[#16164f]/5"
       >
-        <SearchIcon className="size-6 text-ink/70" />
+        <SearchIcon className="size-6 text-heading/70" />
       </button>
       <input
         ref={inputRef}
@@ -266,16 +266,16 @@ function SearchBox({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | 
         placeholder="Search mail"
         aria-label="Search mail"
         title='Try from:name, to:, subject:"…", has:attachment, is:unread, is:starred, after:2026-01-01'
-        className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink/60"
+        className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-heading/60"
       />
       {q && (
         <button
           type="button"
           aria-label="Clear search"
           onClick={() => setQ("")}
-          className="grid size-10 place-items-center rounded-full hover:bg-black/5"
+          className="grid size-10 place-items-center rounded-full hover:bg-[#16164f]/5"
         >
-          <CloseIcon className="size-5 text-ink/70" />
+          <CloseIcon className="size-5 text-heading/70" />
         </button>
       )}
     </form>
@@ -319,7 +319,7 @@ const SHORTCUTS: [string, string][] = [
 
 function ShortcutHelp({ onClose }: { onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#16164f]/40 p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -331,7 +331,7 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
           <h2 id="shortcuts-title" className="flex-1 font-sans text-lg font-medium">
             Keyboard shortcuts
           </h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="rounded-full p-1 hover:bg-black/5">
+          <button type="button" aria-label="Close" onClick={onClose} className="rounded-full p-1 hover:bg-[#16164f]/5">
             <CloseIcon />
           </button>
         </div>
@@ -339,7 +339,9 @@ function ShortcutHelp({ onClose }: { onClose: () => void }) {
           {SHORTCUTS.map(([k, v]) => (
             <div key={k} className="contents">
               <dt>
-                <kbd className="rounded border border-black/15 bg-[#f1f3f4] px-1.5 py-0.5 font-mono text-xs">{k}</kbd>
+                <kbd className="rounded border border-[#16164f]/15 bg-[#eceff8] px-1.5 py-0.5 font-mono text-xs">
+                  {k}
+                </kbd>
               </dt>
               <dd>{v}</dd>
             </div>
@@ -366,7 +368,7 @@ function SignOutButton() {
       type="button"
       onClick={signOut}
       disabled={busy}
-      className="rounded-full px-4 py-2 text-ink/70 hover:bg-black/5 disabled:opacity-60"
+      className="rounded-full px-4 py-2 text-heading/70 hover:bg-[#16164f]/5 disabled:opacity-60"
     >
       {busy ? "Signing out…" : "Sign out"}
     </button>

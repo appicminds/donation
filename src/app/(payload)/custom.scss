@@ -1,7 +1,7 @@
 /*
  * Admin theme in the site's final colours (Figma node 23:1069, src/app/globals.css):
  * deep indigo #252580, one flat gold #d4b478, cream on indigo, plum text on gold,
- * and the site's ink #24082c, body #4e3e55 and mauve #5e4e63 text on light.
+ * and the site's indigo-tinted greys and heading ink #16164f on light.
  * Payload's own styles live in `@layer payload-default`, so these unlayered
  * rules win without !important.
  *
@@ -13,31 +13,32 @@
  */
 :root {
   /*
-   * Light neutrals: a soft stone grey (as in Linear, Stripe and Notion) from white
-   * through the site's mauve and body text to its plum ink. The faint warmth sits
-   * well with the gold and keeps the indigo the only strong colour on screen.
+   * Light neutrals: a cool indigo-tinted grey taken from the site's light bands
+   * (ivory #f3f8ff, frost #e6edfb, card line #dce3f1) through its soft body text
+   * (#535378, #44446a) to its heading ink #16164f. Nothing warm or purple, so
+   * the page reads as the same family as the site's indigo.
    */
   --color-base-0: #ffffff;
-  --color-base-50: #f7f6f4;
-  --color-base-100: #edebe7;
-  --color-base-150: #e3e0db;
-  --color-base-200: #d6d2cc;
-  --color-base-250: #c8c3bc;
-  --color-base-300: #b8b2ab;
-  --color-base-350: #a8a19a;
-  --color-base-400: #98918a;
-  --color-base-450: #89817b;
-  --color-base-500: #7a726d;
-  --color-base-550: #6c6360;
-  --color-base-600: #5f5554;
-  --color-base-650: #534849;
-  --color-base-700: #4e3e55;
-  --color-base-750: #392340;
-  --color-base-800: #24082c;
-  --color-base-850: #1c0622;
-  --color-base-900: #150419;
-  --color-base-950: #0e0311;
-  --color-base-1000: #070108;
+  --color-base-50: #f5f7fc;
+  --color-base-100: #eceff8;
+  --color-base-150: #e2e6f3;
+  --color-base-200: #d5dbec;
+  --color-base-250: #c6cde3;
+  --color-base-300: #b5bdd6;
+  --color-base-350: #a4acc9;
+  --color-base-400: #9299bb;
+  --color-base-450: #8187ac;
+  --color-base-500: #71769c;
+  --color-base-550: #62668d;
+  --color-base-600: #55597f;
+  --color-base-650: #48496f;
+  --color-base-700: #3a3b63;
+  --color-base-750: #2c2d5c;
+  --color-base-800: #1f1f55;
+  --color-base-850: #16164f;
+  --color-base-900: #111140;
+  --color-base-950: #0c0c2e;
+  --color-base-1000: #07071c;
 
   /* Payload's "success" scale in brand indigo. */
   --color-success-50: #eef0fb;
@@ -105,17 +106,17 @@
 }
 
 /*
- * Light mode: a soft stone page, a white sidebar and top bar, white cards with
+ * Light mode: a pale blue-grey page, a white sidebar and top bar, white cards with
  * hairline borders. Colour is kept for meaning: indigo for actions and the
  * current page, gold for the brand, green, amber and red for status.
  */
 html:not([data-theme="dark"]) {
-  --theme-bg: #f7f6f4;
+  --theme-bg: #f5f7fc;
   --theme-input-bg: #fff;
   --ck-surface: #fff;
-  --ck-line: #e7e4df;
-  --ck-shadow: 0 1px 2px rgb(36 8 44 / 4%), 0 1px 1px rgb(36 8 44 / 3%);
-  --ck-shadow-hover: 0 6px 16px rgb(36 8 44 / 8%);
+  --ck-line: #e3e7f2;
+  --ck-shadow: 0 1px 2px rgb(22 22 79 / 4%), 0 1px 1px rgb(22 22 79 / 3%);
+  --ck-shadow-hover: 0 6px 16px rgb(22 22 79 / 8%);
 }
 
 /*
@@ -671,8 +672,8 @@ html[data-theme="dark"] .ck-topbar-icon__badge {
   background: var(--ck-surface);
   color: var(--theme-text);
   box-shadow:
-    0 16px 40px rgb(36 8 44 / 14%),
-    0 2px 6px rgb(36 8 44 / 6%);
+    0 16px 40px rgb(22 22 79 / 14%),
+    0 2px 6px rgb(22 22 79 / 6%);
   white-space: normal; /* Payload's header actions are nowrap. */
   animation: ck-pop-in 140ms ease-out;
 }
