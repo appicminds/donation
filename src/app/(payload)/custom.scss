@@ -3147,7 +3147,7 @@ html[data-theme="dark"] .ck-chip--muted {
 
 .collection-edit--users .auth-fields,
 .collection-edit--users .document-fields__fields > .group-field--top-level,
-.collection-edit--users .document-fields__fields > div:not(.field-type),
+.collection-edit--users .document-fields__fields > div:not(.field-type, .ck-savebar),
 .collection-edit--users .payload-settings {
   margin: 0 0 16px;
   padding: 24px 28px 26px;
@@ -3160,7 +3160,7 @@ html[data-theme="dark"] .ck-chip--muted {
 html[data-theme="dark"] .collection-edit--users {
   .auth-fields,
   .document-fields__fields > .group-field--top-level,
-  .document-fields__fields > div:not(.field-type),
+  .document-fields__fields > div:not(.field-type, .ck-savebar),
   .payload-settings {
     background: var(--theme-elevation-50);
   }
@@ -3168,7 +3168,7 @@ html[data-theme="dark"] .collection-edit--users {
 
 /* Section titles that Payload doesn't draw itself. */
 .collection-edit--users .auth-fields::before,
-.collection-edit--users .document-fields__fields > div:not(.field-type)::before {
+.collection-edit--users .document-fields__fields > div:not(.field-type, .ck-savebar)::before {
   display: block;
   margin-bottom: 4px;
   font-size: 17px;
@@ -3181,11 +3181,11 @@ html[data-theme="dark"] .collection-edit--users {
   content: "Sign-in";
 }
 
-.collection-edit--users .document-fields__fields > div:not(.field-type) {
+.collection-edit--users .document-fields__fields > div:not(.field-type, .ck-savebar) {
   flex-wrap: wrap;
 }
 
-.collection-edit--users .document-fields__fields > div:not(.field-type)::before {
+.collection-edit--users .document-fields__fields > div:not(.field-type, .ck-savebar)::before {
   content: "2-step verification";
   flex-basis: 100%;
   margin-bottom: 12px;
@@ -3312,6 +3312,107 @@ html[data-theme="dark"] .ck-account__card {
   }
 }
 
-.template-default:has(.ck-account) .doc-controls {
-  margin-top: 8px;
+/*
+ * No permanent Save row on Settings: the bar below appears once something
+ * changes. "Unlock account" is for unlocking other people, so it goes too.
+ */
+.template-default:has(.ck-account) {
+  .doc-controls {
+    display: none;
+  }
+
+  .auth-fields__controls .btn:nth-child(2) {
+    display: none;
+  }
+
+  .document-fields__edit {
+    padding-top: 20px;
+    padding-bottom: 120px;
+  }
+}
+
+.ck-savebar {
+  position: fixed;
+  z-index: 60;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  background: #16163d;
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  box-shadow:
+    0 12px 32px rgb(10 10 40 / 28%),
+    0 2px 6px rgb(10 10 40 / 20%);
+  transform: translateX(-50%);
+  animation: ck-bulk-in 160ms ease-out;
+}
+
+.ck-savebar__text {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+.ck-savebar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ck-gold);
+}
+
+.ck-savebar__discard,
+.ck-savebar__save {
+  height: 34px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.ck-savebar__discard {
+  background: transparent;
+  color: rgb(255 255 255 / 85%);
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: rgb(255 255 255 / 12%);
+    color: #fff;
+  }
+}
+
+.ck-savebar__save {
+  background: var(--ck-gold);
+  color: var(--ck-plum);
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: #e0c690;
+  }
+}
+
+html[data-theme="dark"] .ck-savebar {
+  border: 1px solid rgb(255 255 255 / 12%);
+  background: #26262c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-savebar {
+    animation: none;
+  }
 }

@@ -137,6 +137,12 @@ export const Users: CollectionConfig = {
         },
       ],
     },
+    {
+      // Settings page only: the "Unsaved changes" bar that replaces the Save button there.
+      name: "saveBar",
+      type: "ui",
+      admin: { components: { Field: "/payload/components/SaveBar#SaveBar" } },
+    },
   ],
   hooks: {
     beforeOperation: [
