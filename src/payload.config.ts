@@ -44,16 +44,23 @@ export default buildConfig({
         Logo: "/payload/components/AdminLogo#AdminLogo",
         Icon: "/payload/components/AdminIcon#AdminIcon",
       },
-      // Sidebar: brand and Dashboard on top; role shortcuts and who is signed in below the collections.
+      // Sidebar: brand and Dashboard on top; role shortcuts below the collections.
       beforeNavLinks: ["/payload/components/nav/NavTop#NavTop"],
-      afterNavLinks: ["/payload/components/nav/NavExtras#NavExtras", "/payload/components/nav/NavUser#NavUser"],
-      // Top bar, right: a shortcut to the public site (the avatar follows).
-      actions: ["/payload/components/HeaderActions#ViewSiteAction"],
+      afterNavLinks: ["/payload/components/nav/NavExtras#NavExtras"],
+      // Top bar, right: View site, the notifications bell, then the account menu (Settings,
+      // Log out). Payload renders this list in reverse, so it is written right to left.
+      actions: [
+        "/payload/components/topbar/AccountMenu#AccountMenu",
+        "/payload/components/topbar/Notifications#Notifications",
+        "/payload/components/HeaderActions#ViewSiteAction",
+      ],
       beforeLogin: ["/payload/components/LoginExtras#LoginIntro"],
       afterLogin: ["/payload/components/LoginExtras#LoginFooter"],
       views: {
         // Admin home: work queues, unpublished pages, site status and shortcuts for each role.
         dashboard: { Component: "/payload/views/dashboard/Dashboard#Dashboard" },
+        // Settings: a profile summary above Payload's own account form.
+        account: { Component: "/payload/views/AccountView#AccountView" },
         finance: {
           Component: "/payload/views/FinanceDashboard#FinanceDashboard",
           path: "/finance",
@@ -63,6 +70,23 @@ export default buildConfig({
           Component: "/payload/views/AddStaff#AddStaff",
           path: "/staff/new",
           meta: { title: "Add staff member" },
+        },
+      },
+    },
+  },
+  // Wording in Payload's own screens, in the admin's plain sentence-case voice.
+  i18n: {
+    translations: {
+      en: {
+        authentication: {
+          account: "Settings",
+          changePassword: "Change password",
+          forceUnlock: "Unlock account",
+        },
+        general: {
+          payloadSettings: "Preferences",
+          adminTheme: "Theme",
+          resetPreferences: "Reset preferences",
         },
       },
     },
