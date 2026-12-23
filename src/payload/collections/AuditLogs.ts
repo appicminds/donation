@@ -11,7 +11,7 @@ export const AuditLogs: CollectionConfig = {
   admin: {
     useAsTitle: "action",
     defaultColumns: ["createdAt", "actorLabel", "action", "entity", "entityId", "summary"],
-    group: "Settings",
+    group: "Administration",
   },
   access: {
     read: ({ req }) => isSuperAdmin(req.user),

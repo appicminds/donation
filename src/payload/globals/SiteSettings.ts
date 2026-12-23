@@ -27,7 +27,7 @@ const flag = (name: keyof typeof defaults, label: string, description: string, e
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "Site settings",
-  admin: { group: "Settings" },
+  admin: { group: "Administration" },
   access: {
     read: ({ req }) => isStaff(req.user),
     // Field-level access narrows this further (flags: super admin; disclosures: legal; FX: finance).

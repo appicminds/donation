@@ -17,7 +17,7 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: "email",
     defaultColumns: ["email", "name", "personalEmail", "roles"],
-    group: "Settings",
+    group: "Administration",
     description: "Use Create New to add a staff member: they get a domain email address and a set-password link.",
   },
   endpoints: staffInviteEndpoints,
@@ -52,39 +52,55 @@ export const Users: CollectionConfig = {
       access: { update: ({ req }) => isSuperAdmin(req.user) },
       admin: { description: `Staff sign in with their ${mailDomainLabel()} address.` },
     },
-    { name: "name", type: "text" },
+    // Layout-only groups (no name): sections on the Settings page and the staff
+    // edit page. They change nothing in the database or the API.
     {
-      name: "personalEmail",
-      type: "email",
-      label: "Personal email (for password links)",
-      index: true,
-      access: { create: ({ req }) => isSuperAdmin(req.user), update: ({ req }) => isSuperAdmin(req.user) },
-      admin: {
-        description:
-          "Set-password and forgot-password links are sent here, not to the domain address, so the person can always get back in.",
-      },
+      type: "group",
+      label: "Profile",
+      admin: { description: "How you appear to the rest of the team." },
+      fields: [
+        { name: "name", type: "text", label: "Full name" },
+        {
+          name: "personalEmail",
+          type: "email",
+          label: "Personal email (for password links)",
+          index: true,
+          access: { create: ({ req }) => isSuperAdmin(req.user), update: ({ req }) => isSuperAdmin(req.user) },
+          admin: {
+            description:
+              "Set-password and forgot-password links are sent here, not to the domain address, so the person can always get back in.",
+          },
+        },
+        {
+          name: "inviteActions",
+          type: "ui",
+          admin: {
+            condition: (data) => Boolean(data?.id),
+            components: { Field: "/payload/components/ResendInvite#ResendInvite" },
+          },
+        },
+      ],
     },
     {
-      name: "inviteActions",
-      type: "ui",
-      admin: {
-        condition: (data) => Boolean(data?.id),
-        components: { Field: "/payload/components/ResendInvite#ResendInvite" },
-      },
-    },
-    {
-      name: "roles",
-      type: "select",
-      hasMany: true,
-      required: true,
-      saveToJWT: true,
-      options: ROLE_OPTIONS,
-      access: {
-        // Only super admins assign roles, so no one can escalate their own access.
-        create: ({ req }) => isSuperAdmin(req.user),
-        update: ({ req }) => isSuperAdmin(req.user),
-      },
-      admin: { description: "Grant only the roles this person needs (least privilege)." },
+      type: "group",
+      label: "Access",
+      admin: { description: "What this person can see and change. Only super administrators can change roles." },
+      fields: [
+        {
+          name: "roles",
+          type: "select",
+          hasMany: true,
+          required: true,
+          saveToJWT: true,
+          options: ROLE_OPTIONS,
+          access: {
+            // Only super admins assign roles, so no one can escalate their own access.
+            create: ({ req }) => isSuperAdmin(req.user),
+            update: ({ req }) => isSuperAdmin(req.user),
+          },
+          admin: { description: "Grant only the roles this person needs (least privilege)." },
+        },
+      ],
     },
     {
       name: "mailbox",

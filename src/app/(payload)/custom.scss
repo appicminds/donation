@@ -12,21 +12,25 @@
  * becomes indigo the same way.
  */
 :root {
-  /* Light neutrals: white and ivory #f3f8ff through mauve and body text to ink. */
+  /*
+   * Light neutrals: a soft stone grey (as in Linear, Stripe and Notion) from white
+   * through the site's mauve and body text to its plum ink. The faint warmth sits
+   * well with the gold and keeps the indigo the only strong colour on screen.
+   */
   --color-base-0: #ffffff;
-  --color-base-50: #f3f8ff;
-  --color-base-100: #eaeef6;
-  --color-base-150: #dfe2ec;
-  --color-base-200: #d2d3df;
-  --color-base-250: #c6c4d3;
-  --color-base-300: #b9b6c6;
-  --color-base-350: #aca7b8;
-  --color-base-400: #9f99ab;
-  --color-base-450: #928a9d;
-  --color-base-500: #857c90;
-  --color-base-550: #786c81;
-  --color-base-600: #6b5d72;
-  --color-base-650: #5e4e63;
+  --color-base-50: #f7f6f4;
+  --color-base-100: #edebe7;
+  --color-base-150: #e3e0db;
+  --color-base-200: #d6d2cc;
+  --color-base-250: #c8c3bc;
+  --color-base-300: #b8b2ab;
+  --color-base-350: #a8a19a;
+  --color-base-400: #98918a;
+  --color-base-450: #89817b;
+  --color-base-500: #7a726d;
+  --color-base-550: #6c6360;
+  --color-base-600: #5f5554;
+  --color-base-650: #534849;
   --color-base-700: #4e3e55;
   --color-base-750: #392340;
   --color-base-800: #24082c;
@@ -100,11 +104,18 @@
   --style-radius-m: 10px;
 }
 
-/* Light mode, as on the site: a pale blue-white page with white cards and fields. */
+/*
+ * Light mode: a soft stone page, a white sidebar and top bar, white cards with
+ * hairline borders. Colour is kept for meaning: indigo for actions and the
+ * current page, gold for the brand, green, amber and red for status.
+ */
 html:not([data-theme="dark"]) {
-  --theme-bg: #f3f8ff;
+  --theme-bg: #f7f6f4;
   --theme-input-bg: #fff;
   --ck-surface: #fff;
+  --ck-line: #e7e4df;
+  --ck-shadow: 0 1px 2px rgb(36 8 44 / 4%), 0 1px 1px rgb(36 8 44 / 3%);
+  --ck-shadow-hover: 0 6px 16px rgb(36 8 44 / 8%);
 }
 
 /*
@@ -215,8 +226,12 @@ html[data-theme="dark"] {
  * 16px stroke icon each, a tinted current row, and who is signed in at the foot.
  */
 .nav {
-  background: var(--ck-surface-2);
+  background: var(--ck-surface);
   border-color: var(--ck-line);
+}
+
+html[data-theme="dark"] .nav {
+  background: var(--theme-elevation-50);
 }
 
 .ck-nav-top {
@@ -327,11 +342,11 @@ html[data-theme="dark"] {
 
   &.active,
   &:has(.nav__link-indicator) {
+    position: relative;
     padding-left: 10px;
     background: var(--ck-accent-soft);
     color: var(--ck-accent);
     font-weight: 600;
-    box-shadow: inset 0 0 0 1px var(--ck-accent-line);
 
     &::before {
       opacity: 1;
@@ -350,8 +365,15 @@ html[data-theme="dark"] .nav__link:has(.nav__link-indicator) {
   color: var(--ck-accent-text);
 }
 
+/* Payload's indicator becomes a short gold bar at the row's left edge. */
 .nav__link-indicator {
-  display: none;
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ck-gold);
 }
 
 .ck-nav-extra {
@@ -374,71 +396,23 @@ html[data-theme="dark"] .nav__link:has(.nav__link-indicator) {
   color: var(--ck-muted);
 }
 
-/* Who is signed in, pinned to the foot above the log-out control. */
-.ck-nav-user {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  width: calc(100% + 20px);
-  margin: auto -10px 10px;
-  padding: 12px 10px 0;
-  border-top: 1px solid var(--ck-line);
-  color: var(--theme-text);
-  text-decoration: none;
+/*
+ * The fund's mark sits at the very top: Payload's collapse arrow is hidden while
+ * the sidebar is open on desktop (it still shows, as a menu button, when the
+ * sidebar is closed), and Log out moved to the account menu in the top bar.
+ */
+@media (width > 1024px) {
+  .template-default__nav-toggler-wrapper:has(.nav-toggler--is-open) {
+    display: none;
+  }
 
-  &:hover .ck-nav-user__name {
-    color: var(--ck-accent);
+  .nav__scroll {
+    --nav-padding-block-start: 18px;
   }
 }
 
-.ck-nav-user__avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--ck-indigo);
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--ck-gold);
-}
-
-.ck-nav-user__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.ck-nav-user__name {
-  overflow: hidden;
-  font-size: 13.5px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 120ms;
-}
-
-.ck-nav-user__role {
-  overflow: hidden;
-  font-size: 12px;
-  color: var(--ck-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* In dark mode the avatar takes gold, as buttons and active links do. */
-html[data-theme="dark"] {
-  .ck-nav-user__avatar {
-    background: var(--ck-gold);
-    color: var(--ck-plum);
-  }
-}
-
-.nav__wrap:has(.ck-nav-user) .nav__controls {
-  margin-top: 0;
+.nav__controls {
+  display: none;
 }
 
 /* Generated: one 16px stroke icon per sidebar item, keyed on Payload's stable link ids (nav-<slug>). */
@@ -542,6 +516,50 @@ html[data-theme="dark"] {
   }
 }
 
+/* A white bar with a hairline edge, like the sidebar. */
+html:not([data-theme="dark"]) .app-header__bg {
+  opacity: 1;
+  border-bottom: 1px solid var(--ck-line);
+  background: var(--ck-surface);
+}
+
+/* Payload's own avatar link is replaced by the account menu below. */
+.app-header__account {
+  display: none;
+}
+
+.app-header__actions {
+  gap: 8px;
+  max-width: none;
+  overflow: visible;
+}
+
+/* Payload's fade for overflowing actions: not needed with three small controls, and it covered the bell. */
+.app-header__gradient-placeholder {
+  display: none;
+}
+
+/* Phones: View site shrinks to its icon so the bell and avatar always fit. */
+@media (width <= 768px) {
+  .app-header__actions-wrapper {
+    margin-right: 0;
+  }
+
+  .ck-topbar-btn {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+
+    > span:not(.sr-only) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+  }
+}
+
 .ck-avatar {
   display: grid;
   place-items: center;
@@ -553,22 +571,411 @@ html[data-theme="dark"] {
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--ck-gold);
-  box-shadow:
-    0 0 0 2px var(--theme-bg),
-    0 0 0 3px var(--ck-line);
-  transition: box-shadow 120ms;
 }
 
-.app-header__account:hover .ck-avatar,
-.app-header__account:focus-visible .ck-avatar {
-  box-shadow:
-    0 0 0 2px var(--theme-bg),
-    0 0 0 4px var(--ck-accent-line);
+.ck-avatar--lg {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  font-size: 14.5px;
 }
 
 html[data-theme="dark"] .ck-avatar {
   background: var(--ck-gold);
   color: var(--ck-plum);
+}
+
+.ck-avatar-btn {
+  display: grid;
+  margin: 0 0 0 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 2px var(--theme-bg),
+    0 0 0 3px var(--ck-line);
+  transition: box-shadow 120ms;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded="true"] {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--theme-bg),
+      0 0 0 4px var(--ck-accent-line);
+  }
+}
+
+/* Round icon button (notifications). */
+.ck-topbar-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  color: var(--theme-elevation-700);
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded="true"] {
+    outline: none;
+    background: var(--theme-elevation-100);
+    color: var(--theme-text);
+  }
+
+  &:focus-visible {
+    border-color: var(--ck-accent-line);
+  }
+}
+
+.ck-topbar-icon__badge {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ck-red);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--ck-surface);
+}
+
+html[data-theme="dark"] .ck-topbar-icon__badge {
+  color: #2a0a06;
+}
+
+/* Popovers under top-bar buttons (fixed, so the header can't clip them). */
+.ck-popover {
+  position: fixed;
+  z-index: 1000;
+  overflow: hidden;
+  border: 1px solid var(--ck-line);
+  border-radius: 14px;
+  background: var(--ck-surface);
+  color: var(--theme-text);
+  box-shadow:
+    0 16px 40px rgb(36 8 44 / 14%),
+    0 2px 6px rgb(36 8 44 / 6%);
+  white-space: normal; /* Payload's header actions are nowrap. */
+  animation: ck-pop-in 140ms ease-out;
+}
+
+/* Phones: full width under the bar (overrides the position worked out for the button). */
+@media (width <= 600px) {
+  .ck-popover {
+    right: 8px !important;
+    left: 8px !important;
+    width: auto;
+  }
+}
+
+html[data-theme="dark"] .ck-popover {
+  background: var(--theme-elevation-50);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 55%);
+}
+
+@keyframes ck-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-popover {
+    animation: none;
+  }
+}
+
+/* Account menu (YouTube, Clerk): who you are, then Settings and Log out. */
+.ck-account-menu {
+  width: 272px;
+}
+
+.ck-account-menu__who {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--ck-line);
+}
+
+.ck-account-menu__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.ck-account-menu__name {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ck-account-menu__email {
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--ck-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ck-account-menu__role {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ck-accent-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ck-accent-text);
+}
+
+.ck-account-menu__items {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+
+.ck-menu-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--theme-text);
+  text-decoration: none;
+
+  svg {
+    color: var(--ck-muted);
+  }
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background: var(--theme-elevation-100);
+    text-decoration: none;
+  }
+}
+
+.ck-menu-item--danger:hover,
+.ck-menu-item--danger:focus-visible {
+  background: var(--ck-red-soft);
+  color: var(--ck-red);
+
+  svg {
+    color: var(--ck-red);
+  }
+}
+
+/* Notifications (Fireflies, Hashnode, Confluence): a list of what needs you, unread first. */
+.ck-notifications {
+  display: flex;
+  flex-direction: column;
+  width: min(392px, calc(100vw - 16px));
+  max-height: min(560px, calc(100vh - 80px));
+}
+
+.ck-notifications__head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--ck-line);
+}
+
+.ck-notifications__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.ck-notifications__mark {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ck-accent-text);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ck-accent-soft);
+  }
+}
+
+.ck-notifications__list {
+  flex: 1;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ck-notification {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 11px 28px 11px 10px;
+  border-radius: 10px;
+  color: var(--theme-text);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background: var(--theme-elevation-50);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ck-accent-line);
+  }
+}
+
+.ck-notification__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--ck-accent-soft);
+  color: var(--ck-accent);
+}
+
+.ck-notification--warning .ck-notification__icon {
+  background: var(--ck-amber-soft);
+  color: var(--ck-amber);
+}
+
+.ck-notification--danger .ck-notification__icon {
+  background: var(--ck-red-soft);
+  color: var(--ck-red);
+}
+
+.ck-notification__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ck-notification__title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.ck-notification.is-unread .ck-notification__title {
+  font-weight: 650;
+}
+
+.ck-notification__detail {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ck-muted);
+}
+
+.ck-notification__time {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--theme-elevation-500);
+}
+
+.ck-notification__dot {
+  position: absolute;
+  top: 17px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ck-accent);
+}
+
+.ck-notifications__empty {
+  padding: 32px 24px 28px;
+  text-align: center;
+}
+
+.ck-notifications__empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--ck-green-soft);
+  color: var(--ck-green);
+}
+
+.ck-notifications__empty-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.ck-notifications__empty-text {
+  max-width: 30ch;
+  margin: 0 auto;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ck-muted);
+}
+
+.ck-notifications__foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ck-line);
+  background: var(--theme-elevation-50);
+}
+
+html[data-theme="dark"] .ck-notifications__foot {
+  background: var(--theme-elevation-100);
+}
+
+.ck-notifications__all {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ck-accent-text);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 /* ============================== List page header ============================== *
@@ -2727,4 +3134,184 @@ html[data-theme="dark"] .ck-chip--muted {
   .btn {
     margin: 0;
   }
+}
+
+/* ============================== Settings and staff pages ============================== *
+ * After Dovetail, Wix and Hotjar (Mobbin): a narrower column of white section
+ * cards (Sign-in, Profile, Access, Webmail mailbox, 2-step verification,
+ * Preferences), each with a title and a one-line explanation.
+ */
+.collection-edit--users .document-fields__edit {
+  max-width: 920px;
+}
+
+.collection-edit--users .auth-fields,
+.collection-edit--users .document-fields__fields > .group-field--top-level,
+.collection-edit--users .document-fields__fields > div:not(.field-type),
+.collection-edit--users .payload-settings {
+  margin: 0 0 16px;
+  padding: 24px 28px 26px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+  box-shadow: var(--ck-shadow);
+}
+
+html[data-theme="dark"] .collection-edit--users {
+  .auth-fields,
+  .document-fields__fields > .group-field--top-level,
+  .document-fields__fields > div:not(.field-type),
+  .payload-settings {
+    background: var(--theme-elevation-50);
+  }
+}
+
+/* Section titles that Payload doesn't draw itself. */
+.collection-edit--users .auth-fields::before,
+.collection-edit--users .document-fields__fields > div:not(.field-type)::before {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--theme-text);
+}
+
+.collection-edit--users .auth-fields::before {
+  content: "Sign-in";
+}
+
+.collection-edit--users .document-fields__fields > div:not(.field-type) {
+  flex-wrap: wrap;
+}
+
+.collection-edit--users .document-fields__fields > div:not(.field-type)::before {
+  content: "2-step verification";
+  flex-basis: 100%;
+  margin-bottom: 12px;
+}
+
+.collection-edit--users .auth-fields .login-fields {
+  margin-top: 16px;
+}
+
+.collection-edit--users .auth-fields__controls {
+  margin-top: 4px;
+}
+
+.collection-edit--users .document-fields__fields > .group-field--top-level {
+  margin-inline: 0;
+}
+
+.collection-edit--users .group-field__title,
+.collection-edit--users .payload-settings h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.collection-edit--users .group-field__header {
+  margin-bottom: 18px;
+}
+
+.collection-edit--users .group-field__description,
+.collection-edit--users .group-field__header .field-description {
+  font-size: 13.5px;
+  color: var(--ck-muted);
+}
+
+.collection-edit--users .payload-settings h3 {
+  margin-bottom: 18px;
+}
+
+/* Settings: the page's own title and profile summary replace the email heading. */
+.doc-header:has(+ .ck-account) {
+  display: none;
+}
+
+.ck-account {
+  max-width: 920px;
+  padding-top: 20px;
+  padding-bottom: 8px;
+}
+
+.ck-account__title {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.ck-account__lede {
+  margin: 6px 0 20px;
+  font-size: 15px;
+  color: var(--ck-muted);
+}
+
+.ck-account__card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 18px;
+  align-items: center;
+  padding: 20px 24px;
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius);
+  background: var(--ck-surface);
+  box-shadow: var(--ck-shadow);
+}
+
+html[data-theme="dark"] .ck-account__card {
+  background: var(--theme-elevation-50);
+}
+
+.ck-avatar--xl {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  font-size: 19px;
+}
+
+.ck-account__who {
+  flex: 1;
+  min-width: 180px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.ck-account__name {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.ck-account__email {
+  font-size: 14px;
+  color: var(--ck-muted);
+}
+
+.ck-account__facts {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+
+  dt {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ck-muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
+.template-default:has(.ck-account) .doc-controls {
+  margin-top: 8px;
 }
