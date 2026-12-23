@@ -75,6 +75,12 @@ Then:
 - Leave **Is Build Variable?** off for everything else. Those settings are only needed while the site runs.
 - Don't add `VERCEL` or any other `VERCEL_...` variable.
 
+Recommended: `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`, a build variable. Without it, a form that was already open when an update goes out can't be sent until the page is reloaded. Generate the value once and never change it:
+
+```bash
+openssl rand -base64 32
+```
+
 Optional, when you have them: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (a build variable) and `TURNSTILE_SECRET_KEY`.
 
 ## 6. Deploy
@@ -108,7 +114,7 @@ When everything works on the new address:
 
 ## Automatic deploys
 
-Every merge into `main` redeploys automatically through the GitHub App. To turn that off, untick **Auto Deploy** under the application's **Advanced** settings.
+Every merge into `main` redeploys automatically through the GitHub App. Coolify runs the old and new versions side by side for a moment; each can serve the other's scripts from the `build_assets` table, so visitors don't notice. To turn automatic deploys off, untick **Auto Deploy** under the application's **Advanced** settings.
 
 ## Troubleshooting
 

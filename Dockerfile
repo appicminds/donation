@@ -11,6 +11,8 @@ WORKDIR /app
 ARG NEXT_PUBLIC_SERVER_URL
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
+# Optional. The same value in every build keeps forms that were open during an update working.
+ARG NEXT_SERVER_ACTIONS_ENCRYPTION_KEY
 # No database or secrets at build time: pages start from the built-in copy and
 # refresh from the CMS at run time (the database settings are run-time only).
 ENV NEXT_TELEMETRY_DISABLED=1 \

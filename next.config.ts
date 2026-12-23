@@ -87,6 +87,14 @@ const nextConfig: NextConfig = {
       { source: "/admin/webmail", destination: "/webmail/inbox", permanent: false },
     ];
   },
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      // Only files this build does not have reach this: see src/lib/buildAssets.ts.
+      fallback: [{ source: "/_next/static/:path*", destination: "/api/build-assets/:path*" }],
+    };
+  },
   async headers() {
     return [
       { source: "/((?!webmail(?:/|$)).*)", headers: securityHeaders },

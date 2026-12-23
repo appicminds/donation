@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import pg from "pg";
 
 /** M6: security headers, private-page caching, robots and health stay in place. */
 test.describe("hardening", () => {
@@ -21,6 +22,32 @@ test.describe("hardening", () => {
     for (const path of ["/account", "/honor/confirmation?ref=x&t=y", "/honor/receipt?ref=x&t=y"]) {
       expect((await request.get(path)).headers()["cache-control"], path).toContain("no-store");
     }
+  });
+
+  test("scripts from another recent build are served, and unknown ones are not", async ({ request }) => {
+    test.skip(!process.env.DATABASE_URL, "needs database");
+    expect((await request.get("/api/health")).ok()).toBe(true); // shares this build's files
+    const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    await db.connect();
+    const file = "chunks/e2e-other-build.js";
+    try {
+      expect((await db.query("select 1 from build_assets where path like 'chunks/%.js'")).rowCount).toBeGreaterThan(0);
+      await db.query("insert into build_assets (path, content) values ($1, $2) on conflict do nothing", [
+        file,
+        Buffer.from("self.e2e=1"),
+      ]);
+      const res = await request.get(`/_next/static/${file}`);
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toContain("javascript");
+      expect(res.headers()["cache-control"]).toContain("immutable");
+      expect(await res.text()).toBe("self.e2e=1");
+    } finally {
+      await db.query("delete from build_assets where path = $1", [file]);
+      await db.end();
+    }
+    const missing = await request.get("/_next/static/chunks/e2e-nowhere.js");
+    expect(missing.status()).toBe(404);
+    expect(missing.headers()["cache-control"]).not.toContain("immutable");
   });
 
   test("robots keeps private areas out of search engines", async ({ request }) => {
