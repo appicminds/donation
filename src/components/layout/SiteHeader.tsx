@@ -122,8 +122,8 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    // Figma: the header sits on the hero's glow and light rays; the hero continues them below.
-    <header className="sticky top-0 z-50 bg-glow rays [--rays-size:auto_1056px] print:hidden">
+    // Plain indigo: the light rays belong to the hero and scroll away with it.
+    <header className="sticky top-0 z-50 bg-glow print:hidden">
       <Suspense fallback={null}>
         <CloseOnNavigate onNavigate={close} />
       </Suspense>

@@ -24,13 +24,13 @@ function HeroLily() {
 
 /**
  * Homepage Section 1: Hero, "Forever Comfort" (PRD §7.1), built to Figma node 18:150.
- * The band continues the header's glow and light rays, so the two read as one frame.
+ * The band shares the header's indigo; the light rays start here and scroll away with it.
  */
 export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative overflow-hidden bg-glow rays text-cream [--glow-y:calc(var(--header-h)*-1)] [--rays-pos:center_calc(var(--header-h)*-1)] [--rays-size:auto_1056px]"
+      className="relative overflow-hidden bg-glow rays text-cream [--glow-y:calc(var(--header-h)*-1)] [--rays-size:auto_1056px]"
     >
       {/* Figma: white dove, 125 × 126 at (27, 356) of the frame, 60% opacity. */}
       <div

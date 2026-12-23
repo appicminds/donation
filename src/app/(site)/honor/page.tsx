@@ -38,10 +38,10 @@ export default async function HonorPage({ searchParams }: PageProps<"/honor">) {
   const [privacyLead, ...privacyPoints] = privacy.paragraphs;
   return (
     <>
-      {/* Hero, node 94:4085: the header's glow and light rays continue behind the intro and arched portrait. */}
+      {/* Hero, node 94:4085: light rays behind the intro and arched portrait. */}
       <section
         aria-labelledby="page-title"
-        className="relative overflow-hidden bg-glow rays text-white [--rays-pos:center_calc(var(--header-h)*-1)] [--rays-size:auto_1056px]"
+        className="relative overflow-hidden bg-glow rays text-white [--rays-size:auto_1056px]"
       >
         <div
           className={cn(
