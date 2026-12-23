@@ -1,7 +1,7 @@
 /*
  * Admin theme in the site's final colours (Figma node 23:1069, src/app/globals.css):
  * deep indigo #252580, one flat gold #d4b478, cream on indigo, plum text on gold,
- * and the site's ink #24082c, body #4e3e55 and mauve #5e4e63 text on light.
+ * and the site's indigo-tinted greys and heading ink #16164f on light.
  * Payload's own styles live in `@layer payload-default`, so these unlayered
  * rules win without !important.
  *
@@ -13,31 +13,32 @@
  */
 :root {
   /*
-   * Light neutrals: a soft stone grey (as in Linear, Stripe and Notion) from white
-   * through the site's mauve and body text to its plum ink. The faint warmth sits
-   * well with the gold and keeps the indigo the only strong colour on screen.
+   * Light neutrals: a cool indigo-tinted grey taken from the site's light bands
+   * (ivory #f3f8ff, frost #e6edfb, card line #dce3f1) through its soft body text
+   * (#535378, #44446a) to its heading ink #16164f. Nothing warm or purple, so
+   * the page reads as the same family as the site's indigo.
    */
   --color-base-0: #ffffff;
-  --color-base-50: #f7f6f4;
-  --color-base-100: #edebe7;
-  --color-base-150: #e3e0db;
-  --color-base-200: #d6d2cc;
-  --color-base-250: #c8c3bc;
-  --color-base-300: #b8b2ab;
-  --color-base-350: #a8a19a;
-  --color-base-400: #98918a;
-  --color-base-450: #89817b;
-  --color-base-500: #7a726d;
-  --color-base-550: #6c6360;
-  --color-base-600: #5f5554;
-  --color-base-650: #534849;
-  --color-base-700: #4e3e55;
-  --color-base-750: #392340;
-  --color-base-800: #24082c;
-  --color-base-850: #1c0622;
-  --color-base-900: #150419;
-  --color-base-950: #0e0311;
-  --color-base-1000: #070108;
+  --color-base-50: #f5f7fc;
+  --color-base-100: #eceff8;
+  --color-base-150: #e2e6f3;
+  --color-base-200: #d5dbec;
+  --color-base-250: #c6cde3;
+  --color-base-300: #b5bdd6;
+  --color-base-350: #a4acc9;
+  --color-base-400: #9299bb;
+  --color-base-450: #8187ac;
+  --color-base-500: #71769c;
+  --color-base-550: #62668d;
+  --color-base-600: #55597f;
+  --color-base-650: #48496f;
+  --color-base-700: #3a3b63;
+  --color-base-750: #2c2d5c;
+  --color-base-800: #1f1f55;
+  --color-base-850: #16164f;
+  --color-base-900: #111140;
+  --color-base-950: #0c0c2e;
+  --color-base-1000: #07071c;
 
   /* Payload's "success" scale in brand indigo. */
   --color-success-50: #eef0fb;
@@ -105,17 +106,17 @@
 }
 
 /*
- * Light mode: a soft stone page, a white sidebar and top bar, white cards with
+ * Light mode: a pale blue-grey page, a white sidebar and top bar, white cards with
  * hairline borders. Colour is kept for meaning: indigo for actions and the
  * current page, gold for the brand, green, amber and red for status.
  */
 html:not([data-theme="dark"]) {
-  --theme-bg: #f7f6f4;
+  --theme-bg: #f5f7fc;
   --theme-input-bg: #fff;
   --ck-surface: #fff;
-  --ck-line: #e7e4df;
-  --ck-shadow: 0 1px 2px rgb(36 8 44 / 4%), 0 1px 1px rgb(36 8 44 / 3%);
-  --ck-shadow-hover: 0 6px 16px rgb(36 8 44 / 8%);
+  --ck-line: #e3e7f2;
+  --ck-shadow: 0 1px 2px rgb(22 22 79 / 4%), 0 1px 1px rgb(22 22 79 / 3%);
+  --ck-shadow-hover: 0 6px 16px rgb(22 22 79 / 8%);
 }
 
 /*
@@ -241,52 +242,52 @@ html[data-theme="dark"] .nav {
 
 .ck-nav-brand {
   display: flex;
-  gap: 11px;
+  gap: 10px;
   align-items: center;
+  justify-content: space-between;
   margin: 0 -10px 14px;
-  padding: 8px 10px 16px;
+  padding: 6px 10px 16px;
   border-bottom: 1px solid var(--ck-line);
-  color: var(--theme-text);
   text-decoration: none;
 
-  &:hover .ck-nav-brand__name {
-    color: var(--ck-accent);
-  }
-}
-
-.ck-nav-brand__icon {
-  flex: none;
-  width: 30px;
-  height: 30px;
-}
-
-.ck-nav-brand__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.2;
-}
-
-.ck-nav-brand__name {
-  font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
-  font-size: 17.5px;
-  line-height: 1.1;
-  white-space: nowrap;
-  transition: color 120ms;
-
-  em {
-    font-style: italic;
-    color: var(--ck-gold-text);
+  &:hover .ck-logo {
+    opacity: 0.85;
   }
 }
 
 .ck-nav-brand__sub {
-  margin-top: 3px;
-  font-size: 10.5px;
+  flex: none;
+  padding: 3px 7px;
+  border: 1px solid var(--ck-line);
+  border-radius: 6px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ck-muted);
+}
+
+/* Brand logo: the colour version on light, the white one on dark (BrandLogo.tsx). */
+.ck-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  transition: opacity 120ms;
+
+  img {
+    display: block;
+    width: auto;
+    height: 100%;
+  }
+}
+
+.ck-logo__dark,
+html[data-theme="dark"] .ck-logo__light {
+  display: none !important;
+}
+
+html[data-theme="dark"] .ck-logo__dark {
+  display: block !important;
 }
 
 .nav-group__toggle {
@@ -671,8 +672,8 @@ html[data-theme="dark"] .ck-topbar-icon__badge {
   background: var(--ck-surface);
   color: var(--theme-text);
   box-shadow:
-    0 16px 40px rgb(36 8 44 / 14%),
-    0 2px 6px rgb(36 8 44 / 6%);
+    0 16px 40px rgb(22 22 79 / 14%),
+    0 2px 6px rgb(22 22 79 / 6%);
   white-space: normal; /* Payload's header actions are nowrap. */
   animation: ck-pop-in 140ms ease-out;
 }
@@ -1317,11 +1318,6 @@ html[data-theme="dark"] .list-selection {
 .template-minimal .login__brand {
   justify-content: flex-start;
   margin-bottom: 36px;
-
-  .ck-brand__icon {
-    width: 34px;
-    height: 34px;
-  }
 }
 
 .ck-login-intro {
@@ -1682,9 +1678,10 @@ body:has(input[autocomplete="one-time-code"]) .ck-auth-otp-help {
       );
   }
 
-  .ck-auth-panel__mark {
-    width: 28px;
-    height: 28px;
+  .ck-auth-panel__logo {
+    display: block;
+    width: auto;
+    height: 48px;
   }
 
   .ck-auth-panel__top {
@@ -2843,37 +2840,27 @@ html[data-theme="dark"] .ck-chip--muted {
 }
 
 /* Comfort Kwaw mark in place of Payload's logo and icon. */
+.step-nav__home {
+  width: 30px;
+  height: 30px;
+}
+
 .ckmf-icon {
-  width: 28px;
-  height: 28px;
+  flex: none;
+  width: 30px;
+  min-width: 30px;
+  max-width: none;
+  height: 30px;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  object-fit: contain;
   display: block;
 }
 
-/* Brand lockup, as in the site header: icon, serif name, italic gold "Memorial Fund". */
+/* Brand logo link on the sign-in screens. */
 .ck-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: inline-flex;
   text-decoration: none;
-}
-
-.ck-brand__icon {
-  flex: none;
-  width: 34px;
-  height: 34px;
-}
-
-.ck-brand__text {
-  font-family: var(--font-serif, "Instrument Serif"), Georgia, serif;
-  font-size: 26px;
-  line-height: 1.1;
-  white-space: nowrap;
-  color: var(--theme-elevation-1000);
-
-  em {
-    font-style: italic;
-    color: var(--ck-gold-text);
-  }
 }
 
 /* ============================== Success and error pop-ups ============================== */
@@ -3147,7 +3134,7 @@ html[data-theme="dark"] .ck-chip--muted {
 
 .collection-edit--users .auth-fields,
 .collection-edit--users .document-fields__fields > .group-field--top-level,
-.collection-edit--users .document-fields__fields > div:not(.field-type),
+.collection-edit--users .document-fields__fields > div:not(.field-type, .ck-savebar),
 .collection-edit--users .payload-settings {
   margin: 0 0 16px;
   padding: 24px 28px 26px;
@@ -3160,7 +3147,7 @@ html[data-theme="dark"] .ck-chip--muted {
 html[data-theme="dark"] .collection-edit--users {
   .auth-fields,
   .document-fields__fields > .group-field--top-level,
-  .document-fields__fields > div:not(.field-type),
+  .document-fields__fields > div:not(.field-type, .ck-savebar),
   .payload-settings {
     background: var(--theme-elevation-50);
   }
@@ -3168,7 +3155,7 @@ html[data-theme="dark"] .collection-edit--users {
 
 /* Section titles that Payload doesn't draw itself. */
 .collection-edit--users .auth-fields::before,
-.collection-edit--users .document-fields__fields > div:not(.field-type)::before {
+.collection-edit--users .document-fields__fields > div:not(.field-type, .ck-savebar)::before {
   display: block;
   margin-bottom: 4px;
   font-size: 17px;
@@ -3181,11 +3168,11 @@ html[data-theme="dark"] .collection-edit--users {
   content: "Sign-in";
 }
 
-.collection-edit--users .document-fields__fields > div:not(.field-type) {
+.collection-edit--users .document-fields__fields > div:not(.field-type, .ck-savebar) {
   flex-wrap: wrap;
 }
 
-.collection-edit--users .document-fields__fields > div:not(.field-type)::before {
+.collection-edit--users .document-fields__fields > div:not(.field-type, .ck-savebar)::before {
   content: "2-step verification";
   flex-basis: 100%;
   margin-bottom: 12px;
@@ -3312,6 +3299,107 @@ html[data-theme="dark"] .ck-account__card {
   }
 }
 
-.template-default:has(.ck-account) .doc-controls {
-  margin-top: 8px;
+/*
+ * No permanent Save row on Settings: the bar below appears once something
+ * changes. "Unlock account" is for unlocking other people, so it goes too.
+ */
+.template-default:has(.ck-account) {
+  .doc-controls {
+    display: none;
+  }
+
+  .auth-fields__controls .btn:nth-child(2) {
+    display: none;
+  }
+
+  .document-fields__edit {
+    padding-top: 20px;
+    padding-bottom: 120px;
+  }
+}
+
+.ck-savebar {
+  position: fixed;
+  z-index: 60;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  background: #16163d;
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  box-shadow:
+    0 12px 32px rgb(10 10 40 / 28%),
+    0 2px 6px rgb(10 10 40 / 20%);
+  transform: translateX(-50%);
+  animation: ck-bulk-in 160ms ease-out;
+}
+
+.ck-savebar__text {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+.ck-savebar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ck-gold);
+}
+
+.ck-savebar__discard,
+.ck-savebar__save {
+  height: 34px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.ck-savebar__discard {
+  background: transparent;
+  color: rgb(255 255 255 / 85%);
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: rgb(255 255 255 / 12%);
+    color: #fff;
+  }
+}
+
+.ck-savebar__save {
+  background: var(--ck-gold);
+  color: var(--ck-plum);
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    background: #e0c690;
+  }
+}
+
+html[data-theme="dark"] .ck-savebar {
+  border: 1px solid rgb(255 255 255 / 12%);
+  background: #26262c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-savebar {
+    animation: none;
+  }
 }

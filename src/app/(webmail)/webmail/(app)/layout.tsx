@@ -17,7 +17,7 @@ export default function WebmailLayout({ children }: LayoutProps<"/webmail">) {
 
 function Loading() {
   return (
-    <div className="grid h-dvh place-items-center text-sm text-ink/60" role="status">
+    <div className="grid h-dvh place-items-center text-sm text-heading/60" role="status">
       Loading Webmail…
     </div>
   );

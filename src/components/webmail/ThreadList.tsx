@@ -160,8 +160,8 @@ export function ThreadList({ view, title, rows, page, pages, total, pageSize, q 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <h1 className="sr-only">{title}</h1>
-      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-black/5 px-2 sm:px-4">
-        <label className="grid size-10 place-items-center rounded hover:bg-black/5" title="Select all">
+      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-[#16164f]/5 px-2 sm:px-4">
+        <label className="grid size-10 place-items-center rounded hover:bg-[#16164f]/5" title="Select all">
           <input
             type="checkbox"
             aria-label="Select all"
@@ -200,7 +200,7 @@ export function ThreadList({ view, title, rows, page, pages, total, pageSize, q 
             >
               <TrashIcon />
             </IconButton>
-            <span className="mx-1 h-5 w-px bg-black/10" />
+            <span className="mx-1 h-5 w-px bg-[#16164f]/10" />
             {hasUnreadSelected ? (
               <IconButton label="Mark as read" onClick={() => read(true)}>
                 <MarkReadIcon />
@@ -210,10 +210,10 @@ export function ThreadList({ view, title, rows, page, pages, total, pageSize, q 
                 <MarkUnreadIcon />
               </IconButton>
             )}
-            <span className="ml-2 text-sm text-ink/60">{selected.size} selected</span>
+            <span className="ml-2 text-sm text-heading/60">{selected.size} selected</span>
           </>
         )}
-        <div className="ml-auto flex items-center gap-1 text-xs text-ink/70">
+        <div className="ml-auto flex items-center gap-1 text-xs text-heading/70">
           {total > 0 && (
             <span className="mr-2 hidden sm:inline">
               {from}–{to} of {total}
@@ -229,19 +229,19 @@ export function ThreadList({ view, title, rows, page, pages, total, pageSize, q 
       </div>
 
       {view === "search" && q && (
-        <p className="border-b border-black/5 px-4 py-2 text-sm text-ink/70">
-          Results for <strong className="text-ink">{q}</strong> (not including Spam and Trash)
+        <p className="border-b border-[#16164f]/5 px-4 py-2 text-sm text-heading/70">
+          Results for <strong className="text-heading">{q}</strong> (not including Spam and Trash)
         </p>
       )}
       {view === "trash" && local.length > 0 && (
-        <p className="border-b border-black/5 bg-[#f6f3f8] px-4 py-2 text-center text-sm text-ink/70">
+        <p className="border-b border-[#16164f]/5 bg-[#f5f7fc] px-4 py-2 text-center text-sm text-heading/70">
           Conversations in Trash stay until you delete them forever.
         </p>
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {local.length === 0 ? (
-          <p className="px-6 py-16 text-center text-sm text-ink/60">{EMPTY[view]}</p>
+          <p className="px-6 py-16 text-center text-sm text-heading/60">{EMPTY[view]}</p>
         ) : (
           <ul aria-label={title}>
             {local.map((r, i) => {
@@ -250,9 +250,9 @@ export function ThreadList({ view, title, rows, page, pages, total, pageSize, q 
                 <li
                   key={r.id}
                   onMouseEnter={() => setCursor(i)}
-                  className={`group relative flex items-center border-b border-black/5 py-2 pr-4 text-sm sm:h-10 sm:py-0 ${
-                    isSel ? "bg-[#ead6f2]" : r.unread ? "bg-white" : "bg-[#f8f5fa]"
-                  } hover:z-10 hover:shadow-[inset_1px_0_0_#dadce0,inset_-1px_0_0_#dadce0,0_1px_2px_0_rgba(60,64,67,.3),0_1px_3px_1px_rgba(60,64,67,.15)] ${
+                  className={`group relative flex items-center border-b border-[#16164f]/5 py-2 pr-4 text-sm sm:h-10 sm:py-0 ${
+                    isSel ? "bg-[#e3e6f6]" : r.unread ? "bg-white" : "bg-[#f8f9fd]"
+                  } hover:z-10 hover:shadow-[inset_1px_0_0_#d5dbec,inset_-1px_0_0_#d5dbec,0_1px_2px_0_rgba(60,64,67,.3),0_1px_3px_1px_rgba(60,64,67,.15)] ${
                     cursor === i ? "before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-violet" : ""
                   }`}
                 >
@@ -277,12 +277,12 @@ export function ThreadList({ view, title, rows, page, pages, total, pageSize, q 
                     aria-label={r.starred ? "Starred" : "Not starred"}
                     aria-pressed={r.starred}
                     onClick={() => star(r)}
-                    className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-black/5"
+                    className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-[#16164f]/5"
                   >
                     {r.starred ? (
                       <StarIcon className="size-5 text-gold" />
                     ) : (
-                      <StarOutlineIcon className="size-5 text-ink/30" />
+                      <StarOutlineIcon className="size-5 text-heading/30" />
                     )}
                   </button>
                   <Link
@@ -290,24 +290,24 @@ export function ThreadList({ view, title, rows, page, pages, total, pageSize, q 
                     className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-x-3 pl-2 focus-visible:outline-none sm:flex"
                   >
                     <span
-                      className={`truncate sm:w-48 sm:shrink-0 ${r.unread ? "font-bold text-[#202124]" : "text-ink/80"}`}
+                      className={`truncate sm:w-48 sm:shrink-0 ${r.unread ? "font-bold text-[#16164f]" : "text-heading/80"}`}
                     >
                       {r.people}
-                      {r.count > 1 && <span className="ml-1 text-xs font-normal text-ink/60">{r.count}</span>}
+                      {r.count > 1 && <span className="ml-1 text-xs font-normal text-heading/60">{r.count}</span>}
                     </span>
                     <span className="col-start-2 row-start-1 flex items-center gap-2 sm:order-last">
-                      {r.hasAttachments && <ClipIcon className="size-4 shrink-0 text-ink/50" />}
+                      {r.hasAttachments && <ClipIcon className="size-4 shrink-0 text-heading/50" />}
                       <When
                         iso={r.lastMessageAt}
-                        className={`shrink-0 text-right text-xs sm:w-16 sm:group-hover:invisible ${r.unread ? "font-bold text-[#202124]" : "text-ink/70"}`}
+                        className={`shrink-0 text-right text-xs sm:w-16 sm:group-hover:invisible ${r.unread ? "font-bold text-[#16164f]" : "text-heading/70"}`}
                       />
                     </span>
                     <span className="col-span-2 min-w-0 truncate sm:flex-1">
-                      <span className={r.unread ? "font-bold text-[#202124]" : "text-ink/90"}>{r.subject}</span>
+                      <span className={r.unread ? "font-bold text-[#16164f]" : "text-heading/90"}>{r.subject}</span>
                       {r.snippet && (
                         <>
-                          <span className="hidden text-ink/60 sm:inline"> – </span>
-                          <span className="block truncate text-ink/60 sm:inline">{r.snippet}</span>
+                          <span className="hidden text-heading/60 sm:inline"> – </span>
+                          <span className="block truncate text-heading/60 sm:inline">{r.snippet}</span>
                         </>
                       )}
                     </span>
@@ -357,7 +357,7 @@ export function IconButton({
       title={label}
       aria-label={label}
       onClick={onClick}
-      className={`grid ${small ? "size-8" : "size-10"} place-items-center rounded-full text-ink/70 hover:bg-black/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-violet`}
+      className={`grid ${small ? "size-8" : "size-10"} place-items-center rounded-full text-heading/70 hover:bg-[#16164f]/5 hover:text-heading focus-visible:outline-2 focus-visible:outline-violet`}
     >
       {children}
     </button>
@@ -370,12 +370,12 @@ function PageLink({ href, label, children }: { href: string | null; label: strin
       href={href}
       aria-label={label}
       title={label}
-      className="grid size-8 place-items-center rounded-full hover:bg-black/5"
+      className="grid size-8 place-items-center rounded-full hover:bg-[#16164f]/5"
     >
       {children}
     </Link>
   ) : (
-    <span aria-hidden="true" className="grid size-8 place-items-center text-ink/25">
+    <span aria-hidden="true" className="grid size-8 place-items-center text-heading/25">
       {children}
     </span>
   );

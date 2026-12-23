@@ -21,11 +21,8 @@ export function AuthChrome() {
         <Image src={portrait.src} alt="" fill sizes="46vw" className="ck-auth-panel__img" />
         <div className="ck-auth-panel__shade" />
         <div className="ck-auth-panel__top">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size SVG */}
-          <img src="/images/figma/logo-icon.svg" alt="" width={28} height={28} className="ck-auth-panel__mark" />
-          <span>
-            Comfort Kwaw <em>Memorial Fund</em>
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed-size brand image */}
+          <img src="/brand/logo-white.webp" alt="" width={202} height={48} className="ck-auth-panel__logo" />
         </div>
         <div className="ck-auth-panel__body">
           <p className="ck-auth-panel__eyebrow">{legacyPage.title}</p>

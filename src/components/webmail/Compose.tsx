@@ -63,7 +63,7 @@ export function ComposeProvider({ children, signature }: { children: ReactNode; 
         {toast && (
           <div
             role="status"
-            className="fixed bottom-6 left-6 z-50 flex items-center gap-4 rounded-md bg-[#202124] px-5 py-3 text-sm text-white shadow-lg"
+            className="fixed bottom-6 left-6 z-50 flex items-center gap-4 rounded-md bg-[#16164f] px-5 py-3 text-sm text-white shadow-lg"
           >
             <span>{toast.text}</span>
             {toast.action && (
@@ -256,21 +256,21 @@ function Composer({
 
   return (
     <>
-      {mode === "max" && <div className="fixed inset-0 z-30 bg-black/40" onClick={() => setMode("normal")} />}
+      {mode === "max" && <div className="fixed inset-0 z-30 bg-[#16164f]/40" onClick={() => setMode("normal")} />}
       <section
         aria-label={title}
         onKeyDown={onKey}
         className={`${frame} flex flex-col overflow-hidden bg-white shadow-[0_8px_30px_rgba(0,0,0,.3)] sm:rounded-t-xl ${mode === "max" ? "rounded-xl" : ""}`}
       >
         <header
-          className="flex cursor-pointer items-center gap-2 bg-[#f2eef5] px-4 py-2.5 text-sm font-medium text-ink"
+          className="flex cursor-pointer items-center gap-2 bg-[#eceff8] px-4 py-2.5 text-sm font-medium text-heading"
           onClick={() => setMode(mode === "min" ? "normal" : "min")}
         >
           <h2 className="flex-1 truncate font-sans text-sm font-medium">{title}</h2>
           <button
             type="button"
             aria-label={mode === "min" ? "Restore" : "Minimize"}
-            className="hidden rounded p-0.5 hover:bg-black/10 sm:block"
+            className="hidden rounded p-0.5 hover:bg-[#16164f]/10 sm:block"
             onClick={(e) => {
               e.stopPropagation();
               setMode(mode === "min" ? "normal" : "min");
@@ -281,7 +281,7 @@ function Composer({
           <button
             type="button"
             aria-label={mode === "max" ? "Exit full screen" : "Full screen"}
-            className="hidden rounded p-0.5 hover:bg-black/10 sm:block"
+            className="hidden rounded p-0.5 hover:bg-[#16164f]/10 sm:block"
             onClick={(e) => {
               e.stopPropagation();
               setMode(mode === "max" ? "normal" : "max");
@@ -292,7 +292,7 @@ function Composer({
           <button
             type="button"
             aria-label="Save and close"
-            className="rounded p-0.5 hover:bg-black/10"
+            className="rounded p-0.5 hover:bg-[#16164f]/10"
             onClick={(e) => {
               e.stopPropagation();
               close();
@@ -312,7 +312,11 @@ function Composer({
             inputRef={firstField}
             trailing={
               !showCc && (
-                <button type="button" className="text-xs text-ink/70 hover:underline" onClick={() => setShowCc(true)}>
+                <button
+                  type="button"
+                  className="text-xs text-heading/70 hover:underline"
+                  onClick={() => setShowCc(true)}
+                >
                   Cc Bcc
                 </button>
               )
@@ -330,11 +334,11 @@ function Composer({
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             maxLength={300}
-            className="mx-4 border-b border-black/10 py-2 text-sm outline-none focus:border-violet"
+            className="mx-4 border-b border-[#16164f]/10 py-2 text-sm outline-none focus:border-violet"
           />
 
           <div
-            className={`relative min-h-0 flex-1 overflow-y-auto ${dragging ? "bg-lilac/20 outline-2 outline-dashed outline-violet" : ""}`}
+            className={`relative min-h-0 flex-1 overflow-y-auto ${dragging ? "bg-[#252580]/5 outline-2 outline-dashed outline-violet" : ""}`}
             onDragOver={(e) => {
               e.preventDefault();
               setDragging(true);
@@ -384,15 +388,15 @@ function Composer({
             </p>
           )}
 
-          <footer className="flex items-center gap-1 border-t border-black/5 px-3 py-2.5">
+          <footer className="flex items-center gap-1 border-t border-[#16164f]/5 px-3 py-2.5">
             <button
               type="button"
               onClick={send}
-              className="rounded-full bg-plum px-6 py-2 text-sm font-semibold text-white hover:bg-royal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
+              className="rounded-full bg-royal px-6 py-2 text-sm font-semibold text-cream hover:bg-[#1b1b66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
             >
               Send
             </button>
-            <div className="ml-2 flex items-center gap-0.5 text-ink/70" role="toolbar" aria-label="Formatting">
+            <div className="ml-2 flex items-center gap-0.5 text-heading/70" role="toolbar" aria-label="Formatting">
               <ToolButton label="Bold (Ctrl+B)" onClick={() => exec("bold")}>
                 <b>B</b>
               </ToolButton>
@@ -429,7 +433,7 @@ function Composer({
                 e.target.value = "";
               }}
             />
-            <span className="ml-auto hidden text-xs text-ink/50 sm:inline">Ctrl+Enter to send</span>
+            <span className="ml-auto hidden text-xs text-heading/50 sm:inline">Ctrl+Enter to send</span>
           </footer>
         </div>
       </section>
@@ -445,7 +449,7 @@ function ToolButton({ label, onClick, children }: { label: string; onClick: () =
       aria-label={label}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className="grid size-8 place-items-center rounded text-sm hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-violet"
+      className="grid size-8 place-items-center rounded text-sm hover:bg-[#16164f]/5 focus-visible:outline-2 focus-visible:outline-violet"
     >
       {children}
     </button>
@@ -457,15 +461,15 @@ export const formatSize = (n: number) =>
 
 function FileChip({ name, size, onRemove }: { name: string; size?: number; onRemove: () => void }) {
   return (
-    <li className="flex max-w-full items-center gap-2 rounded bg-[#f1f3f4] px-3 py-1.5 text-xs">
-      <ClipIcon className="size-4 shrink-0 text-ink/60" />
-      <span className="truncate font-medium text-[#1a73e8]">{name}</span>
-      {size !== undefined && <span className="shrink-0 text-ink/60">({formatSize(size)})</span>}
+    <li className="flex max-w-full items-center gap-2 rounded bg-[#eceff8] px-3 py-1.5 text-xs">
+      <ClipIcon className="size-4 shrink-0 text-heading/60" />
+      <span className="truncate font-medium text-[#252580]">{name}</span>
+      {size !== undefined && <span className="shrink-0 text-heading/60">({formatSize(size)})</span>}
       <button
         type="button"
         aria-label={`Remove ${name}`}
         onClick={onRemove}
-        className="rounded p-0.5 hover:bg-black/10"
+        className="rounded p-0.5 hover:bg-[#16164f]/10"
       >
         <CloseIcon className="size-3.5" />
       </button>
@@ -501,15 +505,15 @@ function RecipientField({
     setText("");
   };
   return (
-    <div className="mx-4 flex flex-wrap items-center gap-1 border-b border-black/10 py-1.5 text-sm focus-within:border-violet">
-      <label htmlFor={id} className="mr-1 text-ink/60">
+    <div className="mx-4 flex flex-wrap items-center gap-1 border-b border-[#16164f]/10 py-1.5 text-sm focus-within:border-violet">
+      <label htmlFor={id} className="mr-1 text-heading/60">
         {label}
       </label>
       {values.map((v) => (
         <span
           key={v}
           className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
-            looksLikeEmail(v) ? "border-black/15 bg-white" : "border-red-400 bg-red-50 text-red-800"
+            looksLikeEmail(v) ? "border-[#16164f]/15 bg-white" : "border-red-400 bg-red-50 text-red-800"
           }`}
         >
           {v}
@@ -517,7 +521,7 @@ function RecipientField({
             type="button"
             aria-label={`Remove ${v}`}
             onClick={() => onChange(values.filter((x) => x !== v))}
-            className="rounded-full hover:bg-black/10"
+            className="rounded-full hover:bg-[#16164f]/10"
           >
             <CloseIcon className="size-3.5" />
           </button>

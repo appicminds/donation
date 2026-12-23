@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f3f8" };
+export const viewport: Viewport = { themeColor: "#f5f7fc" };
 
 /** /webmail has its own root layout: a full-screen app, not the public site's shell. */
 export default function WebmailRootLayout({ children }: { children: React.ReactNode }) {

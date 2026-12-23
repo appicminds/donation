@@ -60,8 +60,8 @@ export type ReaderThread = {
 };
 
 const STATUS_LABEL: Record<string, [string, string]> = {
-  queued: ["Sending", "bg-black/5 text-ink/70"],
-  sent: ["Sent", "bg-black/5 text-ink/70"],
+  queued: ["Sending", "bg-[#16164f]/5 text-heading/70"],
+  sent: ["Sent", "bg-[#16164f]/5 text-heading/70"],
   delayed: ["Delivery delayed", "bg-amber-100 text-amber-900"],
   delivered: ["Delivered", "bg-emerald-50 text-emerald-800"],
   bounced: ["Bounced", "bg-red-100 text-red-800"],
@@ -118,7 +118,7 @@ export function ThreadReader({
   const quoteOf = (m: ReaderMessage) =>
     `<div class="gmail_quote"><p>On ${esc(new Date(m.date ?? Date.now()).toLocaleString())}, ${esc(
       m.fromName ? `${m.fromName} <${m.fromEmail}>` : m.fromEmail,
-    )} wrote:</p><blockquote style="margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex">${m.bodyHtmlImages ?? m.bodyHtml}</blockquote></div>`;
+    )} wrote:</p><blockquote style="margin:0 0 0 .8ex;border-left:1px solid #d5dbec;padding-left:1ex">${m.bodyHtmlImages ?? m.bodyHtml}</blockquote></div>`;
 
   const reply = (m: ReaderMessage, all: boolean) => {
     const mine = (e: string) => Boolean(myEmail) && e.toLowerCase() === myEmail;
@@ -197,7 +197,7 @@ export function ThreadReader({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-black/5 px-2 sm:px-4">
+      <div className="flex h-12 shrink-0 items-center gap-1 border-b border-[#16164f]/5 px-2 sm:px-4">
         <IconButton label="Back to list (u)" onClick={back}>
           <BackIcon />
         </IconButton>
@@ -244,8 +244,8 @@ export function ThreadReader({
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-5xl px-4 pb-16 pt-5 sm:px-6">
           <div className="mb-4 flex items-start gap-3 pl-0 sm:pl-14">
-            <h1 className="flex-1 font-sans text-[22px] font-normal leading-snug text-[#1f1f1f]">{thread.subject}</h1>
-            <span className="mt-1 rounded bg-black/5 px-1.5 py-0.5 text-xs capitalize text-ink/70">
+            <h1 className="flex-1 font-sans text-[22px] font-normal leading-snug text-[#16164f]">{thread.subject}</h1>
+            <span className="mt-1 rounded bg-[#16164f]/5 px-1.5 py-0.5 text-xs capitalize text-heading/70">
               {thread.folder}
             </span>
             <button
@@ -253,9 +253,13 @@ export function ThreadReader({
               aria-label={starred ? "Starred" : "Not starred"}
               aria-pressed={starred}
               onClick={toggleStar}
-              className="rounded-full p-1 hover:bg-black/5"
+              className="rounded-full p-1 hover:bg-[#16164f]/5"
             >
-              {starred ? <StarIcon className="size-5 text-gold" /> : <StarOutlineIcon className="size-5 text-ink/40" />}
+              {starred ? (
+                <StarIcon className="size-5 text-gold" />
+              ) : (
+                <StarOutlineIcon className="size-5 text-heading/40" />
+              )}
             </button>
           </div>
 
@@ -266,7 +270,7 @@ export function ThreadReader({
             </p>
           )}
 
-          <ol className="divide-y divide-black/10 border-y border-black/10">
+          <ol className="divide-y divide-[#16164f]/10 border-y border-[#16164f]/10">
             {messages.map((m) => (
               <li key={m.id}>
                 {open.has(m.id) ? (
@@ -290,8 +294,8 @@ export function ThreadReader({
                   >
                     <Avatar m={m} small />
                     <span className="w-40 shrink-0 truncate font-semibold">{nameOf(m)}</span>
-                    <span className="min-w-0 flex-1 truncate text-ink/60">{m.snippet}</span>
-                    <When iso={m.date} className="shrink-0 text-xs text-ink/60" />
+                    <span className="min-w-0 flex-1 truncate text-heading/60">{m.snippet}</span>
+                    <When iso={m.date} className="shrink-0 text-xs text-heading/60" />
                   </button>
                 )}
               </li>
@@ -307,7 +311,7 @@ export function ThreadReader({
               <ActionPill onClick={() => forward(last)} Icon={ForwardIcon} label="Forward" />
             </div>
           )}
-          <p className="mt-10 text-center text-xs text-ink/40">
+          <p className="mt-10 text-center text-xs text-heading/40">
             <Link href="/webmail/inbox" className="hover:underline">
               Back to Inbox
             </Link>
@@ -331,7 +335,7 @@ function ActionPill({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2 rounded-full border border-black/25 px-5 py-2 text-sm font-medium text-ink/80 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-violet"
+      className="flex items-center gap-2 rounded-full border border-[#16164f]/25 px-5 py-2 text-sm font-medium text-heading/80 hover:bg-[#16164f]/5 focus-visible:outline-2 focus-visible:outline-violet"
     >
       <Icon className="size-5" />
       {label}
@@ -342,11 +346,11 @@ function ActionPill({
 const COLORS = [
   "bg-violet",
   "bg-royal",
-  "bg-[#1a73e8]",
+  "bg-[#252580]",
   "bg-[#188038]",
   "bg-[#b06000]",
   "bg-[#c5221f]",
-  "bg-[#7627bb]",
+  "bg-[#4040a8]",
 ];
 function Avatar({ m, small }: { m: ReaderMessage; small?: boolean }) {
   const seed = [...m.fromEmail].reduce((n, c) => n + c.charCodeAt(0), 0);
@@ -397,8 +401,8 @@ function Message({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <button type="button" onClick={onCollapse} disabled={!onCollapse} className="text-left">
-              <span className="font-semibold text-[#1f1f1f]">{m.fromName || m.fromEmail}</span>{" "}
-              {m.fromName && <span className="text-xs text-ink/60">&lt;{m.fromEmail}&gt;</span>}
+              <span className="font-semibold text-[#16164f]">{m.fromName || m.fromEmail}</span>{" "}
+              {m.fromName && <span className="text-xs text-heading/60">&lt;{m.fromEmail}&gt;</span>}
             </button>
             {status && (
               <span
@@ -410,48 +414,52 @@ function Message({
               </span>
             )}
             <span className="ml-auto flex items-center gap-1">
-              <When iso={m.date} long className="text-xs text-ink/60" />
+              <When iso={m.date} long className="text-xs text-heading/60" />
               <IconButton label="Reply" small onClick={onReply}>
                 <ReplyIcon className="size-4" />
               </IconButton>
             </span>
           </div>
-          <button type="button" onClick={() => setDetails((d) => !d)} className="text-xs text-ink/60 hover:underline">
+          <button
+            type="button"
+            onClick={() => setDetails((d) => !d)}
+            className="text-xs text-heading/60 hover:underline"
+          >
             to {toLine || "(undisclosed recipients)"} ▾
           </button>
           {details && (
-            <dl className="mt-2 grid w-fit grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-lg border border-black/10 p-3 text-xs shadow-sm">
-              <dt className="text-right text-ink/50">from:</dt>
+            <dl className="mt-2 grid w-fit grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded-lg border border-[#16164f]/10 p-3 text-xs shadow-sm">
+              <dt className="text-right text-heading/50">from:</dt>
               <dd>{m.fromName ? `${m.fromName} <${m.fromEmail}>` : m.fromEmail}</dd>
               {m.replyTo && (
                 <>
-                  <dt className="text-right text-ink/50">reply-to:</dt>
+                  <dt className="text-right text-heading/50">reply-to:</dt>
                   <dd>{m.replyTo}</dd>
                 </>
               )}
-              <dt className="text-right text-ink/50">to:</dt>
+              <dt className="text-right text-heading/50">to:</dt>
               <dd>{m.to.map(fmt).join(", ")}</dd>
               {m.cc.length > 0 && (
                 <>
-                  <dt className="text-right text-ink/50">cc:</dt>
+                  <dt className="text-right text-heading/50">cc:</dt>
                   <dd>{m.cc.map(fmt).join(", ")}</dd>
                 </>
               )}
               {m.bcc.length > 0 && (
                 <>
-                  <dt className="text-right text-ink/50">bcc:</dt>
+                  <dt className="text-right text-heading/50">bcc:</dt>
                   <dd>{m.bcc.map(fmt).join(", ")}</dd>
                 </>
               )}
-              <dt className="text-right text-ink/50">date:</dt>
+              <dt className="text-right text-heading/50">date:</dt>
               <dd>
                 <When iso={m.date} long />
               </dd>
-              <dt className="text-right text-ink/50">subject:</dt>
+              <dt className="text-right text-heading/50">subject:</dt>
               <dd>{m.subject}</dd>
               {m.statusDetail && (
                 <>
-                  <dt className="text-right text-ink/50">status:</dt>
+                  <dt className="text-right text-heading/50">status:</dt>
                   <dd>{m.statusDetail}</dd>
                 </>
               )}
@@ -459,13 +467,13 @@ function Message({
           )}
 
           {m.blockedImages > 0 && !images && (
-            <p className="mt-3 flex flex-wrap items-center gap-2 rounded bg-[#f1f3f4] px-3 py-2 text-xs text-ink/80">
+            <p className="mt-3 flex flex-wrap items-center gap-2 rounded bg-[#eceff8] px-3 py-2 text-xs text-heading/80">
               <ImageIcon className="size-4" />
               Images are not displayed to protect your privacy.
               <button
                 type="button"
                 onClick={() => setImages(true)}
-                className="font-semibold text-[#1a73e8] hover:underline"
+                className="font-semibold text-[#252580] hover:underline"
               >
                 Display images below
               </button>
@@ -475,8 +483,8 @@ function Message({
           <MessageBody html={images && m.bodyHtmlImages ? m.bodyHtmlImages : m.bodyHtml} images={images} />
 
           {m.files.length > 0 && (
-            <div className="mt-4 border-t border-black/10 pt-3">
-              <p className="mb-2 text-sm font-medium text-ink/80">
+            <div className="mt-4 border-t border-[#16164f]/10 pt-3">
+              <p className="mb-2 text-sm font-medium text-heading/80">
                 {m.files.length} attachment{m.files.length > 1 ? "s" : ""}
               </p>
               <ul className="flex flex-wrap gap-3">
@@ -484,13 +492,13 @@ function Message({
                   <li key={f.id}>
                     <a
                       href={`/webmail/attachments/${f.id}`}
-                      className="flex w-52 items-center gap-2 rounded-lg border border-black/15 px-3 py-2 text-sm hover:bg-black/[.03]"
+                      className="flex w-52 items-center gap-2 rounded-lg border border-[#16164f]/15 px-3 py-2 text-sm hover:bg-black/[.03]"
                       download
                     >
-                      <DownloadIcon className="size-5 shrink-0 text-ink/60" />
+                      <DownloadIcon className="size-5 shrink-0 text-heading/60" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{f.filename}</span>
-                        {f.size != null && <span className="text-xs text-ink/60">{formatSize(f.size)}</span>}
+                        {f.size != null && <span className="text-xs text-heading/60">{formatSize(f.size)}</span>}
                       </span>
                     </a>
                   </li>

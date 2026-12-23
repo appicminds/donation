@@ -1,6 +1,7 @@
 import { MessageCell as MessageCell_931cf878911486ed42e747ff609de8cd } from '../../../payload/components/MessageCell'
 import { StatusCell as StatusCell_616382b01f5760c5e64965d655a4ec2c } from '../../../payload/components/StatusCell'
 import { ResendInvite as ResendInvite_e78ae3ee76f477c44d15dd0a6a87dd17 } from '../../../payload/components/ResendInvite'
+import { SaveBar as SaveBar_f24c8920be647154be1721ef6724ca91 } from '../../../payload/components/SaveBar'
 import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { AdminAvatar as AdminAvatar_3bd504264c04fe9139691d9a5ce45e8b } from '../../../payload/components/AdminAvatar'
 import { AdminIcon as AdminIcon_84a3924fa6975f815fe159e126e4ec9c } from '../../../payload/components/AdminIcon'
@@ -26,6 +27,7 @@ export const importMap = {
   "/payload/components/MessageCell#MessageCell": MessageCell_931cf878911486ed42e747ff609de8cd,
   "/payload/components/StatusCell#StatusCell": StatusCell_616382b01f5760c5e64965d655a4ec2c,
   "/payload/components/ResendInvite#ResendInvite": ResendInvite_e78ae3ee76f477c44d15dd0a6a87dd17,
+  "/payload/components/SaveBar#SaveBar": SaveBar_f24c8920be647154be1721ef6724ca91,
   "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,
   "/payload/components/AdminAvatar#AdminAvatar": AdminAvatar_3bd504264c04fe9139691d9a5ce45e8b,
   "/payload/components/AdminIcon#AdminIcon": AdminIcon_84a3924fa6975f815fe159e126e4ec9c,
