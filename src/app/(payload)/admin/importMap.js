@@ -2,8 +2,10 @@ import { MessageCell as MessageCell_931cf878911486ed42e747ff609de8cd } from '../
 import { StatusCell as StatusCell_616382b01f5760c5e64965d655a4ec2c } from '../../../payload/components/StatusCell'
 import { ResendInvite as ResendInvite_e78ae3ee76f477c44d15dd0a6a87dd17 } from '../../../payload/components/ResendInvite'
 import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
+import { AdminAvatar as AdminAvatar_3bd504264c04fe9139691d9a5ce45e8b } from '../../../payload/components/AdminAvatar'
 import { AdminIcon as AdminIcon_84a3924fa6975f815fe159e126e4ec9c } from '../../../payload/components/AdminIcon'
 import { AdminLogo as AdminLogo_564bf34304abb38917a0b375396d43e6 } from '../../../payload/components/AdminLogo'
+import { ViewSiteAction as ViewSiteAction_69e561a75af20775120b1634fe3a74d8 } from '../../../payload/components/HeaderActions'
 import { LoginFooter as LoginFooter_7a6ab849d21a66b4c41bcc08a4eaba69 } from '../../../payload/components/LoginExtras'
 import { NavExtras as NavExtras_f656cbc9a19a7e49c118bf5121487b67 } from '../../../payload/components/nav/NavExtras'
 import { NavUser as NavUser_da2190d9e289d426cfd23fb67e4d70ae } from '../../../payload/components/nav/NavUser'
@@ -23,8 +25,10 @@ export const importMap = {
   "/payload/components/StatusCell#StatusCell": StatusCell_616382b01f5760c5e64965d655a4ec2c,
   "/payload/components/ResendInvite#ResendInvite": ResendInvite_e78ae3ee76f477c44d15dd0a6a87dd17,
   "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,
+  "/payload/components/AdminAvatar#AdminAvatar": AdminAvatar_3bd504264c04fe9139691d9a5ce45e8b,
   "/payload/components/AdminIcon#AdminIcon": AdminIcon_84a3924fa6975f815fe159e126e4ec9c,
   "/payload/components/AdminLogo#AdminLogo": AdminLogo_564bf34304abb38917a0b375396d43e6,
+  "/payload/components/HeaderActions#ViewSiteAction": ViewSiteAction_69e561a75af20775120b1634fe3a74d8,
   "/payload/components/LoginExtras#LoginFooter": LoginFooter_7a6ab849d21a66b4c41bcc08a4eaba69,
   "/payload/components/nav/NavExtras#NavExtras": NavExtras_f656cbc9a19a7e49c118bf5121487b67,
   "/payload/components/nav/NavUser#NavUser": NavUser_da2190d9e289d426cfd23fb67e4d70ae,
